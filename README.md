@@ -18,9 +18,9 @@ A carpenter dictates one paragraph on site:
 
 The app produces this:
 
-| Floor plan | Wall A | Wall B | 3D view of wall A |
-|---|---|---|---|
-| ![Floor plan](docs/screenshots/kitchen-l-plan.png) | ![Wall A](docs/screenshots/kitchen-l-wall-a.png) | ![Wall B](docs/screenshots/kitchen-l-wall-b.png) | ![3D model](docs/screenshots/kitchen-l-3d-wall-a.png) |
+| Floor plan | Wall A | Wall B | 3D model | 3D view of wall A |
+|---|---|---|---|---|
+| ![Floor plan](docs/screenshots/kitchen-l-plan.png) | ![Wall A](docs/screenshots/kitchen-l-wall-a.png) | ![Wall B](docs/screenshots/kitchen-l-wall-b.png) | ![3D model](docs/screenshots/kitchen-l-3d-model.png) | ![3D view of wall A](docs/screenshots/kitchen-l-3d-wall-a.png) |
 
 It also catches problems that would otherwise surface during installation:
 
