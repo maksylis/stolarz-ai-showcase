@@ -10,15 +10,15 @@ The UI and the voice input are in Polish, because that is the market it was buil
 
 ## Example
 
-A carpenter says (transcribed from a real recording):
+A carpenter dictates one paragraph on site:
 
-> *"Kuchnia w L, ściana A 3100, ściana B 2200, wysokość 250. Na A szafka dolna 600, pod zlew 800. Zmywarka 600, potem narożna, ślepa 1050. Na B dwie dolne po 800. Na B pod oknem grzejnik na 400 od lewej, okno 1200 szerokości od 900 do 2300. Woda i kanalizacja na A na 1000 od lewej."*
+> *"Kuchnia w kształcie L, wysokość 2600. Ściana A 2900, ściana B 2500. Na ścianie A od lewej: słupek 600 wysoki na 2150, szafka dolna 600, szafka pod zlew 800 i w rogu szafka narożna 900 na 900. Nad szafkami od 600 do 2000 ciąg szafek wiszących. Na ścianie B okno na 700 od lewej, szerokość 1200, dół okna 900. Pod oknem od 900 do końca ściany dwie równe szafki dolne po 800. Woda i kanalizacja na ścianie A na 1500 od lewej na wysokości 550, włącznik światła na ścianie B na 300 od lewej na wysokości 1100."*
 >
-> In English: "L-shaped kitchen, wall A 3100, wall B 2200, height 250. On A a base cabinet 600, a sink cabinet 800. Dishwasher 600, then a corner one, blind, 1050. On B two base cabinets of 800. On B under the window a radiator 400 from the left, window 1200 wide from 900 to 2300. Water and drain on A at 1000 from the left."
+> In English: "L-shaped kitchen, height 2600. Wall A 2900, wall B 2500. On wall A from the left: a tall unit 600 wide and 2150 high, a base cabinet 600, a sink cabinet 800 and in the corner a corner cabinet 900 by 900. Above the cabinets, from 600 to 2000, a run of wall cabinets. On wall B a window at 700 from the left, width 1200, window bottom at 900. Under the window, from 900 to the end of the wall, two equal base cabinets of 800. Water and drain on wall A at 1500 from the left at a height of 550, a light switch on wall B at 300 from the left at a height of 1100."
 
 The app produces this:
 
-| Floor plan | Wall A | Wall B | 3D model |
+| Floor plan | Wall A | Wall B | 3D view of wall A |
 |---|---|---|---|
 | ![Floor plan](docs/screenshots/01-plan.png) | ![Wall A](docs/screenshots/02-wall-a.png) | ![Wall B](docs/screenshots/03-wall-b.png) | ![3D model](docs/screenshots/04-3d-model.png) |
 
@@ -30,11 +30,11 @@ It also catches problems that would otherwise surface during installation:
 
 Things the app got right in this example that a naive pipeline gets wrong:
 
-- **"250" is a ceiling height of 2500 mm**, not 250 mm. Speech-to-text dropped a zero.
-- **"Narożna, ślepa 1050" is one blind corner cabinet**, not two cabinets. Only the accessible part gets a door (522 mm), and the hidden part has no door or hinges in the bill of materials.
-- **"From 900 to 2300" is the bottom and top of the window**, so the window is 1400 mm tall. It is not a window sill at 2300 mm.
-- **The window width (1200) is not also its distance from the corner.** The position was never said, so it is flagged for measuring.
-- **The countertop on wall B starts where the countertop on wall A ends**, and the two base cabinets fit (578 + 2 × 800 = 2178 ≤ 2200).
+- **The tall unit is 2150 mm high**, while the other base cabinets keep the standard 820 mm. The countertop starts after the tall unit, so it is 2300 mm long, not 2900.
+- **"From 600 to 2000, a run of wall cabinets"** is a range, not a cabinet size. The app splits it into two 700 mm wall cabinets at the right positions.
+- **The 900 × 900 corner cabinet takes up the start of wall B**, so the two 800 mm cabinets under the window fit exactly into the remaining 900 to 2500.
+- **The water and drain end up behind the sink cabinet.** The audit tells the carpenter to cut a hole in its back panel.
+- **Nothing that was not said is made up.** The window height, cabinet depths and corner angles were never dictated. The app uses standard values and puts each one on a "to measure" list (15 items here).
 
 ## How it works
 
