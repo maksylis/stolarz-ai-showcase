@@ -12,7 +12,7 @@ The UI and the voice input are in Polish, because that is the market it was buil
 
 A carpenter dictates one paragraph on site:
 
-> *"Kuchnia w ksztaĹ‚cie L, wysokoĹ›Ä‡ 2600. Ĺšciana A 2900, Ĺ›ciana B 2500. Na Ĺ›cianie A od lewej: sĹ‚upek 600 wysoki na 2150, szafka dolna 600, szafka pod zlew 800 i w rogu szafka naroĹĽna 900 na 900. Nad szafkami od 600 do 2000 ciÄ…g szafek wiszÄ…cych. Na Ĺ›cianie B okno na 700 od lewej, szerokoĹ›Ä‡ 1200, dĂłĹ‚ okna 900. Pod oknem od 900 do koĹ„ca Ĺ›ciany dwie rĂłwne szafki dolne po 800. Woda i kanalizacja na Ĺ›cianie A na 1500 od lewej na wysokoĹ›ci 550, wĹ‚Ä…cznik Ĺ›wiatĹ‚a na Ĺ›cianie B na 300 od lewej na wysokoĹ›ci 1100."*
+> *"Kuchnia w kształcie L, wysokość 2600. Ściana A 2900, ściana B 2500. Na ścianie A od lewej: słupek 600 wysoki na 2150, szafka dolna 600, szafka pod zlew 800 i w rogu szafka narożna 900 na 900. Nad szafkami od 600 do 2000 ciąg szafek wiszących. Na ścianie B okno na 700 od lewej, szerokość 1200, dół okna 900. Pod oknem od 900 do końca ściany dwie równe szafki dolne po 800. Woda i kanalizacja na ścianie A na 1500 od lewej na wysokości 550, włącznik światła na ścianie B na 300 od lewej na wysokości 1100."*
 >
 > In English: "L-shaped kitchen, height 2600. Wall A 2900, wall B 2500. On wall A from the left: a tall unit 600 wide and 2150 high, a base cabinet 600, a sink cabinet 800 and in the corner a corner cabinet 900 by 900. Above the cabinets, from 600 to 2000, a run of wall cabinets. On wall B a window at 700 from the left, width 1200, window bottom at 900. Under the window, from 900 to the end of the wall, two equal base cabinets of 800. Water and drain on wall A at 1500 from the left at a height of 550, a light switch on wall B at 300 from the left at a height of 1100."
 
@@ -32,23 +32,23 @@ Things the app got right in this example that a naive pipeline gets wrong:
 
 - **The tall unit is 2150 mm high**, while the other base cabinets keep the standard 820 mm. The countertop starts after the tall unit, so it is 2300 mm long, not 2900.
 - **"From 600 to 2000, a run of wall cabinets"** is a range, not a cabinet size. The app splits it into two 700 mm wall cabinets at the right positions.
-- **The 900 Ă— 900 corner cabinet takes up the start of wall B**, so the two 800 mm cabinets under the window fit exactly into the remaining 900 to 2500.
+- **The 900 × 900 corner cabinet takes up the start of wall B**, so the two 800 mm cabinets under the window fit exactly into the remaining 900 to 2500.
 - **The water and drain end up behind the sink cabinet.** The audit tells the carpenter to cut a hole in its back panel.
 - **Nothing that was not said is made up.** The window height, cabinet depths and corner angles were never dictated. The app uses standard values and puts each one on a "to measure" list (15 items here).
 
 ## How it works
 
 ```
- voice â”€â”€â–ş speech-to-text â”€â”€â–ş two structured LLM calls â”€â”€â–ş deterministic guards â”€â”€â–ş project data
+ voice ──► speech-to-text ──► two structured LLM calls ──► deterministic guards ──► project data
                                 (furniture list,              (only numbers that
                                  room layout patch)            were actually spoken)
-                                                                        â”‚
-                       â”Śâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
-                       â–Ľ
+                                                                        │
+                       ┌────────────────────────────────────────────────┘
+                       ▼
           one shared, pure geometry module
-                       â”‚
-   â”Śâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¬â”€â”€â”€â”€â”€â”€â”€â”€â”´â”€â”€â”€â”€â”€â”€â”€â”¬â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¬â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
-   â–Ľ          â–Ľ                â–Ľ              â–Ľ              â–Ľ
+                       │
+   ┌──────────┬────────┴───────┬──────────────┬──────────────┐
+   ▼          ▼                ▼              ▼              ▼
  2D plan   wall elevations   3D model    collision audit   BOM + PDF
 ```
 
