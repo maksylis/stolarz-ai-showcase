@@ -1,0 +1,52 @@
+{
+  "title": "Kuchnia we wnęce: trzy ściany, ciąg tylko na tylnej, okno na środku",
+  "source": "simulated",
+  "text": "Kuchnia we wnęce, wysokość 2500. Ściana A ma 700, ściana B ma 3000, ściana C ma 700. Okno na środku ściany B, szerokość 1200, parapet na 900. Na ścianie B od lewej szafka dolna 600, szafka pod zlewozmywak 800, szafka dolna 600 i zmywarka 600. Gniazdko 230 V na ścianie B na 600 od lewej na wysokości 1100.",
+  "items": [
+    ["Szafka dolna", 820, 600, 560],
+    ["Szafka pod zlewozmywak", 820, 800, 560],
+    ["Szafka dolna", 820, 600, 560],
+    ["Zmywarka", 820, 600, 560]
+  ],
+  "patch": {
+    "walls": [
+      { "id": "A", "lengthMm": 700 },
+      { "id": "B", "lengthMm": 3000 },
+      { "id": "C", "lengthMm": 700 }
+    ],
+    "heightMm": 2500,
+    "openings": [
+      {
+        "kind": "window",
+        "wallId": "B",
+        "alongMm": null,
+        "widthMm": 1200,
+        "heightMm": null,
+        "bottomMm": null,
+        "sillTopMm": 900,
+        "centered": true
+      }
+    ],
+    "installations": [{ "kind": "socket", "wallId": "B", "alongMm": 600, "heightMm": 1100 }],
+    "placements": [
+      { "label": "Szafka dolna", "wallId": "B", "alongMm": null, "side": null },
+      { "label": "Szafka pod zlewozmywak", "wallId": "B", "alongMm": null, "side": null },
+      { "label": "Szafka dolna", "wallId": "B", "alongMm": null, "side": null },
+      { "label": "Zmywarka", "wallId": "B", "alongMm": null, "side": null }
+    ]
+  },
+  "expect": {
+    "openingCount": 1,
+    "openings": [{ "alongMm": 900, "widthMm": 1200 }],
+    "placed": {
+      "B:floor": [
+        ["Szafka dolna", 0, 600, 820],
+        ["Szafka pod zlewozmywak", 600, 800, 820],
+        ["Szafka dolna", 1400, 600, 820],
+        ["Zmywarka", 2000, 600, 820]
+      ]
+    },
+    "flags": ["Wolne miejsce przy narożniku"],
+    "noFlags": ["Szafki kolidują w narożniku", "Przyłącze poza szafką zlewową"]
+  }
+}

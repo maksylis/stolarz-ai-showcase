@@ -1,0 +1,46 @@
+{
+  "title": "Szafa pod skosem z sekcją, w której półki zajmują całą wysokość (drążki bez miejsca)",
+  "source": "simulated",
+  "text": "Szafa pod skosem 2450 wysokości, ścianka kolankowa 1750, odcinek prosty 550, skos opada w lewo, szerokość 950, głębokość 600. Dwie sekcje po 400: w pierwszej osiem półek i pięć szuflad, w drugiej sześć szuflad po 180, pięć półek od dołu co 300 nad szufladami i dwa drążki.",
+  "payload": {
+    "items": [
+      {
+        "label": "Szafa",
+        "heightMm": 2450,
+        "widthMm": 950,
+        "depthMm": 600,
+        "slopeLowHeightMm": 1750,
+        "slopeSide": "left",
+        "slopeFlatWidthMm": 550,
+        "interior": {
+          "columns": [
+            { "widthMm": 400, "shelves": 8, "rods": 0, "drawers": 5 },
+            {
+              "widthMm": 400,
+              "shelves": 5,
+              "rods": 2,
+              "drawers": 6,
+              "drawerHeightMm": 180,
+              "shelvesLayout": "from_bottom",
+              "shelvesSpacingMm": 300,
+              "shelvesZone": "above_drawers"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "expect": {
+    "cabinets": [
+      {
+        "label": "Szafa",
+        "size": [2450, 950, 600],
+        "columns": [
+          [8, 0, 5],
+          [5, 2, 6]
+        ]
+      }
+    ],
+    "flags": ["Drążek nie mieści się w sekcji"]
+  }
+}

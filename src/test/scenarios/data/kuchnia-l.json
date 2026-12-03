@@ -1,0 +1,85 @@
+{
+  "title": "Kuchnia L: słupek, ciąg dolny i wiszący, okno z parapetem, woda pod zlewem",
+  "source": "simulated",
+  "text": "Kuchnia w kształcie L, wysokość pomieszczenia 2600. Ściana A ma 3200, ściana B ma 2400. Na ścianie A od lewej: słupek 600 wysoki na 2100, potem szafka dolna 600, potem szafka dolna 800, potem szafka dolna 600, a dalej w narożniku szafka dolna 600. Nad szafkami dolnymi od 600 do 2600 ciąg szafek wiszących. Instalacje na ścianie A: gniazdko 400 V na 900 od lewej i na wysokości 400, kratka wentylacyjna na 900 od lewej i na wysokości 2200, dwa gniazdka 230 V na 1500 i 2100 od lewej na wysokości 1100. Na ścianie B: okno na 900 od lewej o szerokości 1200 i wysokości 1400, parapet na 900. Pod oknem od 600 do końca ściany ciąg szafek dolnych w równych szerokościach. Instalacje na ścianie B: woda i kanalizacja na 1500 od lewej na wysokości 550, gniazdko 230 V pod zmywarkę na 900 od lewej na wysokości 400.",
+  "items": [
+    ["Słupek", 2100, 600, 560],
+    ["Szafka dolna", 820, 600, 560],
+    ["Szafka dolna", 820, 800, 560],
+    ["Szafka dolna", 820, 600, 560],
+    ["Szafka dolna", 820, 600, 560],
+    ["Szafka dolna", 820, 600, 560]
+  ],
+  "patch": {
+    "shape": "L",
+    "walls": [
+      { "id": "A", "lengthMm": 3200 },
+      { "id": "B", "lengthMm": 2400 }
+    ],
+    "heightMm": 2600,
+    "openings": [
+      {
+        "kind": "window",
+        "wallId": "B",
+        "alongMm": 900,
+        "widthMm": 1200,
+        "heightMm": 1400,
+        "bottomMm": null,
+        "sillTopMm": 900
+      }
+    ],
+    "installations": [
+      { "kind": "socket400", "wallId": "A", "alongMm": 900, "heightMm": 400 },
+      { "kind": "vent", "wallId": "A", "alongMm": 900, "heightMm": 2200 },
+      { "kind": "socket", "wallId": "A", "alongMm": 1500, "heightMm": 1100 },
+      { "kind": "water", "wallId": "B", "alongMm": 1500, "heightMm": 550 },
+      { "kind": "waste", "wallId": "B", "alongMm": 1500, "heightMm": 550 },
+      { "kind": "socket", "wallId": "B", "alongMm": 900, "heightMm": 400 }
+    ],
+    "placements": [
+      { "label": "Słupek", "wallId": "A", "alongMm": 0, "side": null },
+      { "label": "Szafka dolna", "wallId": "A", "alongMm": null, "side": null },
+      { "label": "Szafka dolna", "wallId": "A", "alongMm": null, "side": null },
+      { "label": "Szafka dolna", "wallId": "A", "alongMm": null, "side": null },
+      { "label": "Szafka dolna", "wallId": "A", "alongMm": null, "side": null },
+      { "label": "Szafka dolna", "wallId": "B", "alongMm": 600, "side": null },
+      { "label": "Szafki wiszące", "wallId": "A", "alongMm": 600, "side": null }
+    ]
+  },
+  "expect": {
+    "installationCount": 7,
+    "installations": [
+      ["A", "socket400", 900, 400],
+      ["A", "vent", 900, 2200],
+      ["A", "socket", 1500, 1100],
+      ["A", "socket", 2100, 1100],
+      ["B", "water", 1500, 550],
+      ["B", "waste", 1500, 550],
+      ["B", "socket", 900, 400]
+    ],
+    "openings": [
+      { "wallId": "B", "alongMm": 900, "widthMm": 1200, "heightMm": 1400, "bottomMm": 900 }
+    ],
+    "placed": {
+      "A:floor": [
+        ["Słupek", 0, 600, 2100],
+        ["Szafka dolna", 600, 600, 820],
+        ["Szafka dolna", 1200, 800, 820],
+        ["Szafka dolna", 2000, 600, 820],
+        ["Szafka dolna", 2600, 600, 820]
+      ],
+      "A:upper": [
+        ["Szafka wisząca", 600, 500, 720],
+        ["Szafka wisząca", 1100, 500, 720],
+        ["Szafka wisząca", 1600, 500, 720],
+        ["Szafka wisząca", 2100, 500, 720]
+      ],
+      "B:floor": [
+        ["Szafka dolna", 600, 900, 820],
+        ["Szafka dolna", 1500, 900, 820]
+      ]
+    },
+    "flags": ["Front szafki w narożniku się nie otworzy", "Gniazdko poniżej 450 mm"],
+    "noFlags": ["Kolizja punktów instalacyjnych", "Szafki nachodzą na siebie"]
+  }
+}

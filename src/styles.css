@@ -1,0 +1,409 @@
+/*
+ * Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin.
+ * - Keep every @import in this top block, above @theme and the rest of the file. Install an
+ *   npm package before @importing its CSS. Never @import a remote URL (web fonts, CDN CSS): the
+ *   build resolves @import from the filesystem. Load those with a <link> in the head() of
+ *   src/routes/__root.tsx and name the family in a --font-* token in @theme inline below.
+ */
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Design system definition.
+ *
+ * The design lives in this file: oklch color tokens on the shadcn variables
+ * (--background, --foreground, --primary, --secondary, --muted, --accent, ...) plus
+ * new tokens as needed, font tokens, and custom styles and animations.
+ *
+ * The @theme inline block maps CSS custom properties to Tailwind utility
+ * classes (e.g. --color-primary -> bg-primary, text-primary).
+ *
+ * The :root and .dark blocks define the actual color values using oklch.
+ * All colors MUST use oklch format.
+ *
+ * To add a new semantic color:
+ * 1. Add the variable to :root (light value) and .dark (dark value)
+ * 2. Register it in @theme inline as --color-<name>: var(--<name>)
+ */
+
+@theme inline {
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-canvas: var(--canvas);
+  --color-slate-surface: var(--slate-surface);
+  --color-slate-surface-foreground: var(--slate-surface-foreground);
+  --color-status-amber: var(--status-amber);
+  --color-status-danger: var(--status-danger);
+  --color-search-bg: var(--search-bg);
+  --color-table-header: var(--table-header);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+:root {
+  --radius: 0.75rem;
+  /* Tło #F1F5F9 i wyraźniejsze obramowania (#CBD5E1) — białe karty odcinają się od tła. */
+  --background: oklch(0.968 0.007 248);
+  --foreground: oklch(0.279 0.041 260.031);
+  --canvas: oklch(0.905 0.014 248);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.279 0.041 260.031);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.279 0.041 260.031);
+  --primary: oklch(0.654 0.214 36.2);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.928 0.013 250);
+  --secondary-foreground: oklch(0.279 0.041 260.031);
+  --muted: oklch(0.935 0.012 248);
+  --muted-foreground: oklch(0.446 0.037 257);
+  --accent: oklch(0.935 0.012 248);
+  --accent-foreground: oklch(0.279 0.041 260.031);
+  --destructive: oklch(0.615 0.22 28.5);
+  --destructive-foreground: oklch(1 0 0);
+  --border: oklch(0.869 0.022 253);
+  --input: oklch(0.715 0.035 255);
+  --ring: oklch(0.654 0.214 36.2);
+  --slate-surface: oklch(0.35 0.036 257);
+  --slate-surface-foreground: oklch(0.985 0.003 248);
+  --status-amber: oklch(0.795 0.175 84);
+  --status-danger: oklch(0.62 0.225 29);
+  --search-bg: oklch(0.918 0.013 250);
+  --table-header: oklch(0.928 0.013 250);
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --sidebar: oklch(0.984 0.003 247.858);
+  --sidebar-foreground: oklch(0.129 0.042 264.695);
+  --sidebar-primary: oklch(0.208 0.042 265.755);
+  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-accent: oklch(0.968 0.007 247.896);
+  --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
+  --sidebar-border: oklch(0.929 0.013 255.508);
+  --sidebar-ring: oklch(0.704 0.04 256.788);
+}
+
+.dark {
+  color-scheme: dark;
+  --background: oklch(0.129 0.042 264.695);
+  --foreground: oklch(0.984 0.003 247.858);
+  --card: oklch(0.208 0.042 265.755);
+  --card-foreground: oklch(0.984 0.003 247.858);
+  --popover: oklch(0.208 0.042 265.755);
+  --popover-foreground: oklch(0.984 0.003 247.858);
+  --primary: oklch(0.929 0.013 255.508);
+  --primary-foreground: oklch(0.208 0.042 265.755);
+  --secondary: oklch(0.279 0.041 260.031);
+  --secondary-foreground: oklch(0.984 0.003 247.858);
+  --muted: oklch(0.279 0.041 260.031);
+  --muted-foreground: oklch(0.704 0.04 256.788);
+  --accent: oklch(0.279 0.041 260.031);
+  --accent-foreground: oklch(0.984 0.003 247.858);
+  --destructive: oklch(0.704 0.191 22.216);
+  --destructive-foreground: oklch(0.984 0.003 247.858);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.551 0.027 264.364);
+  --chart-1: oklch(0.488 0.243 264.376);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
+  --sidebar: oklch(0.208 0.042 265.755);
+  --sidebar-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-accent: oklch(0.279 0.041 260.031);
+  --sidebar-accent-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.551 0.027 264.364);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-canvas);
+    color: var(--color-foreground);
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+@keyframes mic-ring-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.75;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 0.35;
+  }
+}
+
+@keyframes wave-breathe {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(1.18);
+  }
+}
+
+@utility animate-mic-ring {
+  animation: mic-ring-pulse 2.2s ease-in-out infinite;
+}
+
+@utility animate-wave-live {
+  animation: wave-breathe 1.4s ease-in-out infinite;
+  transform-origin: center;
+}
+
+/* Pierścienie mikrofonu: w spoczynku delikatny puls, podczas nagrywania fale na zewnątrz. */
+@keyframes mic-wave {
+  from {
+    transform: scale(0.72);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1.25);
+    opacity: 0;
+  }
+}
+
+@utility animate-mic-wave {
+  animation: mic-wave 1.8s ease-out infinite;
+}
+
+/* Siatka techniczna pod rysunkami i równe cyfry w wymiarach. */
+@utility tech-grid {
+  background-color: var(--color-card);
+  background-image:
+    linear-gradient(var(--color-border) 0.5px, transparent 0.5px),
+    linear-gradient(90deg, var(--color-border) 0.5px, transparent 0.5px);
+  background-size: 16px 16px;
+}
+
+/* Kafelek ikon "blueprint": granat z delikatną siatką warsztatową. */
+@utility bg-blueprint {
+  background-color: #172234;
+  box-shadow: inset 0 0 0 1px rgb(148 197 255 / 0.28);
+}
+
+@utility bg-blueprint-grid {
+  background-image:
+    linear-gradient(rgb(148 197 255 / 0.16) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(148 197 255 / 0.16) 1px, transparent 1px);
+  background-size: 8px 8px;
+}
+
+@utility tech-drawing {
+  font-variant-numeric: tabular-nums;
+  & text {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Półprzezroczyste paski przyklejone do krawędzi, z marginesem na wcięcia iPhone'a. */
+@utility app-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  border-bottom: 2px solid var(--color-border);
+  background: color-mix(in oklab, var(--color-card) 94%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  padding-top: calc(0.75rem + env(safe-area-inset-top));
+}
+
+@utility app-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  margin-top: auto;
+  border-top: 2px solid var(--color-border);
+  background: color-mix(in oklab, var(--color-background) 94%, transparent);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 -8px 24px -18px rgb(15 23 42 / 0.45);
+  padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-mic-wave,
+  .animate-mic-ring {
+    animation: none;
+  }
+}
+
+@page {
+  size: A4 portrait;
+  margin: 12mm;
+}
+
+@media print {
+  html,
+  body {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+
+  /* Reszta strony znika całkiem (visibility zostawiałoby puste kartki). */
+  body:has(.measurement-report) > *:not(.measurement-report) {
+    display: none !important;
+  }
+
+  .measurement-report {
+    position: static !important;
+    display: block !important;
+    inset: auto !important;
+    /* Dialog jest wyśrodkowany właściwością translate. "translate: none" obok "transform"
+       jest scalane i gubione przy budowaniu CSS, więc zerujemy zmienne Tailwinda. */
+    --tw-translate-x: 0px !important;
+    --tw-translate-y: 0px !important;
+    transform: none !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    animation: none !important;
+    opacity: 1 !important;
+    background: #fff !important;
+    color: #111827 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .measurement-report button {
+    display: none !important;
+  }
+
+  .measurement-report h2 {
+    font-size: 18pt !important;
+  }
+  .measurement-report h3 {
+    font-size: 13pt !important;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  .measurement-report p,
+  .measurement-report li {
+    font-size: 10.5pt !important;
+    line-height: 1.4 !important;
+    color: #111827 !important;
+  }
+
+  /* Rysunek i grupa wierszy nigdy nie są cięte między stronami. */
+  .measurement-report [data-report-drawing],
+  .measurement-report [data-report-group],
+  .measurement-report img {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .measurement-report [data-report-title],
+  .measurement-report h3 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .measurement-report [data-report-small] {
+    max-width: 55%;
+  }
+
+  .measurement-report [data-report-drawing] {
+    width: 100%;
+    height: auto !important;
+    overflow: visible !important;
+    margin: 0 0 4mm;
+  }
+  .measurement-report [data-report-drawing] > div {
+    height: auto !important;
+    overflow: visible !important;
+  }
+  /* Wysokość ograniczona, żeby dwa rysunki mieściły się na kartce. */
+  .measurement-report [data-report-drawing] svg {
+    display: block;
+    width: 100% !important;
+    max-width: none !important;
+    height: auto !important;
+    max-height: 108mm;
+    margin: 0 auto;
+  }
+}
+
+/* Dotknięcie działa od razu: bez czekania na dwuklik-powiększenie. */
+button,
+a,
+input,
+select,
+textarea,
+label,
+summary,
+[role="button"],
+[role="tab"] {
+  touch-action: manipulation;
+}
+
+/* Rozmycie tła pod przyklejonymi paskami spowalnia Safari na telefonie — tam pełne tło. */
+@media (pointer: coarse) {
+  .app-header,
+  .app-footer {
+    background: var(--color-card);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}

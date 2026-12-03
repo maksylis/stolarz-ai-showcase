@@ -1,0 +1,299 @@
+{
+  "title": "Kuchnia L: szafka narożna ślepa z blendą i zmywarka obok zlewu",
+  "source": "recorded",
+  "model": "gpt-4o-mini",
+  "recordedAt": "2026-12-02",
+  "mode": "room",
+  "text": "Kuchnia w kształcie L, wysokość 2550. Ściana A 3100, ściana B 2200. Na ścianie A od lewej: szafka dolna 600, szafka pod zlew 800, zmywarka 600 i w prawym rogu szafka narożna ślepa 1050 z blendą 50. Na ścianie B od 600 do końca ściany dwie szafki dolne po 800. Woda i kanalizacja na ścianie A na 1000 od lewej na wysokości 550, gniazdko 230 V na ścianie A na 1800 od lewej na wysokości 400.",
+  "payload": {
+    "items": [
+      {
+        "label": "Szafka dolna",
+        "valueMm": null,
+        "heightMm": null,
+        "widthMm": 600,
+        "depthMm": null,
+        "slopeLowHeightMm": null,
+        "slopeAngleDeg": null,
+        "slopeSide": null,
+        "slopeFlatWidthMm": null,
+        "size": null,
+        "interior": null,
+        "room": null
+      },
+      {
+        "label": "Szafka pod zlew",
+        "valueMm": null,
+        "heightMm": null,
+        "widthMm": 800,
+        "depthMm": null,
+        "slopeLowHeightMm": null,
+        "slopeAngleDeg": null,
+        "slopeSide": null,
+        "slopeFlatWidthMm": null,
+        "size": null,
+        "interior": null,
+        "room": null
+      },
+      {
+        "label": "Zmywarka",
+        "valueMm": null,
+        "heightMm": null,
+        "widthMm": 600,
+        "depthMm": null,
+        "slopeLowHeightMm": null,
+        "slopeAngleDeg": null,
+        "slopeSide": null,
+        "slopeFlatWidthMm": null,
+        "size": null,
+        "interior": null,
+        "room": null
+      },
+      {
+        "label": "Szafka narożna ślepa",
+        "valueMm": null,
+        "heightMm": null,
+        "widthMm": 1050,
+        "depthMm": null,
+        "slopeLowHeightMm": null,
+        "slopeAngleDeg": null,
+        "slopeSide": null,
+        "slopeFlatWidthMm": null,
+        "size": null,
+        "interior": {
+          "plinthMm": null,
+          "plinthSize": null,
+          "details": [
+            {
+              "name": "blenda",
+              "column": null,
+              "count": 1,
+              "size": "50"
+            }
+          ],
+          "columns": [
+            {
+              "widthMm": null,
+              "shelves": 0,
+              "rods": 0,
+              "drawers": 0,
+              "drawerHeightMm": null,
+              "shelvesSizes": null,
+              "shelvesLayout": null,
+              "shelvesSpacingMm": null,
+              "shelvesZone": null,
+              "shelvesHeights": null,
+              "rodsHeights": null,
+              "rodsSizes": null,
+              "drawersSizes": null
+            }
+          ]
+        },
+        "room": null
+      },
+      {
+        "label": "Szafka dolna",
+        "valueMm": null,
+        "heightMm": null,
+        "widthMm": 800,
+        "depthMm": null,
+        "slopeLowHeightMm": null,
+        "slopeAngleDeg": null,
+        "slopeSide": null,
+        "slopeFlatWidthMm": null,
+        "size": null,
+        "interior": null,
+        "room": null
+      },
+      {
+        "label": "Woda i kanalizacja",
+        "valueMm": null,
+        "heightMm": 550,
+        "widthMm": null,
+        "depthMm": null,
+        "slopeLowHeightMm": null,
+        "slopeAngleDeg": null,
+        "slopeSide": null,
+        "slopeFlatWidthMm": null,
+        "size": null,
+        "interior": null,
+        "room": {
+          "kind": "sciana",
+          "element": "sciana-A",
+          "role": "wysokosc",
+          "wall": "lewa"
+        }
+      },
+      {
+        "label": "Gniazdko 230 V",
+        "valueMm": null,
+        "heightMm": 400,
+        "widthMm": null,
+        "depthMm": null,
+        "slopeLowHeightMm": null,
+        "slopeAngleDeg": null,
+        "slopeSide": null,
+        "slopeFlatWidthMm": null,
+        "size": null,
+        "interior": null,
+        "room": {
+          "kind": "gniazdko",
+          "element": "gniazdko-1",
+          "role": "wysokosc",
+          "wall": "lewa"
+        }
+      }
+    ]
+  },
+  "patch": {
+    "shape": "L",
+    "walls": [
+      {
+        "id": "A",
+        "lengthMm": 3100
+      },
+      {
+        "id": "B",
+        "lengthMm": 2200
+      }
+    ],
+    "cornersDeg": [],
+    "heightMm": 2550,
+    "ceilingSlope": null,
+    "openings": [],
+    "installations": [
+      {
+        "kind": "water",
+        "wallId": "A",
+        "alongMm": 1000,
+        "heightMm": 550,
+        "floorFromWallMm": null,
+        "protrudeMm": null,
+        "widthMm": null,
+        "sizeHeightMm": null,
+        "diameterMm": null,
+        "toAlongMm": null,
+        "toHeightMm": null,
+        "underWindow": null
+      },
+      {
+        "kind": "waste",
+        "wallId": "A",
+        "alongMm": 1000,
+        "heightMm": 550,
+        "floorFromWallMm": null,
+        "protrudeMm": null,
+        "widthMm": null,
+        "sizeHeightMm": null,
+        "diameterMm": null,
+        "toAlongMm": null,
+        "toHeightMm": null,
+        "underWindow": null
+      },
+      {
+        "kind": "socket",
+        "wallId": "A",
+        "alongMm": 1800,
+        "heightMm": 400,
+        "floorFromWallMm": null,
+        "protrudeMm": null,
+        "widthMm": null,
+        "sizeHeightMm": null,
+        "diameterMm": null,
+        "toAlongMm": null,
+        "toHeightMm": null,
+        "underWindow": null
+      }
+    ],
+    "island": null,
+    "deviations": [],
+    "placements": [
+      {
+        "label": "Szafka dolna",
+        "wallId": "A",
+        "alongMm": 0,
+        "side": "kitchen",
+        "widthMm": 600,
+        "heightMm": null,
+        "depthMm": null
+      },
+      {
+        "label": "Szafka pod zlew",
+        "wallId": "A",
+        "alongMm": 600,
+        "side": "kitchen",
+        "widthMm": 800,
+        "heightMm": null,
+        "depthMm": null
+      },
+      {
+        "label": "Zmywarka",
+        "wallId": "A",
+        "alongMm": 1400,
+        "side": "kitchen",
+        "widthMm": 600,
+        "heightMm": null,
+        "depthMm": null
+      },
+      {
+        "label": "Szafka narożna ślepa",
+        "wallId": "A",
+        "alongMm": 2000,
+        "side": "kitchen",
+        "widthMm": 1050,
+        "heightMm": null,
+        "depthMm": null
+      },
+      {
+        "label": "Szafka dolna",
+        "wallId": "B",
+        "alongMm": 600,
+        "side": "kitchen",
+        "widthMm": 800,
+        "heightMm": null,
+        "depthMm": null
+      },
+      {
+        "label": "Szafka dolna",
+        "wallId": "B",
+        "alongMm": 1400,
+        "side": "kitchen",
+        "widthMm": 800,
+        "heightMm": null,
+        "depthMm": null
+      }
+    ]
+  },
+  "expect": {
+    "placed": {
+      "A:floor": [
+        ["Szafka dolna", 0, 600, 820],
+        ["Szafka pod zlew", 600, 800, 820],
+        ["Zmywarka", 1400, 600, 820],
+        ["Szafka narożna ślepa", 2000, 1050, 820]
+      ],
+      "B:floor": [
+        ["Szafka dolna", 600, 800, 820],
+        ["Szafka dolna", 1400, 800, 820]
+      ]
+    },
+    "installations": [
+      ["A", "water", 1000, 550],
+      ["A", "socket", 1800, 400]
+    ],
+    "flags": [
+      "Blat dłuższy niż 3000 mm",
+      "Gniazdko za urządzeniem do zabudowy",
+      "Gniazdko poniżej 450 mm",
+      "Przyłącze wody za szafką — otwór w plecach"
+    ],
+    "noFlags": [
+      "Przyłącze poza szafką zlewową",
+      "Szafki kolidują w narożniku",
+      "Front szafki w narożniku się nie otworzy",
+      "Front szafki ślepej zasłonięty"
+    ],
+    "blendas": [["A", 3050, 50]]
+  },
+  "knownGaps": []
+}

@@ -1,0 +1,35 @@
+{
+  "title": "Szafa pod skosem: drążek w pierwszej sekcji, pięć półek w drugiej",
+  "source": "simulated",
+  "text": "Szafa pod skosem, wysokość 2400, ścianka kolankowa 1100, szerokość 2000, głębokość 600, skos opada w prawo. Dwie sekcje, w pierwszej drążek, w drugiej pięć półek.",
+  "payload": {
+    "items": [
+      {
+        "label": "Szafa",
+        "heightMm": 2400,
+        "widthMm": 2000,
+        "depthMm": 600,
+        "slopeLowHeightMm": 1100,
+        "slopeSide": "right",
+        "interior": {
+          "columns": [
+            { "shelves": 0, "rods": 1, "drawers": 0 },
+            { "shelves": 5, "rods": 0, "drawers": 0 }
+          ]
+        }
+      }
+    ]
+  },
+  "expect": {
+    "cabinets": [
+      {
+        "label": "Szafa",
+        "size": [2400, 2000, 600],
+        "columns": [
+          [0, 1, 0],
+          [5, 0, 0]
+        ]
+      }
+    ]
+  }
+}

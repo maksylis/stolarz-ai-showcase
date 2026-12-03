@@ -1,0 +1,75 @@
+{
+  "title": "Kuchnia U: słupek na lodówkę, ciągi na trzech ścianach, okno ze zlewem i grzejnikiem",
+  "source": "simulated",
+  "text": "Kuchnia w kształcie U, wysokość pomieszczenia 2600. Ściana A ma 2400, ściana B ma 3300, ściana C ma 2400. Na ścianie B okno na 1100 od lewej, szerokość 1100, parapet na 900. Pod oknem zlewozmywak, woda i kanalizacja na 1650 od lewej na wysokości 500. Na ścianie A od lewej słupek 600 na lodówkę, potem dwie szafki dolne po 600. Na ścianie B od lewej zmywarka 600, szafka pod zlewozmywak 800 i szafka dolna 600. Na ścianie C od lewej trzy szafki dolne po 600. Gniazdko 230 V na ścianie C na 700 od lewej na wysokości 1100. Grzejnik pod oknem.",
+  "items": [
+    ["Słupek", 2100, 600, 560],
+    ["Szafka dolna", 820, 600, 560],
+    ["Szafka dolna", 820, 600, 560],
+    ["Zmywarka", 820, 600, 560],
+    ["Szafka pod zlewozmywak", 820, 800, 560],
+    ["Szafka dolna", 820, 600, 560],
+    ["Szafka dolna", 820, 600, 560],
+    ["Szafka dolna", 820, 600, 560],
+    ["Szafka dolna", 820, 600, 560]
+  ],
+  "patch": {
+    "shape": "U",
+    "walls": [
+      { "id": "A", "lengthMm": 2400 },
+      { "id": "B", "lengthMm": 3300 },
+      { "id": "C", "lengthMm": 2400 }
+    ],
+    "heightMm": 2600,
+    "openings": [
+      {
+        "kind": "window",
+        "wallId": "B",
+        "alongMm": 1100,
+        "widthMm": 1100,
+        "heightMm": null,
+        "bottomMm": null,
+        "sillTopMm": 900
+      }
+    ],
+    "installations": [
+      { "kind": "water", "wallId": "B", "alongMm": 1650, "heightMm": 500 },
+      { "kind": "waste", "wallId": "B", "alongMm": 1650, "heightMm": 500 },
+      { "kind": "socket", "wallId": "C", "alongMm": 700, "heightMm": 1100 },
+      { "kind": "radiator", "wallId": "B", "alongMm": null, "heightMm": null, "underWindow": true }
+    ],
+    "placements": [
+      { "label": "Słupek", "wallId": "A", "alongMm": 0, "side": null },
+      { "label": "Szafka dolna", "wallId": "A", "alongMm": null, "side": null },
+      { "label": "Szafka dolna", "wallId": "A", "alongMm": null, "side": null },
+      { "label": "Zmywarka", "wallId": "B", "alongMm": null, "side": null },
+      { "label": "Szafka pod zlewozmywak", "wallId": "B", "alongMm": null, "side": null },
+      { "label": "Szafka dolna", "wallId": "B", "alongMm": null, "side": null },
+      { "label": "Szafka dolna", "wallId": "C", "alongMm": null, "side": null },
+      { "label": "Szafka dolna", "wallId": "C", "alongMm": null, "side": null },
+      { "label": "Szafka dolna", "wallId": "C", "alongMm": null, "side": null }
+    ]
+  },
+  "expect": {
+    "openingCount": 1,
+    "placed": {
+      "A:floor": [
+        ["Słupek", 0, 600, 2100],
+        ["Szafka dolna", 600, 600, 820],
+        ["Szafka dolna", 1200, 600, 820]
+      ],
+      "B:floor": [
+        ["Zmywarka", 0, 600, 820],
+        ["Szafka pod zlewozmywak", 600, 800, 820],
+        ["Szafka dolna", 1400, 600, 820]
+      ],
+      "C:floor": [
+        ["Szafka dolna", 0, 600, 820],
+        ["Szafka dolna", 600, 600, 820],
+        ["Szafka dolna", 1200, 600, 820]
+      ]
+    },
+    "flags": ["Przyłącze poza szafką zlewową", "Szafka zasłania grzejnik"],
+    "todo": ["Położenie od lewej (przyjęto 1200)"]
+  }
+}

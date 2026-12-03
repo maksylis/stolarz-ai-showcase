@@ -1,0 +1,251 @@
+{
+  "title": "Garderoba L z półką pawlaczową, dwoma drążkami i regałem na drugiej ścianie",
+  "source": "recorded",
+  "model": "gpt-4o-mini",
+  "recordedAt": "2026-12-02",
+  "mode": "room",
+  "text": "Garderoba w kształcie L, ściana A 2100, ściana B 1700, wysokość 2650. Na ścianie A zabudowa otwarta o głębokości 550: trzy równe moduły po 700, w każdym u góry półka pawlaczowa na 2150, a pod nią dwa drążki na 2050 i 1050. Na ścianie B od 550 do końca ściany regał z półkami co 320 o głębokości 400. Włącznik na ścianie B na 250 od lewej na wysokości 1150.",
+  "payload": {
+    "items": [
+      {
+        "label": "Garderoba",
+        "valueMm": null,
+        "heightMm": 2650,
+        "widthMm": 2100,
+        "depthMm": null,
+        "slopeLowHeightMm": null,
+        "slopeAngleDeg": null,
+        "slopeSide": null,
+        "slopeFlatWidthMm": null,
+        "size": null,
+        "interior": {
+          "plinthMm": null,
+          "plinthSize": null,
+          "details": null,
+          "columns": [
+            {
+              "widthMm": 700,
+              "shelves": 1,
+              "rods": 2,
+              "drawers": 0,
+              "drawerHeightMm": null,
+              "shelvesSizes": ["2150 × 700"],
+              "shelvesLayout": "from_top",
+              "shelvesSpacingMm": null,
+              "shelvesZone": "above_rod",
+              "shelvesHeights": [2150, null],
+              "rodsHeights": [2050, 1050],
+              "rodsSizes": [""],
+              "drawersSizes": [""]
+            },
+            {
+              "widthMm": null,
+              "shelves": 0,
+              "rods": 0,
+              "drawers": 0,
+              "drawerHeightMm": null,
+              "shelvesSizes": null,
+              "shelvesLayout": null,
+              "shelvesSpacingMm": null,
+              "shelvesZone": null,
+              "shelvesHeights": null,
+              "rodsHeights": null,
+              "rodsSizes": null,
+              "drawersSizes": null
+            },
+            {
+              "widthMm": null,
+              "shelves": 0,
+              "rods": 0,
+              "drawers": 0,
+              "drawerHeightMm": null,
+              "shelvesSizes": null,
+              "shelvesLayout": null,
+              "shelvesSpacingMm": null,
+              "shelvesZone": null,
+              "shelvesHeights": null,
+              "rodsHeights": null,
+              "rodsSizes": null,
+              "drawersSizes": null
+            }
+          ]
+        },
+        "room": {
+          "kind": "sciana",
+          "element": "sciana-A",
+          "role": "szerokosc",
+          "wall": null
+        }
+      },
+      {
+        "label": "Regał",
+        "valueMm": null,
+        "heightMm": null,
+        "widthMm": null,
+        "depthMm": 400,
+        "slopeLowHeightMm": null,
+        "slopeAngleDeg": null,
+        "slopeSide": null,
+        "slopeFlatWidthMm": null,
+        "size": null,
+        "interior": {
+          "plinthMm": null,
+          "plinthSize": null,
+          "details": null,
+          "columns": [
+            {
+              "widthMm": null,
+              "shelves": 0,
+              "rods": 0,
+              "drawers": 0,
+              "drawerHeightMm": null,
+              "shelvesSizes": null,
+              "shelvesLayout": null,
+              "shelvesSpacingMm": 320,
+              "shelvesZone": null,
+              "shelvesHeights": null,
+              "rodsHeights": null,
+              "rodsSizes": null,
+              "drawersSizes": null
+            }
+          ]
+        },
+        "room": {
+          "kind": "sciana",
+          "element": "sciana-B",
+          "role": "szerokosc",
+          "wall": null
+        }
+      },
+      {
+        "label": "Włącznik",
+        "valueMm": null,
+        "heightMm": 1150,
+        "widthMm": null,
+        "depthMm": null,
+        "slopeLowHeightMm": null,
+        "slopeAngleDeg": null,
+        "slopeSide": null,
+        "slopeFlatWidthMm": null,
+        "size": null,
+        "interior": null,
+        "room": {
+          "kind": "gniazdko",
+          "element": "włącznik-1",
+          "role": "wysokosc",
+          "wall": "prawa"
+        }
+      }
+    ]
+  },
+  "patch": {
+    "shape": "L",
+    "walls": [
+      {
+        "id": "A",
+        "lengthMm": 2100
+      },
+      {
+        "id": "B",
+        "lengthMm": 1700
+      }
+    ],
+    "cornersDeg": [],
+    "heightMm": 2650,
+    "ceilingSlope": null,
+    "openings": [],
+    "installations": [
+      {
+        "kind": "switch",
+        "wallId": "B",
+        "alongMm": 250,
+        "heightMm": 1150,
+        "floorFromWallMm": null,
+        "protrudeMm": null,
+        "widthMm": null,
+        "sizeHeightMm": null,
+        "diameterMm": null,
+        "toAlongMm": null,
+        "toHeightMm": null,
+        "underWindow": null
+      }
+    ],
+    "island": null,
+    "deviations": [],
+    "placements": [
+      {
+        "label": "Zabudowa otwarta",
+        "wallId": "A",
+        "alongMm": null,
+        "side": "kitchen",
+        "widthMm": 2100,
+        "heightMm": null,
+        "depthMm": 550
+      },
+      {
+        "label": "Półka pawlaczowa",
+        "wallId": "A",
+        "alongMm": null,
+        "side": "kitchen",
+        "widthMm": 700,
+        "heightMm": 2150,
+        "depthMm": null
+      },
+      {
+        "label": "Drążek",
+        "wallId": "A",
+        "alongMm": null,
+        "side": "kitchen",
+        "widthMm": null,
+        "heightMm": 2050,
+        "depthMm": null
+      },
+      {
+        "label": "Drążek",
+        "wallId": "A",
+        "alongMm": null,
+        "side": "kitchen",
+        "widthMm": null,
+        "heightMm": 1050,
+        "depthMm": null
+      },
+      {
+        "label": "Regał z półkami",
+        "wallId": "B",
+        "alongMm": 550,
+        "side": "kitchen",
+        "widthMm": null,
+        "heightMm": null,
+        "depthMm": 400
+      }
+    ]
+  },
+  "expect": {
+    "installations": [["B", "switch", 250, 1150]],
+    "placed": {
+      "A:floor": [["Zabudowa otwarta", 0, 2100, 2650]],
+      "B:floor": [["Regał z półkami", 550, 1150, 2650]]
+    },
+    "noLabels": ["Półka pawlaczowa", "Drążek"],
+    "cabinets": [
+      {
+        "label": "Zabudowa otwarta",
+        "size": [2650, 2100, 550],
+        "columns": [
+          [1, 2, 0],
+          [1, 2, 0],
+          [1, 2, 0]
+        ],
+        "open": true
+      },
+      {
+        "label": "Regał z półkami",
+        "size": [2650, 1150, 400],
+        "columns": [[8, 0, 0]],
+        "open": true
+      }
+    ],
+    "flags": ["Włącznik za zabudową sąsiedniej ściany"],
+    "noFlags": ["Zabudowa dłuższa niż ściana A", "Szafki kolidują w narożniku"]
+  }
+}

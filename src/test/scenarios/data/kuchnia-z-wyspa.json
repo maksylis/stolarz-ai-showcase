@@ -1,0 +1,74 @@
+{
+  "title": "Kuchnia jednorzędowa z wyspą, drzwiami wejściowymi i zaworem gazu",
+  "source": "simulated",
+  "text": "Kuchnia z wyspą, wysokość pomieszczenia 2650. Ściana A ma 3800, ściana B ma 3000. Na ścianie A od lewej: słupek 600 wysoki na 2100, potem szafka dolna 800, szafka dolna 600, szafka dolna 800 i słupek 600 wysoki na 2100. Nad szafkami dolnymi od 600 do 2800 ciąg szafek wiszących. Instalacje na ścianie A: zawór gazu na 1600 od lewej na wysokości 750, gniazdko 400 V na 1000 od lewej na wysokości 400, kratka wentylacyjna na 1000 od lewej na wysokości 2300, dwa gniazdka 230 V na 1800 i 2400 od lewej na wysokości 1100. Na ścianie B: drzwi wejściowe na 400 od lewej o szerokości 900 i wysokości 2050. Wyspa na środku pomieszczenia: długość 2000, głębokość 900, ustawiona 1050 od ściany A i 800 od lewej ściany.",
+  "items": [
+    ["Słupek", 2100, 600, 560],
+    ["Szafka dolna", 820, 800, 560],
+    ["Szafka dolna", 820, 600, 560],
+    ["Szafka dolna", 820, 800, 560],
+    ["Słupek", 2100, 600, 560]
+  ],
+  "patch": {
+    "walls": [
+      { "id": "A", "lengthMm": 3800 },
+      { "id": "B", "lengthMm": 3000 }
+    ],
+    "heightMm": 2650,
+    "openings": [
+      {
+        "kind": "door",
+        "wallId": "B",
+        "alongMm": 400,
+        "widthMm": 900,
+        "heightMm": 2050,
+        "bottomMm": null,
+        "hinge": null,
+        "opensInward": null
+      }
+    ],
+    "installations": [
+      { "kind": "gas", "wallId": "A", "alongMm": 1600, "heightMm": 750 },
+      { "kind": "socket400", "wallId": "A", "alongMm": 1000, "heightMm": 400 },
+      { "kind": "vent", "wallId": "A", "alongMm": 1000, "heightMm": 2300 },
+      { "kind": "socket", "wallId": "A", "alongMm": 1800, "heightMm": 1100 }
+    ],
+    "island": {
+      "wallId": "A",
+      "alongMm": 800,
+      "gapMm": 1050,
+      "rotationDeg": null,
+      "lengthMm": 2000,
+      "depthMm": 900,
+      "twoSided": null,
+      "overhangMm": null
+    },
+    "placements": [
+      { "label": "Słupek", "wallId": "A", "alongMm": 0, "side": null },
+      { "label": "Szafka dolna", "wallId": "A", "alongMm": null, "side": null },
+      { "label": "Szafka dolna", "wallId": "A", "alongMm": null, "side": null },
+      { "label": "Szafka dolna", "wallId": "A", "alongMm": null, "side": null },
+      { "label": "Słupek", "wallId": "A", "alongMm": null, "side": null },
+      { "label": "Szafki wiszące", "wallId": "A", "alongMm": 600, "side": null }
+    ]
+  },
+  "expect": {
+    "installationCount": 5,
+    "installations": [
+      ["A", "gas", 1600, 750],
+      ["A", "socket", 1800, 1100],
+      ["A", "socket", 2400, 1100]
+    ],
+    "island": { "overhangMm": 20, "kitchenDepthMm": 824, "gapMm": 1050 },
+    "flags": [
+      "Kolizja ze skrzydłem drzwi",
+      "Szafka zawęża wejście przez drzwi",
+      "Zawór gazu za szafką — otwór w plecach"
+    ],
+    "todo": [
+      "Odstęp wyspy 1050 mm",
+      "Odniesienie boczne wyspy (800 mm)",
+      "Rodzaj płyty: gaz czy indukcja"
+    ]
+  }
+}

@@ -1,0 +1,411 @@
+{
+  "title": "Kuchnia L z szafką narożną 900×900 i oknem blisko narożnika",
+  "source": "recorded",
+  "model": "gpt-4o-mini",
+  "recordedAt": "2026-12-02",
+  "mode": "room",
+  "text": "Kuchnia w kształcie L, wysokość 2600. Ściana A 2900, ściana B 2500. Na ścianie A od lewej: słupek 600 wysoki na 2150, szafka dolna 600, szafka pod zlew 800 i w rogu szafka narożna 900 na 900. Nad szafkami od 600 do 2000 ciąg szafek wiszących. Na ścianie B okno na 700 od lewej, szerokość 1200, dół okna 900. Pod oknem od 900 do końca ściany dwie równe szafki dolne po 800. Woda i kanalizacja na ścianie A na 1500 od lewej na wysokości 550, włącznik światła na ścianie B na 300 od lewej na wysokości 1100.",
+  "payload": {
+    "items": [
+      {
+        "label": "Kuchnia",
+        "valueMm": null,
+        "heightMm": 2600,
+        "widthMm": null,
+        "depthMm": null,
+        "slopeLowHeightMm": null,
+        "slopeAngleDeg": null,
+        "slopeSide": null,
+        "slopeFlatWidthMm": null,
+        "size": null,
+        "interior": null,
+        "room": {
+          "kind": "sciana",
+          "element": "sciana-A",
+          "role": "szerokosc",
+          "wall": "lewa"
+        }
+      },
+      {
+        "label": "Kuchnia",
+        "valueMm": null,
+        "heightMm": 2600,
+        "widthMm": null,
+        "depthMm": null,
+        "slopeLowHeightMm": null,
+        "slopeAngleDeg": null,
+        "slopeSide": null,
+        "slopeFlatWidthMm": null,
+        "size": null,
+        "interior": null,
+        "room": {
+          "kind": "sciana",
+          "element": "sciana-B",
+          "role": "szerokosc",
+          "wall": "prawa"
+        }
+      },
+      {
+        "label": "Słupek",
+        "valueMm": null,
+        "heightMm": 2150,
+        "widthMm": 600,
+        "depthMm": null,
+        "slopeLowHeightMm": null,
+        "slopeAngleDeg": null,
+        "slopeSide": null,
+        "slopeFlatWidthMm": null,
+        "size": null,
+        "interior": null,
+        "room": {
+          "kind": "wneka",
+          "element": "wneka-1",
+          "role": "wysokosc",
+          "wall": null
+        }
+      },
+      {
+        "label": "Szafka dolna",
+        "valueMm": null,
+        "heightMm": null,
+        "widthMm": 600,
+        "depthMm": null,
+        "slopeLowHeightMm": null,
+        "slopeAngleDeg": null,
+        "slopeSide": null,
+        "slopeFlatWidthMm": null,
+        "size": null,
+        "interior": null,
+        "room": {
+          "kind": "wneka",
+          "element": "wneka-2",
+          "role": "szerokosc",
+          "wall": null
+        }
+      },
+      {
+        "label": "Szafka pod zlew",
+        "valueMm": null,
+        "heightMm": null,
+        "widthMm": 800,
+        "depthMm": null,
+        "slopeLowHeightMm": null,
+        "slopeAngleDeg": null,
+        "slopeSide": null,
+        "slopeFlatWidthMm": null,
+        "size": null,
+        "interior": null,
+        "room": {
+          "kind": "wneka",
+          "element": "wneka-3",
+          "role": "szerokosc",
+          "wall": null
+        }
+      },
+      {
+        "label": "Szafka narożna",
+        "valueMm": null,
+        "heightMm": null,
+        "widthMm": 900,
+        "depthMm": 900,
+        "slopeLowHeightMm": null,
+        "slopeAngleDeg": null,
+        "slopeSide": null,
+        "slopeFlatWidthMm": null,
+        "size": null,
+        "interior": null,
+        "room": {
+          "kind": "wneka",
+          "element": "wneka-4",
+          "role": "szerokosc",
+          "wall": null
+        }
+      },
+      {
+        "label": "Szafki wiszące",
+        "valueMm": null,
+        "heightMm": null,
+        "widthMm": null,
+        "depthMm": null,
+        "slopeLowHeightMm": null,
+        "slopeAngleDeg": null,
+        "slopeSide": null,
+        "slopeFlatWidthMm": null,
+        "size": null,
+        "interior": null,
+        "room": {
+          "kind": "wneka",
+          "element": "wneka-5",
+          "role": "wysokosc",
+          "wall": null
+        }
+      },
+      {
+        "label": "Okno",
+        "valueMm": null,
+        "heightMm": 900,
+        "widthMm": 1200,
+        "depthMm": null,
+        "slopeLowHeightMm": null,
+        "slopeAngleDeg": null,
+        "slopeSide": null,
+        "slopeFlatWidthMm": null,
+        "size": null,
+        "interior": null,
+        "room": {
+          "kind": "okno",
+          "element": "okno-1",
+          "role": "wysokosc",
+          "wall": "prawa"
+        }
+      },
+      {
+        "label": "Szafka dolna",
+        "valueMm": null,
+        "heightMm": null,
+        "widthMm": 800,
+        "depthMm": null,
+        "slopeLowHeightMm": null,
+        "slopeAngleDeg": null,
+        "slopeSide": null,
+        "slopeFlatWidthMm": null,
+        "size": null,
+        "interior": null,
+        "room": {
+          "kind": "wneka",
+          "element": "wneka-6",
+          "role": "szerokosc",
+          "wall": null
+        }
+      },
+      {
+        "label": "Woda i kanalizacja",
+        "valueMm": null,
+        "heightMm": 550,
+        "widthMm": null,
+        "depthMm": null,
+        "slopeLowHeightMm": null,
+        "slopeAngleDeg": null,
+        "slopeSide": null,
+        "slopeFlatWidthMm": null,
+        "size": null,
+        "interior": null,
+        "room": {
+          "kind": "wneka",
+          "element": "wneka-7",
+          "role": "wysokosc",
+          "wall": "lewa"
+        }
+      },
+      {
+        "label": "Włącznik światła",
+        "valueMm": null,
+        "heightMm": 1100,
+        "widthMm": null,
+        "depthMm": null,
+        "slopeLowHeightMm": null,
+        "slopeAngleDeg": null,
+        "slopeSide": null,
+        "slopeFlatWidthMm": null,
+        "size": null,
+        "interior": null,
+        "room": {
+          "kind": "wneka",
+          "element": "wneka-8",
+          "role": "wysokosc",
+          "wall": "prawa"
+        }
+      }
+    ]
+  },
+  "patch": {
+    "shape": "L",
+    "walls": [
+      {
+        "id": "A",
+        "lengthMm": 2900
+      },
+      {
+        "id": "B",
+        "lengthMm": 2500
+      }
+    ],
+    "cornersDeg": [],
+    "heightMm": 2600,
+    "ceilingSlope": null,
+    "openings": [
+      {
+        "kind": "window",
+        "wallId": "B",
+        "alongMm": 700,
+        "widthMm": 1200,
+        "heightMm": null,
+        "bottomMm": 900,
+        "sillTopMm": null,
+        "sillThicknessMm": null,
+        "sillProjectionMm": null,
+        "sillSideOverhangMm": null,
+        "hinge": null,
+        "opensInward": null,
+        "frameMm": null,
+        "centered": null,
+        "fromFloor": null
+      }
+    ],
+    "installations": [
+      {
+        "kind": "water",
+        "wallId": "A",
+        "alongMm": 1500,
+        "heightMm": 550,
+        "floorFromWallMm": null,
+        "protrudeMm": null,
+        "widthMm": null,
+        "sizeHeightMm": null,
+        "diameterMm": null,
+        "toAlongMm": null,
+        "toHeightMm": null,
+        "underWindow": null
+      },
+      {
+        "kind": "waste",
+        "wallId": "A",
+        "alongMm": 1500,
+        "heightMm": 550,
+        "floorFromWallMm": null,
+        "protrudeMm": null,
+        "widthMm": null,
+        "sizeHeightMm": null,
+        "diameterMm": null,
+        "toAlongMm": null,
+        "toHeightMm": null,
+        "underWindow": null
+      },
+      {
+        "kind": "switch",
+        "wallId": "B",
+        "alongMm": 300,
+        "heightMm": 1100,
+        "floorFromWallMm": null,
+        "protrudeMm": null,
+        "widthMm": null,
+        "sizeHeightMm": null,
+        "diameterMm": null,
+        "toAlongMm": null,
+        "toHeightMm": null,
+        "underWindow": null
+      }
+    ],
+    "island": null,
+    "deviations": [],
+    "placements": [
+      {
+        "label": "Słupek",
+        "wallId": "A",
+        "alongMm": null,
+        "side": "kitchen",
+        "widthMm": 600,
+        "heightMm": 2150,
+        "depthMm": null
+      },
+      {
+        "label": "Szafka dolna",
+        "wallId": "A",
+        "alongMm": null,
+        "side": "kitchen",
+        "widthMm": 600,
+        "heightMm": null,
+        "depthMm": null
+      },
+      {
+        "label": "Szafka pod zlew",
+        "wallId": "A",
+        "alongMm": null,
+        "side": "kitchen",
+        "widthMm": 800,
+        "heightMm": null,
+        "depthMm": null
+      },
+      {
+        "label": "Szafka narożna",
+        "wallId": "A",
+        "alongMm": 0,
+        "side": "kitchen",
+        "widthMm": 900,
+        "heightMm": null,
+        "depthMm": 900
+      },
+      {
+        "label": "Ciąg szafek wiszących",
+        "wallId": "A",
+        "alongMm": 600,
+        "side": "kitchen",
+        "widthMm": null,
+        "heightMm": null,
+        "depthMm": null
+      },
+      {
+        "label": "Szafka dolna",
+        "wallId": "B",
+        "alongMm": 900,
+        "side": "kitchen",
+        "widthMm": 800,
+        "heightMm": null,
+        "depthMm": null
+      },
+      {
+        "label": "Szafka dolna",
+        "wallId": "B",
+        "alongMm": null,
+        "side": "kitchen",
+        "widthMm": 800,
+        "heightMm": null,
+        "depthMm": null
+      }
+    ]
+  },
+  "expect": {
+    "openings": [
+      {
+        "kind": "window",
+        "wallId": "B",
+        "alongMm": 700,
+        "widthMm": 1200,
+        "bottomMm": 900
+      }
+    ],
+    "installations": [
+      ["A", "water", 1500, 550],
+      ["A", "waste", 1500, 550],
+      ["B", "switch", 300, 1100]
+    ],
+    "placed": {
+      "A:floor": [
+        ["Słupek", 0, 600, 2150],
+        ["Szafka dolna", 600, 600, 820],
+        ["Szafka pod zlew", 1200, 800, 820],
+        ["Szafka narożna", 2000, 900, 820]
+      ],
+      "A:upper": [
+        ["Szafka wisząca", 600, 700, 720],
+        ["Szafka wisząca", 1300, 700, 720]
+      ],
+      "B:floor": [
+        ["Szafka narożna", 578, 322, 820],
+        ["Szafka dolna", 900, 800, 820],
+        ["Szafka dolna", 1700, 800, 820]
+      ]
+    },
+    "flags": ["Przyłącze wody za szafką — otwór w plecach"],
+    "noFlags": [
+      "Przyłącze poza szafką zlewową",
+      "Szafki kolidują w narożniku",
+      "Front szafki w narożniku się nie otworzy",
+      "Szafki nachodzą na siebie"
+    ],
+    "blendas": []
+  },
+  "knownGaps": [
+    "Okno 700 mm od narożnika: brak sprawdzenia, czy front / blenda szafki narożnej na B mieści się przed oknem."
+  ]
+}

@@ -1,0 +1,176 @@
+{
+  "title": "Szafa wnękowa 3-sekcyjna od ściany do ściany z blendami i gniazdkiem",
+  "source": "recorded",
+  "model": "gpt-4o-mini",
+  "recordedAt": "2026-12-02",
+  "mode": "furniture",
+  "text": "Szafa we wnęce, szerokość 2460, wysokość 2620, głębokość 620. Po bokach blendy wyrównujące po 30, w środku trzy równe moduły po 800. W lewym module półki co 350 od dołu do góry, w środkowym dwa drążki na ubrania — górny na 2100 i dolny na 1050, w prawym od dołu cztery szuflady i wyżej półki co 400. Na tylnej ścianie po lewej gniazdko 230 V na 350 od lewej na wysokości 450.",
+  "payload": {
+    "items": [
+      {
+        "label": "Szafa we wnęce",
+        "valueMm": null,
+        "heightMm": 2620,
+        "widthMm": 2460,
+        "depthMm": 620,
+        "slopeLowHeightMm": null,
+        "slopeAngleDeg": null,
+        "slopeSide": null,
+        "slopeFlatWidthMm": null,
+        "size": null,
+        "interior": {
+          "plinthMm": null,
+          "plinthSize": null,
+          "details": [],
+          "columns": [
+            {
+              "widthMm": 800,
+              "shelves": 0,
+              "rods": 1,
+              "drawers": 0,
+              "drawerHeightMm": null,
+              "shelvesSizes": null,
+              "shelvesLayout": "from_bottom",
+              "shelvesSpacingMm": 350,
+              "shelvesZone": null,
+              "shelvesHeights": [350, 700, 1050, 1400, 1750, 2100],
+              "rodsHeights": [2100],
+              "rodsSizes": null,
+              "drawersSizes": null
+            },
+            {
+              "widthMm": 800,
+              "shelves": 0,
+              "rods": 2,
+              "drawers": 0,
+              "drawerHeightMm": null,
+              "shelvesSizes": null,
+              "shelvesLayout": null,
+              "shelvesSpacingMm": null,
+              "shelvesZone": null,
+              "shelvesHeights": null,
+              "rodsHeights": [1050, 2100],
+              "rodsSizes": null,
+              "drawersSizes": null
+            },
+            {
+              "widthMm": 800,
+              "shelves": 2,
+              "rods": 0,
+              "drawers": 4,
+              "drawerHeightMm": null,
+              "shelvesSizes": ["400 × 800", "400 × 800"],
+              "shelvesLayout": "from_bottom",
+              "shelvesSpacingMm": 400,
+              "shelvesZone": null,
+              "shelvesHeights": [400, 800, 1200, 1600],
+              "rodsHeights": null,
+              "rodsSizes": null,
+              "drawersSizes": [""]
+            }
+          ]
+        },
+        "room": null
+      },
+      {
+        "label": "Gniazdko 230 V",
+        "valueMm": null,
+        "heightMm": 450,
+        "widthMm": null,
+        "depthMm": null,
+        "slopeLowHeightMm": null,
+        "slopeAngleDeg": null,
+        "slopeSide": null,
+        "slopeFlatWidthMm": null,
+        "size": null,
+        "interior": null,
+        "room": {
+          "kind": "gniazdko",
+          "element": "gniazdko-1",
+          "role": "wysokosc",
+          "wall": "lewa"
+        }
+      },
+      {
+        "label": "Gniazdko 230 V",
+        "valueMm": null,
+        "heightMm": null,
+        "widthMm": null,
+        "depthMm": null,
+        "slopeLowHeightMm": null,
+        "slopeAngleDeg": null,
+        "slopeSide": null,
+        "slopeFlatWidthMm": null,
+        "size": null,
+        "interior": null,
+        "room": {
+          "kind": "gniazdko",
+          "element": "gniazdko-1",
+          "role": "odleglosc",
+          "wall": "lewa"
+        }
+      }
+    ]
+  },
+  "patch": {
+    "shape": null,
+    "walls": [],
+    "cornersDeg": [],
+    "heightMm": null,
+    "ceilingSlope": null,
+    "openings": [],
+    "installations": [
+      {
+        "kind": "socket",
+        "wallId": "A",
+        "alongMm": 350,
+        "heightMm": 450,
+        "floorFromWallMm": null,
+        "protrudeMm": null,
+        "widthMm": null,
+        "sizeHeightMm": null,
+        "diameterMm": null,
+        "toAlongMm": null,
+        "toHeightMm": null,
+        "underWindow": null
+      }
+    ],
+    "island": null,
+    "deviations": [],
+    "placements": [
+      {
+        "label": "Szafa",
+        "wallId": "A",
+        "alongMm": null,
+        "side": null,
+        "widthMm": 2460,
+        "heightMm": 2620,
+        "depthMm": 620
+      }
+    ]
+  },
+  "expect": {
+    "installations": [["A", "socket", 350, 450]],
+    "placed": {
+      "A:floor": [["Szafa we wnęce", 30, 2400, 2620]]
+    },
+    "cabinets": [
+      {
+        "label": "Szafa we wnęce",
+        "size": [2620, 2400, 620],
+        "columns": [
+          [7, 0, 0],
+          [0, 2, 0],
+          [4, 0, 4]
+        ],
+        "details": [["Blenda boczna", 2, "30"]]
+      }
+    ],
+    "flags": ["Gniazdko za szafą"],
+    "noFlags": [
+      "Szerokości sekcji nie pasują do mebla",
+      "Półka koliduje z szufladami",
+      "Gniazdko w strefie zabudowy dolnej"
+    ]
+  }
+}

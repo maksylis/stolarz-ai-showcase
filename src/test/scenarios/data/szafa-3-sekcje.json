@@ -1,0 +1,43 @@
+{
+  "title": "Szafa trzysekcyjna: półki, drążek z półkami nad nim, szuflady z półkami nad nimi",
+  "source": "simulated",
+  "text": "Szafa 2400 wysokości, 1800 szerokości, 600 głębokości, cokół 100. Trzy sekcje: po lewej cztery półki, w środku drążek i nad nim dwie półki, po prawej trzy szuflady, a nad szufladami trzy półki.",
+  "payload": {
+    "items": [
+      {
+        "label": "Szafa",
+        "heightMm": 2400,
+        "widthMm": 1800,
+        "depthMm": 600,
+        "interior": {
+          "plinthMm": 100,
+          "columns": [
+            { "shelves": 4, "rods": 0, "drawers": 0 },
+            {
+              "shelves": 2,
+              "rods": 1,
+              "drawers": 0,
+              "shelvesZone": "above_rod",
+              "shelvesLayout": "even"
+            },
+            { "shelves": 3, "rods": 0, "drawers": 3, "shelvesZone": "above_drawers" }
+          ]
+        }
+      }
+    ]
+  },
+  "expect": {
+    "cabinets": [
+      {
+        "label": "Szafa",
+        "size": [2400, 1800, 600],
+        "columns": [
+          [4, 0, 0],
+          [2, 1, 0],
+          [3, 0, 3]
+        ]
+      }
+    ],
+    "noFlags": ["Szuflady nie mieszczą się w sekcji", "Drążek nie mieści się w sekcji"]
+  }
+}

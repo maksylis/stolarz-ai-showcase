@@ -1,0 +1,86 @@
+{
+  "title": "Dograj: cokół na całą szerokość szafek dolnych na pełnej ścianie A",
+  "source": "simulated",
+  "mode": "room",
+  "text": "Kuchnia w kształcie L, ściana A 2800, ściana B 2400. Na ścianie A słupek 600, szafka dolna 800, zmywarka 600, szafka pod zlew 800. Na ścianie B dwie szafki dolne po 800.",
+  "items": [
+    ["Słupek", 2100, 600, 560],
+    ["Szafka dolna", 820, 800, 560],
+    ["Zmywarka", 820, 600, 560],
+    ["Szafka pod zlew", 820, 800, 560],
+    ["Szafka dolna", 820, 800, 560],
+    ["Szafka dolna", 820, 800, 560]
+  ],
+  "patch": {
+    "shape": "L",
+    "walls": [
+      { "id": "A", "lengthMm": 2800 },
+      { "id": "B", "lengthMm": 2400 }
+    ],
+    "placements": [
+      { "label": "Słupek", "wallId": "A", "alongMm": null, "side": null },
+      { "label": "Szafka dolna", "wallId": "A", "alongMm": null, "side": null },
+      { "label": "Zmywarka", "wallId": "A", "alongMm": null, "side": null },
+      { "label": "Szafka pod zlew", "wallId": "A", "alongMm": null, "side": null },
+      { "label": "Szafka dolna", "wallId": "B", "alongMm": null, "side": null },
+      { "label": "Szafka dolna", "wallId": "B", "alongMm": null, "side": null }
+    ]
+  },
+  "update": {
+    "text": "Na ścianie A dodaj cokół na całą szerokość szafek dolnych o wysokości 100 mm.",
+    "payload": {
+      "changes": [
+        {
+          "id": "m-1",
+          "label": "Szafka dolna",
+          "valueMm": 820,
+          "heightMm": 820,
+          "widthMm": 800,
+          "depthMm": 560,
+          "slopeLowHeightMm": null,
+          "slopeAngleDeg": null,
+          "slopeSide": null,
+          "slopeFlatWidthMm": null,
+          "size": null,
+          "interior": { "plinthMm": 100, "plinthSize": null, "details": null, "columns": [] },
+          "room": null
+        },
+        {
+          "id": null,
+          "label": "Cokół",
+          "valueMm": 100,
+          "heightMm": 100,
+          "widthMm": 2800,
+          "depthMm": 560,
+          "slopeLowHeightMm": null,
+          "slopeAngleDeg": null,
+          "slopeSide": null,
+          "slopeFlatWidthMm": null,
+          "size": null,
+          "interior": null,
+          "room": null
+        }
+      ],
+      "removeIds": []
+    },
+    "patch": {
+      "shape": null,
+      "walls": [],
+      "placements": [{ "label": "Cokół", "wallId": "A", "alongMm": null, "side": null }]
+    }
+  },
+  "expect": {
+    "placed": {
+      "A:floor": [
+        ["Słupek", 0, 600, 2100],
+        ["Szafka dolna", 600, 800, 820],
+        ["Zmywarka", 1400, 600, 820],
+        ["Szafka pod zlew", 2000, 800, 820]
+      ]
+    },
+    "plinths": [["A", 100, 2800]],
+    "run": ["Cokół 100 mm pod szafkami na ścianie A: 4 szt., razem 2800 mm"],
+    "noLabels": ["Cokół"],
+    "noFlags": ["Zabudowa dłuższa niż ściana A", "Zabudowa dłuższa niż ściana B"]
+  }
+}

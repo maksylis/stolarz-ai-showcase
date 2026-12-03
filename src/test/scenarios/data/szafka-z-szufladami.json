@@ -1,0 +1,22 @@
+{
+  "title": "Szafka dolna z czterema szufladami",
+  "source": "simulated",
+  "text": "Szafka dolna z szufladami 820 na 600 na 560, cztery szuflady, cokół 100.",
+  "payload": {
+    "items": [
+      {
+        "label": "Szafka dolna z szufladami",
+        "heightMm": 820,
+        "widthMm": 600,
+        "depthMm": 560,
+        "interior": { "plinthMm": 100, "columns": [{ "shelves": 0, "rods": 0, "drawers": 4 }] }
+      }
+    ]
+  },
+  "expect": {
+    "cabinets": [
+      { "label": "Szafka dolna z szufladami", "size": [820, 600, 560], "columns": [[0, 0, 4]] }
+    ],
+    "noFlags": ["Szuflady nie mieszczą się w sekcji"]
+  }
+}

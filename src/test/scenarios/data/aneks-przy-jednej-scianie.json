@@ -1,0 +1,52 @@
+{
+  "title": "Aneks przy jednej ścianie: lodówka, zlew pod oknem, gniazdko nad blatem",
+  "source": "simulated",
+  "text": "Aneks kuchenny przy jednej ścianie, długość 3600, wysokość pomieszczenia 2500. Okno na środku, szerokość 1200, dół okna 900. Pod oknem zlewozmywak, woda i kanalizacja na 1800 od lewej na wysokości 500. Od lewej: słupek 600 na lodówkę, szafka dolna 600, szafka pod zlewozmywak 800 i szafka dolna 600. Gniazdko na 3000 od lewej na wysokości 1100.",
+  "items": [
+    ["Słupek", 2100, 600, 560],
+    ["Szafka dolna", 820, 600, 560],
+    ["Szafka pod zlewozmywak", 820, 800, 560],
+    ["Szafka dolna", 820, 600, 560]
+  ],
+  "patch": {
+    "shape": "line",
+    "walls": [{ "id": "A", "lengthMm": 3600 }],
+    "heightMm": 2500,
+    "openings": [
+      {
+        "kind": "window",
+        "wallId": "A",
+        "alongMm": null,
+        "widthMm": 1200,
+        "heightMm": null,
+        "bottomMm": 900,
+        "centered": true
+      }
+    ],
+    "installations": [
+      { "kind": "water", "wallId": "A", "alongMm": 1800, "heightMm": 500 },
+      { "kind": "waste", "wallId": "A", "alongMm": 1800, "heightMm": 500 },
+      { "kind": "socket", "wallId": "A", "alongMm": 3000, "heightMm": 1100 }
+    ],
+    "placements": [
+      { "label": "Słupek", "wallId": "A", "alongMm": 0, "side": null },
+      { "label": "Szafka dolna", "wallId": "A", "alongMm": null, "side": null },
+      { "label": "Szafka pod zlewozmywak", "wallId": "A", "alongMm": null, "side": null },
+      { "label": "Szafka dolna", "wallId": "A", "alongMm": null, "side": null }
+    ]
+  },
+  "expect": {
+    "openingCount": 1,
+    "openings": [{ "alongMm": 1200, "widthMm": 1200, "bottomMm": 900 }],
+    "placed": {
+      "A:floor": [
+        ["Słupek", 0, 600, 2100],
+        ["Szafka dolna", 600, 600, 820],
+        ["Szafka pod zlewozmywak", 1200, 800, 820],
+        ["Szafka dolna", 2000, 600, 820]
+      ]
+    },
+    "flags": ["Bateria może blokować skrzydło okna"],
+    "noFlags": ["Parapet blokuje dosunięcie szafki", "Przyłącze poza szafką zlewową"]
+  }
+}

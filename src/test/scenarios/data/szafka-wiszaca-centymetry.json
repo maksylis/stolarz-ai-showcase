@@ -1,0 +1,19 @@
+{
+  "title": "Szafka wisząca podana w centymetrach (model nie przeliczył na mm)",
+  "source": "simulated",
+  "text": "Szafka wisząca wysokości 72, szerokości 60, głębokości 32 centymetry, dwie półki.",
+  "payload": {
+    "items": [
+      {
+        "label": "Szafka wisząca",
+        "heightMm": 72,
+        "widthMm": 60,
+        "depthMm": 32,
+        "interior": { "columns": [{ "shelves": 2, "rods": 0, "drawers": 0 }] }
+      }
+    ]
+  },
+  "expect": {
+    "cabinets": [{ "label": "Szafka wisząca", "size": [720, 600, 320], "columns": [[2, 0, 0]] }]
+  }
+}
