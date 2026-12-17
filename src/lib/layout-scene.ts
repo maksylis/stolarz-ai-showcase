@@ -790,11 +790,15 @@ function unblockedView(
       others.some((box) => !insideBox(target, box, 0) && segmentHitsBox(eye, target, box)),
     );
   if (!blocked(view.eye)) return view;
+  // Po tej stronie ścian co środek pokoju (podłoga sceny wystaje poza ściany, a oko za ścianą B
+  // pokazywało ścianę A z daleka — kuchnia U, 2026-12-17). Otwarta strona pokoju jest dozwolona.
+  const inRoom = (eye: V3) => scene.walls.every((other) => !crossesWall(scene.eye, eye, other));
   const onFloor = (eye: V3) =>
     eye[0] >= scene.floor.minX + 0.2 &&
     eye[0] <= scene.floor.maxX - 0.2 &&
     eye[2] >= scene.floor.minZ + 0.2 &&
-    eye[2] <= scene.floor.maxZ - 0.2;
+    eye[2] <= scene.floor.maxZ - 0.2 &&
+    inRoom(eye);
   const candidates: V3[] = [];
   for (let step = 1; step <= 60; step++)
     for (const side of [-1, 1]) {
@@ -806,7 +810,9 @@ function unblockedView(
       ]);
     }
   const clear = candidates.filter((eye) => !blocked(eye));
-  const first = clear.find(onFloor) ?? clear[0];
+  // Tylko na podłodze: w kuchni U dolne narożniki ściany zawsze chowają się za szafkami ścian obok,
+  // a przesunięte poza pokój oko pokazywało kuchnię z daleka, zza ściany (2026-12-17).
+  const first = clear.find(onFloor) ?? clear.find(inRoom);
   if (!first) return view;
   // Nie na styk z krawędzią mebla: jeszcze 0,25 m dalej w tę samą stronę, jeśli tam też czysto.
   const extra: V3 = [
@@ -825,6 +831,12 @@ function unblockedView(
     ),
   };
 }
+
+/** Przesunięcia oka wzdłuż ściany, gdy na wprost jej środka stoi mebel (m). */
+const SIDE_STEPS_M = [0.4, -0.4, 0.8, -0.8, 1.2, -1.2];
+
+/** Najbliżej mebla (w rzucie), gdzie oko może stanąć przy cofaniu kadru ściany. */
+const EYE_FROM_FURNITURE_M = 0.25;
 
 /** Przycięcie widoku z wnętrza szafy: płaszczyzna tuż przed ścianą (za bokiem 18 mm). */
 const EYE_NEAR_BEFORE_WALL_M = 0.03;
@@ -862,10 +874,11 @@ function frameWall(
     }
     return far;
   };
-  const at = (t: number): V3 => [
-    wall.center[0] + wall.inward[0] * (t + clearanceM),
+  // side: przesunięcie wzdłuż ściany (oko obok wyspy, gdy prostopadła do środka ściany przez nią przechodzi).
+  const at = (t: number, side = 0): V3 => [
+    wall.center[0] + wall.inward[0] * (t + clearanceM) - wall.inward[2] * side,
     e,
-    wall.center[2] + wall.inward[2] * (t + clearanceM),
+    wall.center[2] + wall.inward[2] * (t + clearanceM) + wall.inward[0] * side,
   ];
   // Ściana potrzebuje kąta szerszego niż zwykły (80°): oko cofa się na wprost niej do zwykłego
   // kąta, jeśli za plecami jest miejsce (np. otwarta strona pokoju) — przy 105° z bliska długa
@@ -873,8 +886,8 @@ function frameWall(
   // inną ścianę i nie podchodzi bliżej, niż stało; bez miejsca — jak dotąd.
   // Z zapasem: ściana potrzebuje ~70°, a kadr ma zwykłe 80° — narożniki nie dotykają krawędzi.
   const comfortable = distanceFor(EYE_FOV_MIN_DEG - 10);
-  const free = (t: number) => {
-    const point = at(t);
+  const free = (t: number, side = 0) => {
+    const point = at(t, side);
     return (
       point[0] >= scene.floor.minX + 0.2 &&
       point[0] <= scene.floor.maxX - 0.2 &&
@@ -883,11 +896,19 @@ function frameWall(
       scene.walls.every(
         (other) => other.id === wall.id || !crossesWall(wall.center, point, other),
       ) &&
-      !scene.unitBoxes.some((box) => insideBox(point, box, -0.1))
+      // Nie nad meblem ani tuż przy nim: na wysokości oczu nad szafką dolną mebla nie ma, ale tam
+      // się nie stoi (U z wyspą: oko lądowało nad blatem przeciwległej ściany).
+      !scene.unitBoxes.some(
+        (box) =>
+          point[0] > box.min[0] - EYE_FROM_FURNITURE_M &&
+          point[0] < box.max[0] + EYE_FROM_FURNITURE_M &&
+          point[2] > box.min[2] - EYE_FROM_FURNITURE_M &&
+          point[2] < box.max[2] + EYE_FROM_FURNITURE_M,
+      )
     );
   };
-  const view = (t: number, fovDeg?: number) => {
-    const point = at(t);
+  const view = (t: number, fovDeg?: number, side = 0) => {
+    const point = at(t, side);
     const framing = wallFraming(scene, point, wallId, clearanceM, aspect)!;
     return {
       eye: point,
@@ -903,10 +924,19 @@ function frameWall(
       (eye[2] - wall.center[2]) * wall.inward[2] -
       clearanceM;
     for (let t = comfortable; t > standing + 0.05; t -= 0.05) if (free(t)) return view(t);
+    // Na wprost ściany przeszkadza mebel (wyspa): to samo z boku, w połowie ściany najwyżej.
+    for (let t = comfortable; t > standing + 0.05; t -= 0.05)
+      for (const side of SIDE_STEPS_M)
+        if (Math.abs(side) < wall.halfWidthM && free(t, side)) return view(t, undefined, side);
     return stay();
   }
   const tightest = distanceFor(EYE_FOV_MAX_DEG);
   let chosen = tightest;
+  // Na wprost ściany nie ma miejsca (wyspa): z boku, w tej samej odległości albo bliżej.
+  if (!free(tightest))
+    for (let t = tightest; t > 0.3; t -= 0.05)
+      for (const side of SIDE_STEPS_M)
+        if (Math.abs(side) < wall.halfWidthM && free(t, side)) return view(t, EYE_FOV_MAX_DEG, side);
   if (free(tightest))
     for (let t = comfortable; t > tightest; t -= 0.05)
       if (free(t)) {

@@ -31,6 +31,7 @@ export function withSpokenSectionDrawers(
     const columns = item.interior?.columns;
     if (!columns || columns.length < 2) return item;
     const said = new Map<number, number>();
+    const rodSaid = new Map<number, boolean>();
     for (const sentence of sentences) {
       const section = SECTION.exec(sentence);
       if (!section) continue;
@@ -38,6 +39,7 @@ export function withSpokenSectionDrawers(
       if (index === null) continue;
       const drawers = DRAWERS.exec(sentence);
       said.set(index, drawers ? Number(drawers[1]) : 0);
+      rodSaid.set(index, /dr[ąa][żz]/iu.test(sentence));
     }
     let next: Column[] = columns;
     for (const [target, count] of said) {
@@ -62,6 +64,31 @@ export function withSpokenSectionDrawers(
       );
       void drawersSizes; // "14 × 56,6" od modelu to szerokość drzwi, nie wymiar szuflady
     }
+    // Drążek tak samo (Parte 1: "W lewej półki…" bez drążka, "W środkowej… drążek, 175 na wieszaki"):
+    // drążek z sekcji, której zdanie o nim nie mówi, idzie do sekcji, której zdanie go wymienia.
+    next.forEach((source, from) => {
+      if (!source.rods || rodSaid.get(from) !== false) return;
+      const target = next.findIndex(
+        (column, i) =>
+          i !== from && rodSaid.get(i) === true && (!column.rods || !column.rodsHeights?.some((h) => h != null)),
+      );
+      if (target < 0) return;
+      const { rods, rodsHeights, rodsSizes: _sizes, ...left } = source;
+      const goal = next[target]!;
+      next = next.map((column, i) =>
+        i === from
+          ? { ...left, rods: 0 }
+          : i === target
+            ? {
+                ...column,
+                rods: Math.max(column.rods, rods),
+                ...(rodsHeights?.some((h) => h != null) && !goal.rodsHeights?.some((h) => h != null)
+                  ? { rodsHeights }
+                  : {}),
+              }
+            : column,
+      );
+    });
     return next === columns ? item : { ...item, interior: { ...item.interior!, columns: next } };
   });
 }

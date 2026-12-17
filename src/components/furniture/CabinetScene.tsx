@@ -5,7 +5,7 @@ import { ReleaseGl } from '@/components/three/ReleaseGl';
 import { ExtrudeGeometry, Shape, Vector2, Vector3 } from 'three';
 import type { CabinetUnit } from '@/lib/furniture';
 import type { DimensionAxis } from '@/lib/dimension-edit';
-import { describeUnitDetails, getShelfClearances, plinthHeight, unitSlope } from '@/lib/furniture';
+import { describeUnitDetails, getShelfClearances, unitSlope } from '@/lib/furniture';
 import { formatAngle } from '@/lib/slope';
 import { cabinetBounds, FRONT_TYPES, getWorldSolids, toScenePanel, visibleIn3d } from '@/lib/cabinet-geometry';
 
@@ -96,7 +96,6 @@ export default function CabinetScene({ units, open, selectedId, onEdit, sideBlen
     const x=selected.xMm*scale,y=selected.yMm*scale,w=selected.dimensions.widthMm*scale,h=selected.dimensions.heightMm*scale,d=selected.dimensions.depthMm*scale;
     // Płytsze korpusy stoją przy ścianie, więc lico wybranego jest d przed ścianą.
     const front = wall + d;
-    const plinth = plinthHeight(selected);
     const slope = unitSlope(selected);
     dimensions.push(
       { a:[x,y-.17,front+.13], b:[x+w,y-.17,front+.13], label:`S ${selected.dimensions.widthMm} mm`, side:'below', axis:'widthMm' },
@@ -116,7 +115,8 @@ export default function CabinetScene({ units, open, selectedId, onEdit, sideBlen
     } else {
       dimensions.push({ a:[x-.18,y,front+.13], b:[x-.18,y+h,front+.13], label:`W ${selected.dimensions.heightMm} mm`, side:'left', axis:'heightMm' });
     }
-    if (plinth) dimensions.push({ a:[x-.38,y,front+.13], b:[x-.38,y+plinth*scale,front+.13], label:`Cokół ${plinth} mm`, side:'left' });
+    // Cokół (kilka cm) bez osobnej etykiety przy bryle: kreska ginie, a napis wisiał w powietrzu —
+    // wysokość cokołu jest w pasku pod bryłą.
     if (open) {
       for (const gap of getShelfClearances(selected)) {
         const gx = x + (gap.xMm + gap.widthMm*.12)*scale;

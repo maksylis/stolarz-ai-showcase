@@ -61,6 +61,17 @@ describe("zapiski taty", () => {
   });
 });
 
+describe("zapiski taty: Parte 1", () => {
+  it("drążek '175 na wieszaki' w środkowej sekcji, nie w lewej (tam same półki)", () => {
+    const out = play(parte1);
+    if (out.kind !== "save") throw new Error(out.kind);
+    const columns = out.project.measurements[0]!.interior!.columns;
+    expect(columns.map((c) => c.rods)).toEqual([0, 1, 1]);
+    expect(columns[1]!.rodsHeights).toEqual([1750]);
+    expect(columns[0]!.rodsHeights).toBeUndefined();
+  });
+});
+
 describe("PDF dla klienta: kod płyty z zapisków", () => {
   it("'płyta PF 8031 SG' zostaje z wielkimi literami", () => {
     const project = createMeasurementProject("Pokój", "", "p", "furniture");
