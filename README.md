@@ -8,33 +8,50 @@ The UI and the voice input are in Polish, because that is the market it was buil
 
 > Status: working prototype, used for field testing. Data is stored in the browser (localStorage). There is no authentication or rate limiting yet, so it is not deployed publicly.
 
-## Example
+## Example 1: a U-shaped kitchen with an island
 
 A carpenter dictates one paragraph on site:
 
-> *"Kuchnia w kształcie L, wysokość 2600. Ściana A 2900, ściana B 2500. Na ścianie A od lewej: słupek 600 wysoki na 2150, szafka dolna 600, szafka pod zlew 800 i w rogu szafka narożna 900 na 900. Nad szafkami od 600 do 2000 ciąg szafek wiszących. Na ścianie B okno na 700 od lewej, szerokość 1200, dół okna 900. Pod oknem od 900 do końca ściany dwie równe szafki dolne po 800. Woda i kanalizacja na ścianie A na 1500 od lewej na wysokości 550, włącznik światła na ścianie B na 300 od lewej na wysokości 1100."*
+> *"Kuchnia w kształcie U z wyspą. Ściana A 3600, ściana B 5400, ściana C 3600, wysokość 2600. Na B okno 1000 szerokości, 1080 od lewej, dół okna 1300. Na A od lewej słupek z lodówką 600, słupek z piekarnikiem 600, szafka z szufladami 600, szafka dolna 800, szafka narożna ślepa 1000. Na B od lewej szafka z szufladami 600, zlew 800, zmywarka 600, szafka z szufladami 600, szafka dolna 600, szafka narożna ślepa 1200. Na C od lewej płyta indukcyjna 800, szafka z szufladami 600, szafka dolna 600, szafka dolna 600. Górne szafki nad całą ścianą A, 500 od blatu. Górne szafki nad całą ścianą C, 500 od blatu. Nad płytą okap 800. Wyspa 1800 na 900 na środku, równolegle do ściany B, przejście 1200 od szafek. Na B gniazdko nad blatem 3600 od lewej, wysokość 1100. Na C gniazdko nad blatem 2400 od lewej, wysokość 1100. Na B pod zlewem zawór wody i odpływ, 1580 od lewej, wysokość 450."*
 >
-> In English: "L-shaped kitchen, height 2600. Wall A 2900, wall B 2500. On wall A from the left: a tall unit 600 wide and 2150 high, a base cabinet 600, a sink cabinet 800 and in the corner a corner cabinet 900 by 900. Above the cabinets, from 600 to 2000, a run of wall cabinets. On wall B a window at 700 from the left, width 1200, window bottom at 900. Under the window, from 900 to the end of the wall, two equal base cabinets of 800. Water and drain on wall A at 1500 from the left at a height of 550, a light switch on wall B at 300 from the left at a height of 1100."
+> In English: "U-shaped kitchen with an island. Wall A 3600, wall B 5400, wall C 3600, height 2600. On wall B a window 1000 wide, 1080 from the left, window bottom at 1300. On wall A from the left: a tall fridge unit 600, a tall oven unit 600, a drawer cabinet 600, a base cabinet 800, a blind corner cabinet 1000. On wall B from the left: a drawer cabinet 600, a sink 800, a dishwasher 600, a drawer cabinet 600, a base cabinet 600, a blind corner cabinet 1200. On wall C from the left: an induction hob 800, a drawer cabinet 600, two base cabinets 600. Wall cabinets over the whole of walls A and C, 500 above the countertop. A hood 800 over the hob. An island 1800 by 900 in the middle, parallel to wall B, with a 1200 aisle. Sockets above the countertop on walls B and C at 1100, a water valve and a drain under the sink at 450."
 
-The app produces this:
+The app produces this (21 cabinets and a hood, the island, 4 installation points):
 
-| Floor plan | Wall A | Wall B | 3D model | 3D view of wall A |
-|---|---|---|---|---|
-| ![Floor plan](docs/screenshots/kitchen-l-plan.png) | ![Wall A](docs/screenshots/kitchen-l-wall-a.png) | ![Wall B](docs/screenshots/kitchen-l-wall-b.png) | ![3D model](docs/screenshots/kitchen-l-3d-model.png) | ![3D view of wall A](docs/screenshots/kitchen-l-3d-wall-a.png) |
-
-It also catches problems that would otherwise surface during installation:
-
-| Collision audit | Walk-in wardrobe (3D) | Niche wardrobe (3D) | PDF report |
+| 3D model | Floor plan | Wall C | Collision audit |
 |---|---|---|---|
-| ![Audit](docs/screenshots/kitchen-l-audit.png) | ![Walk-in wardrobe](docs/screenshots/06-walk-in-wardrobe-3d.png) | ![Niche wardrobe](docs/screenshots/07-niche-wardrobe-3d.png) | ![PDF report](docs/screenshots/08-pdf-report.png) |
+| ![3D model](docs/screenshots/kitchen-u-3d-model.png) | ![Floor plan](docs/screenshots/kitchen-u-plan.png) | ![Wall C](docs/screenshots/kitchen-u-wall-c.png) | ![Audit](docs/screenshots/kitchen-u-audit.png) |
 
-Things the app got right in this example that a naive pipeline gets wrong:
+Things the app got right here that a naive pipeline gets wrong:
 
-- **The tall unit is 2150 mm high**, while the other base cabinets keep the standard 820 mm. The countertop starts after the tall unit, so it is 2300 mm long, not 2900.
-- **"From 600 to 2000, a run of wall cabinets"** is a range, not a cabinet size. The app splits it into two 700 mm wall cabinets at the right positions.
-- **The 900 × 900 corner cabinet takes up the start of wall B**, so the two 800 mm cabinets under the window fit exactly into the remaining 900 to 2500.
-- **The water and drain end up behind the sink cabinet.** The audit tells the carpenter to cut a hole in its back panel.
-- **Nothing that was not said is made up.** The window height, cabinet depths and corner angles were never dictated. The app uses standard values and puts each one on a "to measure" list (15 items here).
+- **"Wall cabinets over the whole of wall A"** becomes one wall cabinet over each base cabinet, matching its width. The tall fridge and oven units get none.
+- **"A hood 800 over the hob"** replaces the wall cabinet above the hob and lines up with the tops of the cabinets next to it.
+- **The blind corner cabinets** sit at the end of each run, behind the next wall's run. The audit checks that enough of the front stays free for a door.
+- **The island** is centred, and the 1200 mm aisle to every run is checked.
+- **The water valve and the drain end up behind the sink cabinet.** The audit tells the carpenter to cut a hole in its back panel. A 4.8 m countertop gets a note that it needs a joint. These are the only 3 notes: no critical issues.
+- **Nothing that was not said is made up.** Cabinet depths and the window height were never dictated. The app uses standard values and puts each one on a "to measure" list.
+
+## Example 2: a kitchen with mistakes
+
+A similar U-shaped kitchen, dictated with three mistakes: wall cabinets over the whole of wall B (where the window is), a 700 mm aisle by the island, and a socket at 300 mm behind the dishwasher.
+
+| Floor plan | Wall B | Collision audit | 3D model |
+|---|---|---|---|
+| ![Floor plan with problems](docs/screenshots/kitchen-u-errors-plan.png) | ![Wall B with problems](docs/screenshots/kitchen-u-errors-wall-b.png) | ![Audit with problems](docs/screenshots/kitchen-u-errors-audit.png) | ![3D model](docs/screenshots/kitchen-u-errors-3d.png) |
+
+The audit flags what would otherwise surface during installation:
+
+- **Two wall cabinets cover the window.** They are highlighted in red on the plan and on the wall drawing.
+- **The aisle between the island and wall B is too narrow:** 700 mm, where 1100 mm is recommended and 1000 mm is the minimum. An open dishwasher or oven and the island drawers would block each other.
+- **The socket is behind the dishwasher**, where the appliance needs the space. The audit suggests moving it to the next cabinet.
+
+Each note has a "Fix by voice" button, and notes about a cabinet also have "Fix the dimension", so the carpenter goes straight to the correction.
+
+## More views
+
+| Walk-in wardrobe (3D) | Niche wardrobe (3D) | PDF report |
+|---|---|---|
+| ![Walk-in wardrobe](docs/screenshots/06-walk-in-wardrobe-3d.png) | ![Niche wardrobe](docs/screenshots/07-niche-wardrobe-3d.png) | ![PDF report](docs/screenshots/08-pdf-report.png) |
 
 ## How it works
 
