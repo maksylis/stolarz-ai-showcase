@@ -598,11 +598,11 @@ export function CabinetPartRows({ unit, onChange, onRestore }: RowsProps) {
           </div>
         );
       })}
-      <div className="border-t border-border/60 bg-secondary/30 pl-4">
+      <div className="border-t border-border/40 pl-3">
         <Button
           variant="ghost"
           size="sm"
-          className="h-8 px-1 text-[12px] text-muted-foreground"
+          className="h-7 px-1 text-[12px] font-medium text-muted-foreground"
           aria-label={`Dodaj wyposażenie — ${unit.label}`}
           onClick={() => setOpenKey("")}
         >

@@ -21,6 +21,7 @@ import { createReportPdf, shareOrDownload, type ReportDrawing } from "@/lib/repo
 import { FurniturePlan } from "./furniture/FurniturePlan";
 import { IsometricView } from "./furniture/IsometricView";
 import { RoomPlanSvg } from "./RoomPlanSvg";
+import { planLegend } from "@/lib/layout-items";
 import { IslandView, layoutData, LayoutPlanView, WallView } from "./layout/LayoutViews";
 
 interface PdfSummaryModalProps {
@@ -47,6 +48,12 @@ function groupLines(lines: ReportLine[]): ReportLine[][] {
 }
 
 /** Zamknięte okno nic nie liczy — raport i rysunki powstają dopiero po otwarciu. */
+/** Legenda skrótów pod rzutem (pusta, gdy na rysunku nie ma oznaczeń). */
+function legendText(...args: Parameters<typeof planLegend>): string | undefined {
+  const legend = planLegend(...args);
+  return legend.length ? `Oznaczenia: ${legend.join(", ")}` : undefined;
+}
+
 export function PdfSummaryModal(props: PdfSummaryModalProps) {
   const [mode, setMode] = useState<ReportMode>("workshop");
   return props.open ? <ReportDialog {...props} mode={mode} setMode={setMode} /> : null;
@@ -159,10 +166,16 @@ function ReportDialog({
               <>
                 <div
                   data-report-drawing="layout-plan"
+                  data-report-caption={legendText(data.layout, client)}
                   className="h-[300px] overflow-hidden rounded-xl border border-border"
                 >
                   <LayoutPlanView data={data} client={client} />
                 </div>
+                {legendText(data.layout, client) && (
+                  <p className="px-1 text-[12px] leading-snug text-muted-foreground">
+                    {legendText(data.layout, client)}
+                  </p>
+                )}
                 {data.layout.walls
                   .filter((wall) => !bareWalls(data.layout, data.placement).includes(wall))
                   .map((wall) => {

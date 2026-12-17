@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Camera, ChevronLeft, Loader2, Mic, Square, X } from "lucide-react";
+import { Camera, Check, ChevronLeft, Loader2, Mic, Square, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { ProjectTile } from "@/components/icons/FurnitureIcons";
@@ -25,12 +25,12 @@ import { parseTranscript, transcribeAudio } from "@/lib/voice.functions";
 export const Route = createFileRoute("/pomiar/$projectId")({
   head: () => ({
     meta: [
-      { title: "Aktywny Pomiar — Dyktowanie wymiarów" },
+      { title: "Aktywny pomiar — dyktowanie wymiarów" },
       {
         name: "description",
         content: "Dyktuj wymiary w milimetrach głosem i dodawaj zdjęcia pomieszczenia.",
       },
-      { property: "og:title", content: "Aktywny Pomiar — Dyktowanie wymiarów" },
+      { property: "og:title", content: "Aktywny pomiar — dyktowanie wymiarów" },
       {
         property: "og:description",
         content: "Dyktuj wymiary w milimetrach głosem i dodawaj zdjęcia pomieszczenia.",
@@ -355,13 +355,13 @@ function ActiveMeasurementPage() {
           Wróć
         </Link>
         <h1 className="truncate text-center text-[19px] font-extrabold tracking-tight text-foreground">
-          Aktywny Pomiar
+          Aktywny pomiar
         </h1>
         <span aria-hidden="true" />
       </header>
 
       <main className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pt-3">
-        <section className="flex items-center gap-3 rounded-2xl border-2 border-border bg-card p-3.5 shadow-xs [@media(max-height:620px)]:p-2">
+        <section className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3.5 shadow-xs [@media(max-height:620px)]:p-2">
           <ProjectTile title={project.title} measurements={project.measurements} />
           <div className="min-w-0 flex-1">
             <h2 className="truncate text-[19px] font-extrabold leading-snug tracking-tight text-foreground">
@@ -536,18 +536,19 @@ function ActiveMeasurementPage() {
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="flex h-14 flex-[1.35] items-center justify-center gap-2 rounded-2xl border-[3px] border-primary bg-card px-4 text-[16px] font-bold tracking-wide text-primary transition-colors hover:bg-primary/5"
+            className="flex h-14 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-2xl border border-input bg-card px-2 text-[15px] font-bold text-foreground transition-colors hover:bg-muted"
           >
-            <Camera className="h-4.5 w-4.5" />
-            DODAJ ZDJĘCIE
+            <Camera className="h-5 w-5" />
+            Dodaj zdjęcie
           </button>
           <button
             type="button"
             onClick={handleFinish}
             disabled={processing !== null}
-            className="disabled:opacity-50 flex h-14 flex-1 items-center justify-center rounded-2xl px-4 text-[17px] font-extrabold tracking-wide text-foreground transition-colors hover:bg-muted"
+            className="flex h-14 flex-[1.35] items-center justify-center gap-2 rounded-2xl bg-primary px-4 text-[17px] font-extrabold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 disabled:opacity-50"
           >
-            ZAKOŃCZ
+            <Check className="h-5 w-5" strokeWidth={3} />
+            Zakończ
           </button>
         </div>
       </footer>

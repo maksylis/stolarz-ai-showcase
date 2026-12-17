@@ -186,11 +186,9 @@ function DashboardPage() {
     <div className="flex min-h-full flex-1 flex-col">
       <header className="app-header flex items-end justify-between gap-3 px-4 pb-3">
         <div className="min-w-0">
-          <p className="text-[12px] font-bold tracking-[0.18em] text-primary">
-            STOLARZ AI · WARSZTAT
-          </p>
+          <p className="text-[14px] font-bold text-primary">Stolarz AI</p>
           <h1 className="truncate text-[30px] font-extrabold leading-tight tracking-tight text-foreground">
-            Twoje Pomiary
+            Twoje pomiary
           </h1>
           <p className="text-[15px] font-medium tabular-nums text-muted-foreground">
             {plural(projects.length, "aktywne zlecenie", "aktywne zlecenia", "aktywnych zleceń")}
@@ -201,7 +199,7 @@ function DashboardPage() {
             <button
               type="button"
               aria-label="Profil i ustawienia"
-              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-input bg-card text-foreground shadow-xs transition hover:border-primary hover:text-primary"
+              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-input bg-card text-foreground shadow-xs transition hover:border-primary hover:text-primary"
             >
               <UserRound className="h-5 w-5" />
             </button>
@@ -220,7 +218,7 @@ function DashboardPage() {
       </header>
 
       <main className="flex-1 space-y-3 px-4 pb-6 pt-4">
-        <div className="flex items-center gap-2.5 rounded-2xl border-2 border-border bg-search-bg px-3.5 py-3.5 transition focus-within:border-primary/40 focus-within:bg-card focus-within:shadow-[0_6px_20px_-8px_rgb(234_88_12/0.35)]">
+        <div className="flex items-center gap-2.5 rounded-2xl border border-border bg-search-bg px-3.5 py-3.5 transition focus-within:border-primary/40 focus-within:bg-card focus-within:shadow-[0_6px_20px_-8px_rgb(234_88_12/0.35)]">
           <Search className="h-4.5 w-4.5 shrink-0 text-muted-foreground" />
           <input
             type="search"
@@ -270,7 +268,7 @@ function DashboardPage() {
                       open();
                     }
                   }}
-                  className="cursor-pointer rounded-2xl border-2 border-border bg-card p-3.5 shadow-[0_1px_2px_rgb(15_23_42/0.1),0_10px_24px_-18px_rgb(15_23_42/0.5)] transition hover:-translate-y-px hover:border-primary/40 focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.99]"
+                  className="cursor-pointer rounded-2xl border border-border bg-card p-3.5 shadow-[0_1px_2px_rgb(15_23_42/0.1),0_10px_24px_-18px_rgb(15_23_42/0.5)] transition hover:-translate-y-px hover:border-primary/40 focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.99]"
                 >
                   <div className="flex items-start gap-3">
                     <ProjectTile title={project.title} measurements={project.measurements} />
@@ -357,10 +355,10 @@ function DashboardPage() {
         <Button
           type="button"
           onClick={openNewMeasurement}
-          className="h-15 w-full rounded-[20px] bg-primary text-[18px] font-extrabold tracking-wide text-primary-foreground shadow-[0_10px_22px_-10px_rgb(234_88_12/0.8)] hover:bg-primary/90 [&_svg]:size-6"
+          className="h-15 w-full rounded-[20px] bg-primary text-[18px] font-extrabold text-primary-foreground shadow-[0_10px_22px_-10px_rgb(234_88_12/0.8)] hover:bg-primary/90 [&_svg]:size-6"
         >
           <Plus className="mr-1" />
-          NOWY POMIAR
+          Nowy pomiar
         </Button>
       </footer>
 

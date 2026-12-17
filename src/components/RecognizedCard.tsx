@@ -18,7 +18,7 @@ export function RecognizedCard({
   return (
     <section
       aria-label="Tak zrozumiałem"
-      className="mx-3 mt-2 rounded-2xl border-2 border-primary/40 bg-card p-3.5 shadow-sm"
+      className="mx-3 mt-2 rounded-2xl border border-primary/40 bg-card p-3.5 shadow-sm"
     >
       <h2 className="text-[17px] font-extrabold tracking-tight text-foreground">Tak zrozumiałem</h2>
       <p className="text-[14px] text-muted-foreground">
@@ -45,7 +45,7 @@ export function RecognizedCard({
         <Button
           variant="outline"
           onClick={onVoice}
-          className="h-12 rounded-xl border-2 border-input text-[15px] font-bold"
+          className="h-12 rounded-xl border border-input text-[15px] font-bold"
         >
           <Mic className="mr-1 h-4 w-4" />
           Popraw głosem

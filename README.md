@@ -104,7 +104,7 @@ Hand-drawn sketches can also be photographed. A vision model reads the dimension
 
 ## Testing
 
-About **2,400 tests in 107 files** cover the parts that matter in the field:
+About **2,400 tests in 109 files** cover the parts that matter in the field:
 
 - **Recorded sessions:** 59 real dictations and 16 voice updates, stored with the model's actual responses and replayed through the full pipeline. Each one is also re-run with typical model mistakes injected (a missing wall, centimetres instead of millimetres, an empty furniture list, shortened names) to check that the guards still produce the right project.
 

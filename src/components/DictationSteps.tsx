@@ -7,7 +7,7 @@ export function DictationSteps({ text, mode }: { text: string; mode: Measurement
   const steps = dictationSteps(text, mode);
   return (
     <section aria-label="Co podyktować" className="mt-3 [@media(max-height:620px)]:mt-2">
-      <p className="mb-1.5 px-1 text-[13px] font-extrabold uppercase tracking-wider text-muted-foreground">
+      <p className="mb-1.5 px-1 text-[15px] font-bold text-foreground">
         Mów po kolei
       </p>
       <ol className="grid grid-cols-4 gap-1.5">
@@ -15,7 +15,7 @@ export function DictationSteps({ text, mode }: { text: string; mode: Measurement
           <li
             key={step.label}
             aria-label={`${step.label}${step.done ? " — jest" : ""}`}
-            className={`flex min-h-[58px] flex-col items-center justify-center gap-1 rounded-xl border-2 px-1 py-1.5 text-center transition-colors [@media(max-height:620px)]:min-h-0 ${step.done ? "border-status-success/60 bg-status-success/10" : "border-border bg-card"}`}
+            className={`flex min-h-[58px] flex-col items-center justify-center gap-1 rounded-xl border px-1 py-1.5 text-center transition-colors [@media(max-height:620px)]:min-h-0 ${step.done ? "border-status-success/60 bg-status-success/10" : "border-border bg-card"}`}
           >
             <span
               aria-hidden="true"

@@ -386,3 +386,23 @@ export function unitNumberDrop(
   for (const d of below) if (d + 3 > drop - 7 && d - 3 < drop + 1) drop = d + 3 + 8;
   return drop <= (unit.topMm - unit.bottomMm) * scale - 2 ? drop : 10;
 }
+
+/**
+ * Legenda skrótów na rzucie (O, D, G, Wd, K…): tylko te, które są na rysunku. Klient nie widzi
+ * instalacji, więc jego legenda ma same otwory.
+ */
+export function planLegend(
+  layout: { openings: Opening[]; installations: Installation[] },
+  client = false,
+): string[] {
+  const entries = new Map<string, string>();
+  for (const opening of layout.openings)
+    entries.set(opening.kind === "window" ? "O" : "D", opening.kind === "window" ? "okno" : "drzwi");
+  if (!client)
+    for (const item of layout.installations)
+      {
+      const name = INSTALLATION_NAMES[item.kind];
+      entries.set(INSTALLATION_CODES[item.kind], name.charAt(0).toLocaleLowerCase("pl") + name.slice(1));
+    }
+  return [...entries].map(([code, name]) => `${code} ${name}`);
+}

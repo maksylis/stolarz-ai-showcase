@@ -122,13 +122,22 @@ export async function createReportPdf(
     const height = width * ratio;
     // Tytuł i rysunek rezerwują miejsce razem — nie rozdzieli ich koniec strony.
     const title = vector ? image.title : undefined;
-    reserve(height + (title ? 40 : 0));
+    // Podpis pod rysunkiem (legenda skrótów rzutu) trzyma się rysunku.
+    const caption =
+      "shapes" in source
+        ? undefined
+        : source.closest<HTMLElement>("[data-report-drawing]")?.dataset["reportCaption"];
+    reserve(height + (title ? 40 : 0) + (caption ? 40 : 0));
     if (title) text(title, 26, true);
     const x = (PAGE.width - width) / 2;
     if (vector) {
       vectors.push({ shapes: image.shapes, x, y, scale: width / ISO_VIEW.width });
     } else context.drawImage(image, x, y, width, height);
     y += height + 20;
+    if (caption) {
+      text(caption, 22, false);
+      y += 10;
+    }
   }
   for (const block of report.blocks) {
     y += 20;

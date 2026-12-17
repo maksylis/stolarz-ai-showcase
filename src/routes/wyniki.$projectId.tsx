@@ -54,7 +54,7 @@ function ResultsRoute() {
  */
 function ActionTile({icon:Icon,label,aria,onClick,tone='plain',compact=false,children}:{icon:LucideIcon;label:React.ReactNode;aria?:string;onClick:()=>void;tone?:'plain'|'dark'|'alert';compact?:boolean;children?:React.ReactNode}){
   const palette=tone==='dark' ? 'border-slate-surface bg-slate-surface text-slate-surface-foreground' : tone==='alert' ? 'border-[3px] border-primary bg-card text-foreground' : 'border-input bg-card text-foreground';
-  return <button type="button" {...(aria?{'aria-label':aria}:{})} onClick={onClick} className={`relative flex h-[72px] min-w-0 flex-col items-center justify-center gap-1 rounded-2xl border-2 px-0.5 text-center font-bold leading-[1.1] tracking-tight shadow-xs transition active:scale-[0.97] ${compact ? 'text-[14px]' : 'text-[15px]'} ${palette}`}><Icon className={`h-7 w-7 ${tone==='dark' ? '' : 'text-orange-700'}`} aria-hidden="true" />{label}{children}</button>;
+  return <button type="button" {...(aria?{'aria-label':aria}:{})} onClick={onClick} className={`relative flex h-[72px] min-w-0 flex-col items-center justify-center gap-1 rounded-2xl border px-0.5 text-center font-bold leading-[1.1] tracking-tight shadow-xs transition active:scale-[0.97] ${compact ? 'text-[14px]' : 'text-[15px]'} ${palette}`}><Icon className={`h-7 w-7 ${tone==='dark' ? '' : 'text-orange-700'}`} aria-hidden="true" />{label}{children}</button>;
 }
 function ResultsAndEditPage() {
   const {projectId}=Route.useParams();
@@ -149,7 +149,7 @@ function ResultsAndEditPage() {
     const layout=project && getRoomLayout(project);
     if(!project||!layout)return new Map<string,string>();
     const placement=placeFurniture(project,layout);
-    return new Map([...placement.placed.map(p=>[p.unit.id,`ściana ${p.wallId} · od ${Math.round(p.alongMm)} mm`] as const),...(placement.island?.units ?? []).map(p=>[p.unit.id,`wyspa, od ${p.side==='kitchen' ? 'kuchni' : 'salonu'} · od ${Math.round(p.alongMm)} mm`] as const)]);
+    return new Map([...placement.placed.map(p=>[p.unit.id,`ściana ${p.wallId}, od ${Math.round(p.alongMm)} mm`] as const),...(placement.island?.units ?? []).map(p=>[p.unit.id,`wyspa od ${p.side==='kitchen' ? 'kuchni' : 'salonu'}, od ${Math.round(p.alongMm)} mm`] as const)]);
   },[project]);
   if(!loaded)return <div className="p-6 text-center text-muted-foreground">Wczytywanie wyników…</div>;
   if(!project)return <div className="p-6 text-center"><p>Nie znaleziono tego projektu.</p><Link to="/" className="text-primary">Wróć do listy pomiarów</Link></div>;
@@ -157,7 +157,7 @@ function ResultsAndEditPage() {
   const roomLayout=getRoomLayout(project);
   const hasFurniture=project.measurements.some(i=>i.dimensions);
   // Nagłówek: "2 ściany · wys. 2500 · 9 mebli" i pasek kompletności (wymiary bez listy "Do zmierzenia").
-  const summary=[roomLayout?.walls.length ? `${roomLayout.walls.length} ${roomLayout.walls.length===1 ? 'ściana' : roomLayout.walls.length<5 ? 'ściany' : 'ścian'}` : '',roomLayout?.heightMm ? `wys. ${roomLayout.heightMm}` : '',units.length ? `${units.length} ${units.length===1 ? 'mebel' : units.length%10>=2&&units.length%10<=4&&(units.length%100<10||units.length%100>=20) ? 'meble' : 'mebli'}` : ''].filter(Boolean).join(' · ');
+  const summary=[roomLayout?.walls.length ? `${roomLayout.walls.length} ${roomLayout.walls.length===1 ? 'ściana' : roomLayout.walls.length<5 ? 'ściany' : 'ścian'}` : '',roomLayout?.heightMm ? `wys. ${roomLayout.heightMm}` : '',units.length ? `${units.length} ${units.length===1 ? 'mebel' : units.length%10>=2&&units.length%10<=4&&(units.length%100<10||units.length%100>=20) ? 'meble' : 'mebli'}` : ''].filter(Boolean).join(', ');
   const dimensionTotal=units.length*3+(roomLayout ? roomLayout.walls.length+1 : 0);
   const completeness=dimensionTotal ? Math.max(4,Math.round(100*Math.max(0,dimensionTotal-checklist.length)/dimensionTotal)) : 0;
   return <div className="flex min-h-full flex-1 flex-col">
@@ -166,7 +166,7 @@ function ResultsAndEditPage() {
       <ProjectTile title={project.title} measurements={project.measurements} size="sm" />
       <div className="min-w-0 flex-1">
         <h1 className="truncate text-[17px] font-extrabold leading-tight tracking-tight text-foreground">{project.title}</h1>
-        <p className="truncate text-[14px] text-muted-foreground">{summary || project.address}</p>
+        <p className="line-clamp-2 text-[14px] leading-snug text-muted-foreground">{summary || project.address}</p>
       </div>
       <button type="button" aria-label="Status audytu" onClick={()=>setRedFlagsOpen(true)} className="shrink-0 rounded-full"><AuditBadge warnings={warnings} hasMeasurements={project.measurements.length>0} /></button>
     </header>
@@ -177,7 +177,7 @@ function ResultsAndEditPage() {
     <main className="flex-1 pb-4">
       {justDictated&&<RecognizedCard project={project} onConfirm={()=>{clearJustDictated();setJustDictated(false);}} onVoice={()=>setVoiceOpen(true)} />}
       <ProjectDrawing project={project} suspend3d={voiceOpen||sketch!==null} onApplyEdit={applyEdit} />
-      <p className="mx-4 mt-2 text-[13px] font-extrabold uppercase tracking-wider text-muted-foreground">Układ</p>
+      <p className="mx-4 mt-3 text-[15px] font-bold text-foreground">Układ</p>
       <div className="mx-3 mt-1 grid grid-cols-4 gap-1.5">
         <ActionTile compact icon={SquareDashed} label="Ściany i obrys" onClick={()=>setLayoutOpen(true)} />
         <ActionTile compact icon={Zap} label="Okna i instalacje" onClick={()=>roomLayout ? setItemsOpen(true) : toast.info('Najpierw ustaw ściany i obrys')} />
@@ -185,14 +185,14 @@ function ResultsAndEditPage() {
         <ActionTile compact icon={Waves} label="Nierówności" onClick={()=>setDeviationsOpen(true)} />
       </div>
       <section className="px-3 pt-4" aria-label="Tabela wymiarów">
-        <div className="overflow-hidden rounded-2xl border-2 border-border bg-card shadow-xs">
-          <div className="grid grid-cols-[40%_60%] divide-x divide-border border-b border-border bg-table-header text-[12px] font-extrabold uppercase tracking-wide text-muted-foreground"><div className="px-3 py-3">Element</div><div className="px-3 py-3">{hasFurniture || project.measurementMode==='furniture' ? 'Wymiary W×S×G (mm)' : 'Wymiar (mm)'}</div></div>
+        <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-xs">
+          <div className="grid grid-cols-[40%_60%] divide-x divide-border border-b border-border bg-table-header text-[13px] font-bold text-muted-foreground"><div className="px-3 py-3">Element</div><div className="px-3 py-3">{hasFurniture || project.measurementMode==='furniture' ? 'Wymiary W×S×G (mm)' : 'Wymiar (mm)'}</div></div>
           <div className="divide-y divide-border">{!project.measurements.length ? <p className="px-4 py-6 text-center text-sm text-muted-foreground">Brak wymiarów. Dodaj pierwszy element poniżej.</p> : project.measurements.map(item=><div key={item.id}><div className="grid grid-cols-[40%_60%] divide-x divide-border">
             <div className="flex min-w-0 items-center gap-1.5 px-3 py-3 text-[15px] font-medium text-foreground"><span className="break-words">{item.label}{placedAt.get(item.id) && <span className="block text-[13px] font-normal text-muted-foreground">{placedAt.get(item.id)}</span>}</span>{warnings.some(w=>w.elementId===item.id)&&<span className="h-2 w-2 shrink-0 rounded-full bg-status-danger" title="Wymaga uwagi w audycie" />}</div>
-            <div className="flex min-w-0 items-center gap-1 px-2 py-2.5"><span className="min-w-0 flex-1 break-words text-[14px] font-semibold tabular-nums text-foreground">{formatMeasurement(item)}</span><div className="ml-auto flex shrink-0">{runMates(item).length>1&&<div className="flex flex-col"><Button variant="ghost" size="icon" className="h-4 w-7 text-muted-foreground" aria-label={`Przesuń wcześniej ${item.label}`} disabled={runMates(item)[0]===item} onClick={()=>moveItem(item,-1)}><ChevronUp className="h-3.5 w-3.5" /></Button><Button variant="ghost" size="icon" className="h-4 w-7 text-muted-foreground" aria-label={`Przesuń dalej ${item.label}`} disabled={runMates(item).at(-1)===item} onClick={()=>moveItem(item,1)}><ChevronDown className="h-3.5 w-3.5" /></Button></div>}<Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground" aria-label={`Edytuj ${item.label}`} title={`Edytuj ${item.label}`} onClick={()=>setEditor({item})}><Pencil className="h-3.5 w-3.5" /></Button><Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive" aria-label={`Usuń ${item.label}`} title={`Usuń ${item.label}`} onClick={()=>removeItem(item)}><Trash2 className="h-3.5 w-3.5" /></Button></div></div>
+            <div className="flex min-w-0 items-center gap-1 px-2 py-2.5"><span className="min-w-0 flex-1 whitespace-nowrap text-[14px] font-semibold tabular-nums text-foreground">{formatMeasurement(item)}</span><div className="ml-auto flex shrink-0">{runMates(item).length>1&&<div className="flex flex-col"><Button variant="ghost" size="icon" className="h-4 w-7 text-muted-foreground" aria-label={`Przesuń wcześniej ${item.label}`} disabled={runMates(item)[0]===item} onClick={()=>moveItem(item,-1)}><ChevronUp className="h-3.5 w-3.5" /></Button><Button variant="ghost" size="icon" className="h-4 w-7 text-muted-foreground" aria-label={`Przesuń dalej ${item.label}`} disabled={runMates(item).at(-1)===item} onClick={()=>moveItem(item,1)}><ChevronDown className="h-3.5 w-3.5" /></Button></div>}<Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground" aria-label={`Edytuj ${item.label}`} title={`Edytuj ${item.label}`} onClick={()=>setEditor({item})}><Pencil className="h-3.5 w-3.5" /></Button><Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive" aria-label={`Usuń ${item.label}`} title={`Usuń ${item.label}`} onClick={()=>removeItem(item)}><Trash2 className="h-3.5 w-3.5" /></Button></div></div>
           </div>{units.filter(u=>u.id===item.id).map(unit=><CabinetPartRows key={unit.id} unit={unit} onChange={interior=>commit(project.measurements.map(i=>i.id===item.id ? {...i,interior}:i))} onRestore={update=>restore(items=>{const target=items.find(i=>i.id===item.id);if(!target)return 'Ten mebel został już usunięty';const result=update(target.interior);return 'error' in result ? result.error : items.map(i=>i.id===item.id ? {...i,interior:result.interior}:i);})} />)}</div>)}</div>
         </div>
-        <Button variant="outline" onClick={()=>setEditor({item:null})} className="mt-3 h-12 w-full rounded-2xl border-2 border-input bg-card text-[15px] font-semibold text-foreground"><Plus className="mr-1.5 h-4 w-4" />Dodaj wymiar</Button>
+        <Button variant="outline" onClick={()=>setEditor({item:null})} className="mt-3 h-12 w-full rounded-2xl border border-input bg-card text-[15px] font-semibold text-foreground"><Plus className="mr-1.5 h-4 w-4" />Dodaj wymiar</Button>
       </section>
       <PhotoSection project={project} onSave={savePhotos} onReadSketch={setSketch} />
     </main>

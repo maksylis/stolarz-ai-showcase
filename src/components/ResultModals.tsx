@@ -56,7 +56,7 @@ export function RedFlagsDrawer({
               { label: "Do sprawdzenia", count: minor.length, tone: "text-amber-600" },
               { label: "Do zmierzenia", count: checklist.length, tone: "text-foreground" },
             ].map((tile) => (
-              <div key={tile.label} className="rounded-xl border-2 border-border bg-background px-2 py-2 text-center">
+              <div key={tile.label} className="rounded-xl border border-border bg-background px-2 py-2 text-center">
                 <p className={`text-[22px] font-extrabold tabular-nums leading-none ${tile.count ? tile.tone : "text-muted-foreground"}`}>
                   {tile.count}
                 </p>
@@ -80,7 +80,7 @@ export function RedFlagsDrawer({
             [...critical, ...minor].map((flag) => (
               <div
                 key={flag.id}
-                className={`rounded-xl border-2 bg-background p-3.5 ${flag.severity === "critical" ? "border-status-danger/50" : "border-status-amber/60"}`}
+                className={`rounded-xl border bg-background p-3.5 ${flag.severity === "critical" ? "border-status-danger/50" : "border-status-amber/60"}`}
               >
                 <div className="flex items-start justify-between gap-2">
                   <span className="inline-flex items-start gap-2 text-[15px] font-bold leading-snug text-foreground">
@@ -103,7 +103,7 @@ export function RedFlagsDrawer({
                       <Button
                         variant="outline"
                         onClick={() => onEdit(flag.elementId)}
-                        className="h-11 rounded-xl border-2 border-input px-2 text-[14px] font-bold"
+                        className="h-11 rounded-xl border border-input px-2 text-[14px] font-bold"
                       >
                         <Pencil className="mr-1 h-4 w-4" />
                         Popraw wymiar
@@ -113,7 +113,7 @@ export function RedFlagsDrawer({
                       <Button
                         variant="outline"
                         onClick={onVoice}
-                        className="h-11 rounded-xl border-2 border-primary/60 px-2 text-[14px] font-bold text-primary"
+                        className="h-11 rounded-xl border border-primary/60 px-2 text-[14px] font-bold text-primary"
                       >
                         <Mic className="mr-1 h-4 w-4" />
                         Popraw głosem
@@ -127,7 +127,7 @@ export function RedFlagsDrawer({
           {checklist.length > 0 && (
             <section
               aria-label="Do zmierzenia"
-              className="rounded-xl border-2 border-dashed border-primary/50 bg-background p-3.5"
+              className="rounded-xl border border-dashed border-primary/50 bg-background p-3.5"
             >
               <p className="text-[15px] font-bold text-foreground">
                 Do zmierzenia ({checklist.length})

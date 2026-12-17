@@ -6,6 +6,7 @@ import { getCabinetUnits, sideBlendaMm } from "@/lib/furniture";
 import { DimensionEditDialog } from "@/components/DimensionEditDialog";
 import { describeTarget, type EditTarget } from "@/lib/dimension-edit";
 import { unplacedRoomItems } from "@/lib/layout";
+import { planLegend } from "@/lib/layout-items";
 import {
   IslandView,
   LayoutPlanView,
@@ -65,6 +66,7 @@ export const ProjectDrawing = memo(function ProjectDrawing({
   // Widok z przodu "Meble": tylko meble bez przypisania do ściany, gdy układ istnieje.
   const loose = useMemo(() => (data ? rowUnits(data.placement.unassigned) : units), [data, units]);
   const unplaced = useMemo(() => unplacedRoomItems(project), [project]);
+  const legend = useMemo(() => (layout ? planLegend(layout) : []), [layout]);
   // Meble z uwagą audytu podświetlone na rzucie i ścianach (ten sam audyt co okno Red Flags).
   const flagged = useMemo<UnitFlags>(
     () =>
@@ -145,7 +147,7 @@ export const ProjectDrawing = memo(function ProjectDrawing({
           </Button>
         ))}
       </div>
-      <div className="overflow-hidden rounded-2xl border-2 border-input bg-card p-1 shadow-sm">
+      <div className="overflow-hidden rounded-2xl border border-input bg-card p-1 shadow-sm">
         <div
           role="tabpanel"
           id="drawing-panel"
@@ -217,6 +219,11 @@ export const ProjectDrawing = memo(function ProjectDrawing({
           )}
         </div>
       </div>
+      {layoutTop && legend.length > 0 && (
+        <p className="mt-1.5 px-1 text-[13px] leading-snug text-muted-foreground" aria-label="Oznaczenia na rzucie">
+          Oznaczenia: {legend.join(", ")}
+        </p>
+      )}
       {(layoutTop || (view === "front" && layout)) && unplaced.length > 0 && (
         <div className="mt-2 text-[14px] text-muted-foreground" aria-label="Poza rysunkiem">
           <p className="font-semibold">Poza rysunkiem (brak ściany lub odległości):</p>
@@ -233,17 +240,17 @@ export const ProjectDrawing = memo(function ProjectDrawing({
             aria-label="Ściana"
             value={wallId}
             onChange={(e) => setWallView(e.target.value)}
-            className="h-12 min-w-0 flex-1 rounded-xl border-2 border-input bg-card px-3 text-[17px] font-semibold text-foreground"
+            className="h-12 min-w-0 flex-1 rounded-xl border border-input bg-card px-3 text-[17px] font-semibold text-foreground"
           >
             {layout.walls.map((w) => (
               <option key={w.id} value={w.id}>
-                Ściana {w.id} · {w.lengthMm} mm
+                Ściana {w.id} ({w.lengthMm} mm)
               </option>
             ))}
             {data?.placement.island && (
               <>
-                <option value="wyspa-kuchnia">Wyspa · od kuchni</option>
-                <option value="wyspa-salon">Wyspa · od salonu</option>
+                <option value="wyspa-kuchnia">Wyspa od kuchni</option>
+                <option value="wyspa-salon">Wyspa od salonu</option>
               </>
             )}
             {loose.length > 0 && (
@@ -262,7 +269,7 @@ export const ProjectDrawing = memo(function ProjectDrawing({
               size="sm"
               aria-pressed={whole}
               onClick={() => setWhole(!whole)}
-              className={`h-11 border-2 border-input text-[15px] font-semibold ${room3d ? "order-2" : ""}`}
+              className={`h-11 border border-input text-[15px] font-semibold ${room3d ? "order-2" : ""}`}
             >
               {whole ? "Pojedynczy mebel" : "Pomieszczenie"}
             </Button>
@@ -274,7 +281,7 @@ export const ProjectDrawing = memo(function ProjectDrawing({
                 size="sm"
                 aria-pressed={open}
                 onClick={() => setOpen(!open)}
-                className="h-11 border-2 border-input text-[15px] font-semibold"
+                className="h-11 border border-input text-[15px] font-semibold"
               >
                 <PanelTop className="mr-1 h-4 w-4" />
                 {open ? "Wnętrze" : "Fronty zamknięte"}
@@ -296,7 +303,7 @@ export const ProjectDrawing = memo(function ProjectDrawing({
             value={selectedId}
             onChange={(e) => setSelected(e.target.value)}
             // Osobny wiersz na całą szerokość (w 3D całej kuchni obok przycisku); 16+ px, żeby iPhone nie przybliżał.
-            className={`h-12 rounded-xl border-2 border-input bg-card px-3 text-[17px] font-semibold text-foreground ${room3d ? "order-1 min-w-0 flex-1" : "w-full basis-full"}`}
+            className={`h-12 rounded-xl border border-input bg-card px-3 text-[17px] font-semibold text-foreground ${room3d ? "order-1 min-w-0 flex-1" : "w-full basis-full"}`}
           >
             {units.map((u, i) => (
               <option key={u.id} value={u.id}>
