@@ -1,0 +1,286 @@
+{
+  "title": "Kuchnia L z oknem i grzejnikiem, liczby słownie (wklejony tekst, 2026-12-03)",
+  "expect": {
+    "walls": {
+      "A": 3100,
+      "B": 2200
+    },
+    "roomHeightMm": 2500,
+    "ceilingSlope": null,
+    "units": [
+      "A:floor 0+600",
+      "A:floor 600+800",
+      "A:floor 1400+600",
+      "A:floor 2000+1050",
+      "B:floor 578+800",
+      "B:floor 1378+800"
+    ],
+    "widths": {
+      "A:floor": [
+        600,
+        800,
+        600,
+        1050
+      ],
+      "B:floor": [
+        800,
+        800
+      ]
+    },
+    "installations": [
+      {
+        "kind": "radiator",
+        "wallId": "B",
+        "alongMm": 400
+      },
+      {
+        "kind": "water",
+        "wallId": "A",
+        "alongMm": 1000
+      },
+      {
+        "kind": "waste",
+        "wallId": "A",
+        "alongMm": 1000
+      }
+    ],
+    "openings": [
+      {
+        "kind": "window",
+        "wallId": "B",
+        "alongMm": 300,
+        "widthMm": 1200,
+        "bottomMm": 900,
+        "heightMm": 1400
+      }
+    ],
+    "flags": [
+      "Szafka zasłania grzejnik"
+    ],
+    "todo": [
+      "Szerokość grzejnika (przyjęto 1000) — od niej zależy położenie okna"
+    ],
+    "noTodo": [
+      "Położenie od lewej (przyjęto 400)",
+      "Dół i wysokość okna (przyjęto 900 / 1400)"
+    ]
+  },
+  "at": "2026-12-03T18:51:08.299Z",
+  "screen": "pomiar",
+  "text": "Kuchnia w L, ściana A trzy tysiące sto, ściana B dwa dwieście, wysokość dwa pięćdziesiąt. Na A szafka dolna sześćset, pod zlew osiemset, zmywarka sześćset, potem narożna ślepa tysiąc pięćdziesiąt. Na B dwie dolne po osiemset. Na B pod oknem grzejnik na czterysta od lewej, okno dwanaście set szerokości, od dziewięciuset do dwóch tysięcy trzystu. Woda i kanalizacja na A na tysiąc od lewej.",
+  "spoken": "Kuchnia w L, ściana A trzy tysiące sto, ściana B dwa dwieście, wysokość dwa pięćdziesiąt. Na A szafka dolna sześćset, pod zlew osiemset, zmywarka sześćset, potem narożna ślepa tysiąc pięćdziesiąt. Na B dwie dolne po osiemset. Na B pod oknem grzejnik na czterysta od lewej, okno dwanaście set szerokości, od dziewięciuset do dwóch tysięcy trzystu. Woda i kanalizacja na A na tysiąc od lewej.",
+  "isAppended": false,
+  "before": {
+    "id": "pomiar-b608100f-5eea-4a77-a6c3-95ffa5741efa",
+    "measurementMode": "room",
+    "title": "Kuchnia L",
+    "address": "test",
+    "floorPlanType": "kitchen",
+    "lastEdited": "Ostatnia edycja: przed chwilą",
+    "transcript": "Kuchnia w L, ściana A trzy tysiące sto, ściana B dwa dwieście, wysokość dwa pięćdziesiąt. Na A szafka dolna sześćset, pod zlew osiemset, zmywarka sześćset, potem narożna ślepa tysiąc pięćdziesiąt. Na B dwie dolne po osiemset. Na B pod oknem grzejnik na czterysta od lewej, okno dwanaście set szerokości, od dziewięciuset do dwóch tysięcy trzystu. Woda i kanalizacja na A na tysiąc od lewej.",
+    "measurements": [],
+    "photos": [],
+    "redFlags": []
+  },
+  "parsed": {
+    "ok": true,
+    "data": [
+      {
+        "id": "sciana-a",
+        "label": "Ściana A",
+        "valueMm": 3100,
+        "room": {
+          "kind": "sciana",
+          "role": "szerokosc",
+          "element": "sciana-A",
+          "wall": null
+        }
+      },
+      {
+        "id": "sciana-b",
+        "label": "Ściana B",
+        "valueMm": 2200,
+        "room": {
+          "kind": "sciana",
+          "role": "szerokosc",
+          "element": "sciana-B",
+          "wall": null
+        }
+      },
+      {
+        "id": "szafka-dolna",
+        "label": "Szafka dolna",
+        "dimensions": {
+          "heightMm": 820,
+          "widthMm": 600,
+          "depthMm": 560
+        },
+        "valueMm": 820,
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": [
+          "widthMm"
+        ]
+      },
+      {
+        "id": "szafka-dolna-2",
+        "label": "Szafka dolna",
+        "dimensions": {
+          "heightMm": 820,
+          "widthMm": 800,
+          "depthMm": 560
+        },
+        "valueMm": 820,
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": [
+          "widthMm"
+        ]
+      },
+      {
+        "id": "szafka-dolna-3",
+        "label": "Szafka dolna",
+        "dimensions": {
+          "heightMm": 820,
+          "widthMm": 800,
+          "depthMm": 560
+        },
+        "valueMm": 820,
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": [
+          "widthMm"
+        ]
+      }
+    ]
+  },
+  "layoutPatch": {
+    "shape": "L",
+    "walls": [
+      {
+        "id": "A",
+        "lengthMm": 3100
+      },
+      {
+        "id": "B",
+        "lengthMm": 2200
+      }
+    ],
+    "cornersDeg": [],
+    "heightMm": 2500,
+    "ceilingSlope": null,
+    "openings": [
+      {
+        "kind": "window",
+        "wallId": "B",
+        "alongMm": null,
+        "widthMm": 1200,
+        "heightMm": null,
+        "bottomMm": 900,
+        "sillTopMm": 2300,
+        "sillThicknessMm": null,
+        "sillProjectionMm": null,
+        "sillSideOverhangMm": null,
+        "hinge": null,
+        "opensInward": null,
+        "frameMm": null,
+        "centered": null,
+        "fromFloor": null
+      }
+    ],
+    "installations": [
+      {
+        "kind": "water",
+        "wallId": "A",
+        "alongMm": 1000,
+        "heightMm": null,
+        "floorFromWallMm": null,
+        "protrudeMm": null,
+        "widthMm": null,
+        "sizeHeightMm": null,
+        "diameterMm": null,
+        "toAlongMm": null,
+        "toHeightMm": null,
+        "underWindow": null
+      },
+      {
+        "kind": "waste",
+        "wallId": "A",
+        "alongMm": 1000,
+        "heightMm": null,
+        "floorFromWallMm": null,
+        "protrudeMm": null,
+        "widthMm": null,
+        "sizeHeightMm": null,
+        "diameterMm": null,
+        "toAlongMm": null,
+        "toHeightMm": null,
+        "underWindow": null
+      },
+      {
+        "kind": "radiator",
+        "wallId": null,
+        "alongMm": null,
+        "heightMm": null
+      }
+    ],
+    "island": null,
+    "deviations": [],
+    "placements": [
+      {
+        "label": "Szafka dolna",
+        "wallId": "A",
+        "alongMm": null,
+        "side": "kitchen",
+        "widthMm": 600,
+        "heightMm": null,
+        "depthMm": null
+      },
+      {
+        "label": "Zlew",
+        "wallId": "A",
+        "alongMm": null,
+        "side": "kitchen",
+        "widthMm": 800,
+        "heightMm": null,
+        "depthMm": null
+      },
+      {
+        "label": "Zmywarka",
+        "wallId": "A",
+        "alongMm": null,
+        "side": "kitchen",
+        "widthMm": 600,
+        "heightMm": null,
+        "depthMm": null
+      },
+      {
+        "label": "Narożna ślepa",
+        "wallId": "A",
+        "alongMm": null,
+        "side": "kitchen",
+        "widthMm": 1050,
+        "heightMm": null,
+        "depthMm": null
+      },
+      {
+        "label": "Dolna",
+        "wallId": "B",
+        "alongMm": null,
+        "side": "kitchen",
+        "widthMm": 800,
+        "heightMm": null,
+        "depthMm": null
+      },
+      {
+        "label": "Dolna",
+        "wallId": "B",
+        "alongMm": null,
+        "side": "kitchen",
+        "widthMm": 800,
+        "heightMm": null,
+        "depthMm": null
+      }
+    ]
+  }
+}

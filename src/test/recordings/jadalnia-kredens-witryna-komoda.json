@@ -1,0 +1,68 @@
+{
+  "title": "Jadalnia: okno 1600 na A, pod oknem kredens 1400 z trzema szufladami, na B witryna 900 i komoda 1200, gniazdko 300 przy rogu (model nie dal witryny i komody na liście - dostawały wymiary szafki kuchennej 820 x 560; 'przy rogu' nie było rozpoznane i gniazdko stawało w środku ściany)",
+  "expect": {
+    "walls": { "A": 4800, "B": 3600 },
+    "roomHeightMm": 2700,
+    "labels": ["Kredens", "Witryna", "Komoda"],
+    "unassigned": 0,
+    "sizes": [
+      "Kredens 850x1400x450",
+      "Witryna 1900x900x400",
+      "Komoda 850x1200x450"
+    ],
+    "widths": { "A:floor": [1400], "B:floor": [900, 1200] },
+    "installations": [{ "kind": "socket", "wallId": "B", "alongMm": 0, "heightMm": 300 }]
+  },
+  "at": "2026-12-07T16:18:58.228Z",
+  "screen": "pomiar",
+  "text": "Jadalnia, ściana A 4800, ściana B 3600, wysokość 2700. Na ścianie A okno 1600 szerokości, od lewej 1000. Pod oknem kredens 1400 z trzema szufladami, wysokość 850, głębokość 450. Na ścianie B witryna 900 i komoda 1200 obok niej. Gniazdko na ścianie B na wysokości 300 przy rogu.",
+  "spoken": "Jadalnia, ściana A 4800, ściana B 3600, wysokość 2700. Na ścianie A okno 1600 szerokości, od lewej 1000. Pod oknem kredens 1400 z trzema szufladami, wysokość 850, głębokość 450. Na ścianie B witryna 900 i komoda 1200 obok niej. Gniazdko na ścianie B na wysokości 300 przy rogu.",
+  "isAppended": false,
+  "before": {
+    "id": "pomiar-7b72a717-4627-415f-a0be-04380183bed4",
+    "measurementMode": "room",
+    "title": "jadalnia",
+    "address": "test",
+    "floorPlanType": "kitchen",
+    "lastEdited": "Ostatnia edycja: przed chwilą",
+    "transcript": "",
+    "measurements": [],
+    "photos": [],
+    "redFlags": []
+  },
+  "parsed": {
+    "ok": true,
+    "data": [
+      { "id": "sciana-a", "label": "Ściana A", "valueMm": 4800, "room": { "kind": "sciana", "role": "szerokosc", "element": "sciana-A", "wall": null } },
+      { "id": "sciana-b", "label": "Ściana B", "valueMm": 3600, "room": { "kind": "sciana", "role": "szerokosc", "element": "sciana-B", "wall": null } },
+      { "id": "okno", "label": "Okno", "valueMm": 1600, "room": { "kind": "okno", "role": "szerokosc", "element": "okno-1", "wall": "lewa" } },
+      {
+        "id": "kredens",
+        "label": "Kredens",
+        "valueMm": 850,
+        "dimensions": { "heightMm": 850, "widthMm": 1400, "depthMm": 450 },
+        "interior": { "plinthMm": null, "columns": [{ "widthMm": null, "shelves": 0, "rods": 0, "drawers": 3 }] }
+      }
+    ]
+  },
+  "layoutPatch": {
+    "shape": null,
+    "walls": [{ "id": "A", "lengthMm": 4800 }, { "id": "B", "lengthMm": 3600 }],
+    "cornersDeg": [],
+    "heightMm": 2700,
+    "ceilingSlope": null,
+    "openings": [
+      { "kind": "window", "wallId": "A", "alongMm": 1000, "widthMm": 1600, "heightMm": null, "bottomMm": null, "sillTopMm": null, "sillThicknessMm": null, "sillProjectionMm": null, "sillSideOverhangMm": null, "hinge": null, "opensInward": null, "frameMm": null, "centered": null, "fromFloor": null }
+    ],
+    "installations": [
+      { "kind": "socket", "wallId": "B", "alongMm": null, "heightMm": 300, "floorFromWallMm": null, "protrudeMm": null, "widthMm": null, "sizeHeightMm": null, "diameterMm": null, "toAlongMm": null, "toHeightMm": null, "underWindow": null }
+    ],
+    "island": null,
+    "deviations": [],
+    "placements": [
+      { "label": "Kredens", "wallId": "A", "alongMm": null, "side": "kitchen", "widthMm": 1400, "heightMm": 850, "depthMm": 450 },
+      { "label": "Witryna", "wallId": "B", "alongMm": null, "side": "kitchen", "widthMm": 900, "heightMm": null, "depthMm": null },
+      { "label": "Komoda", "wallId": "B", "alongMm": null, "side": "kitchen", "widthMm": 1200, "heightMm": null, "depthMm": null }
+    ]
+  }
+}

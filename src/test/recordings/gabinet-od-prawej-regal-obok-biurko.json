@@ -1,0 +1,127 @@
+{
+  "title": "Test 7.1 (14.12): „Na B od prawej regał 900, obok biurko 1400” — ciąg od prawego rogu w lewo, półka nad biurkiem",
+  "expect": {
+    "walls": { "A": 3000, "B": 2800 },
+    "roomHeightMm": 2600,
+    "labels": ["Regał", "Biurko", "Półka wisząca"],
+    "units": ["B:floor 500+1400", "B:floor 1900+900", "B:upper 600+1200"],
+    "uppers": ["B 600+1200 na 1300"],
+    "openings": [{ "kind": "window", "wallId": "A", "alongMm": 900, "widthMm": 1200 }]
+  },
+  "at": "2026-12-14T17:05:40.600Z",
+  "screen": "pomiar",
+  "text": "Gabinet, ściana A 3000, ściana B 2800, wysokość 2600. Na A okno 1200 na środku. Na B od prawej regał 900, wysokość 2200, obok biurko 1400. Nad biurkiem półka wisząca 1200 na wysokości 1300.",
+  "spoken": "Gabinet, ściana A 3000, ściana B 2800, wysokość 2600. Na A okno 1200 na środku. Na B od prawej regał 900, wysokość 2200, obok biurko 1400. Nad biurkiem półka wisząca 1200 na wysokości 1300.",
+  "isAppended": false,
+  "before": {
+    "id": "pomiar-d2414f3f-86ca-42c7-9021-b2c4025a3dff",
+    "measurementMode": "room",
+    "title": "Gabinet",
+    "address": "test 7.1",
+    "floorPlanType": "kitchen",
+    "lastEdited": "Ostatnia edycja: przed chwilą",
+    "transcript": "Gabinet, ściana A 3000, ściana B 2800, wysokość 2600. Na A okno 1200 na środku. Na B od prawej regał 900, wysokość 2200, obok biurko 1400. Nad biurkiem półka wisząca 1200 na wysokości 1300.",
+    "measurements": [],
+    "photos": [],
+    "redFlags": []
+  },
+  "parsed": {
+    "ok": true,
+    "data": [
+      {
+        "id": "sciana-a",
+        "label": "Ściana A",
+        "valueMm": 3000,
+        "room": { "kind": "sciana", "role": "szerokosc", "element": "sciana-A", "wall": null }
+      },
+      {
+        "id": "sciana-b",
+        "label": "Ściana B",
+        "valueMm": 2800,
+        "room": { "kind": "sciana", "role": "szerokosc", "element": "sciana-B", "wall": null }
+      },
+      { "id": "wysokosc-pomieszczenia", "label": "Wysokość pomieszczenia", "valueMm": 2600 },
+      {
+        "id": "okno",
+        "label": "Okno",
+        "valueMm": 1200,
+        "room": { "kind": "okno", "role": "szerokosc", "element": "okno-1", "wall": "lewa" }
+      },
+      {
+        "id": "rega",
+        "label": "Regał",
+        "valueMm": 2200,
+        "dimensions": { "heightMm": 2200, "widthMm": 900, "depthMm": 350 },
+        "assumedDepth": true
+      },
+      {
+        "id": "po-ka-wiszaca",
+        "label": "Półka wisząca",
+        "valueMm": 1300,
+        "dimensions": { "heightMm": 1300, "widthMm": 1200, "depthMm": 320 },
+        "assumedDepth": true
+      }
+    ]
+  },
+  "layoutPatch": {
+    "shape": null,
+    "walls": [
+      { "id": "A", "lengthMm": 3000 },
+      { "id": "B", "lengthMm": 2800 }
+    ],
+    "cornersDeg": [],
+    "heightMm": 2600,
+    "ceilingSlope": null,
+    "openings": [
+      {
+        "kind": "window",
+        "wallId": "A",
+        "alongMm": null,
+        "widthMm": 1200,
+        "heightMm": null,
+        "bottomMm": null,
+        "sillTopMm": null,
+        "sillThicknessMm": null,
+        "sillProjectionMm": null,
+        "sillSideOverhangMm": null,
+        "hinge": null,
+        "opensInward": null,
+        "frameMm": null,
+        "centered": true,
+        "fromFloor": null
+      }
+    ],
+    "installations": [],
+    "island": null,
+    "deviations": [],
+    "placements": [
+      {
+        "label": "Regał",
+        "wallId": "B",
+        "alongMm": null,
+        "side": null,
+        "widthMm": 900,
+        "heightMm": 2200,
+        "depthMm": null
+      },
+      {
+        "label": "Biurko",
+        "wallId": "B",
+        "alongMm": null,
+        "side": null,
+        "widthMm": 1400,
+        "heightMm": null,
+        "depthMm": null
+      },
+      {
+        "label": "Półka wisząca",
+        "wallId": "B",
+        "alongMm": null,
+        "side": null,
+        "widthMm": 1200,
+        "heightMm": 1300,
+        "depthMm": null
+      }
+    ]
+  }
+}

@@ -35,6 +35,16 @@ export function SolidShape({ solid, originX, floorY, scale }: { solid: Solid; or
     <rect x={left + .5} y={top + .5} width={Math.max(1, width - 1)} height={Math.max(1, height - 1)} fill="var(--secondary)" stroke="currentColor" strokeWidth=".8" />
     <path d={`M${left + width * .38} ${middle}h${width * .24}`} stroke="currentColor" strokeWidth="1.6" />
   </g>;
+  // Trawers biurka stoi z tyłu, przy ścianie: linia przerywana (nie płyta przed nogami).
+  if (solid.type === 'rail') return <rect data-part="rail" data-mm={mm} x={left} y={top} width={width} height={Math.max(1, height)} fill="none" stroke="currentColor" strokeWidth=".6" strokeDasharray="4 3" />;
+  // Lustro: jasna tafla z dwiema kreskami odblasku; płyta pod nim jest schowana za szkłem.
+  if (solid.type === 'panel') return null;
+  if (solid.type === 'mirror') return <g data-part="mirror" data-mm={mm}>
+    <rect x={left} y={top} width={width} height={Math.max(1, height)} fill="#dbeafe" stroke="currentColor" strokeWidth=".8" />
+    <path d={`M${left + width * .2} ${top + height * .35}l${width * .25} ${-height * .2}M${left + width * .2} ${top + height * .5}l${width * .4} ${-height * .32}`} stroke="#93c5fd" strokeWidth="1.2" fill="none" />
+  </g>;
+  // Okap: stal (jasnoszary) z obrysem — urządzenie, nie płyta.
+  if (solid.type === 'hood') return <rect data-part="hood" data-mm={mm} x={left} y={top} width={width} height={Math.max(1, height)} fill="#d4d8dc" stroke="currentColor" strokeWidth=".8" />;
   if (solid.type === 'countertop') return <rect data-part="countertop" data-mm={mm} x={left} y={top} width={width} height={height} fill="var(--muted-foreground)" stroke="currentColor" strokeWidth=".8" />;
   if (BOARDS.has(solid.type)) {
     const drawnWidth = Math.max(MIN_DRAWN, width);
@@ -49,7 +59,7 @@ function SlopeLabels({ x, floor, w, scale, slope }: { x: number; floor: number; 
   const right = slope.side === 'right';
   const side = (high: boolean) => (high === right ? x - 7 : x + w + 7);
   const vertical = (px: number, height: number, label: string, kind: string) => (
-    <text data-label={kind} x={px} y={floor - height * scale / 2} textAnchor="middle" fontSize="9" transform={`rotate(-90 ${px} ${floor - height * scale / 2})`} fill="currentColor">{label}</text>
+    <text data-label={kind} x={px} y={floor - height * scale / 2} textAnchor="middle" fontSize="9" transform={`rotate(-89.9 ${px} ${floor - height * scale / 2})`} fill="currentColor">{label}</text>
   );
   const from: Point = [x + slope.breakXMm * scale, floor - slope.highMm * scale];
   const to: Point = [right ? x + w : x, floor - slope.lowMm * scale];
@@ -65,7 +75,8 @@ function SlopeLabels({ x, floor, w, scale, slope }: { x: number; floor: number; 
 }
 
 /** client = widok poglądowy bez wymiarów produkcyjnych. */
-export const FurniturePlan = memo(function FurniturePlan({ units, top = false, client = false }: { units: CabinetUnit[]; top?: boolean; client?: boolean }) {
+/** numbers: numery z listy mebli (np. meble bez przypisania to wycinek — 04, nie 01). */
+export const FurniturePlan = memo(function FurniturePlan({ units, top = false, client = false, numbers }: { units: CabinetUnit[]; top?: boolean; client?: boolean; numbers?: ReadonlyMap<string, string> | undefined }) {
   const bounds = cabinetBounds(units);
   const scale = Math.min(290 / bounds.widthMm, 210 / (top ? bounds.depthMm : bounds.heightMm));
   const shown = units.filter(u => !top || u.kind !== 'upper');
@@ -85,10 +96,11 @@ export const FurniturePlan = memo(function FurniturePlan({ units, top = false, c
       const y = top ? 70 : FLOOR_Y - (u.yMm + u.dimensions.heightMm) * scale;
       const unitIndex = units.indexOf(u);
       const slope = top ? null : unitSlope(u);
-      const number = String(i + 1).padStart(2, '0');
+      const number = numbers?.get(u.id) ?? String(i + 1).padStart(2, '0');
       const toSvg = ([px, py]: Point) => `${x + px * scale},${y + h - py * scale}`;
       return <g key={u.id}>
-        {slope
+        {/* Biurko: bez obrysu skrzynki — pod blatem jest pusto (widać boki, blat i trawers). */}
+        {!top && u.type === 'desk' ? null : slope
           ? <polygon data-label="outline" points={unitOutline(u).map(toSvg).join(' ')} fill="var(--card)" stroke="currentColor" strokeWidth="1.2" />
           : <rect x={x} y={y} width={w} height={h} fill={top ? 'var(--secondary)' : 'var(--card)'} stroke="currentColor" strokeWidth="1.2" />}
         {!top && <>
@@ -142,7 +154,7 @@ export const FurniturePlan = memo(function FurniturePlan({ units, top = false, c
           <path d={`M${x} ${y+h+14}h${w}m-${w} -4v8m${w} -8v8`} />
         </g>
         <text x={x+w/2} y={y+h+28} textAnchor="middle" fontSize="10" fill="var(--primary)">{u.dimensions.widthMm}</text>
-        {slope ? <SlopeLabels x={x} floor={y + h} w={w} scale={scale} slope={slope} /> : <text x={x-7} y={y+h/2} textAnchor="middle" fontSize="9" transform={`rotate(-90 ${x-7} ${y+h/2})`} fill="currentColor">{top ? 'G' : 'W'} {top ? u.dimensions.depthMm : u.dimensions.heightMm}</text>}
+        {slope ? <SlopeLabels x={x} floor={y + h} w={w} scale={scale} slope={slope} /> : <text x={x-7} y={y+h/2} textAnchor="middle" fontSize="9" transform={`rotate(-89.9 ${x-7} ${y+h/2})`} fill="currentColor">{top ? 'G' : 'W'} {top ? u.dimensions.depthMm : u.dimensions.heightMm}</text>}
         {/* Numer modułu: w rzucie z góry w środku; w widoku z przodu nad bryłą (nad blatem), przy
             wysokiej stronie, żeby nie nachodził na opisy wnętrza. */}
         {top

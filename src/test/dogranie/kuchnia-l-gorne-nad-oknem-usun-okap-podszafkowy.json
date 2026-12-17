@@ -1,0 +1,557 @@
+{
+ "source": "dziennik testu 2026-12-17 (Kuchnia L, test 2): model wyrzucił górną 600–1200, której zdanie nie dotyczy",
+ "spoken": "Górne szafki nad oknem usuń. Okap zamień na okap podszafkowy.",
+ "before": {
+  "id": "pomiar-c7b923ab",
+  "measurementMode": "room",
+  "title": "Kuchnia L",
+  "address": "test 2",
+  "floorPlanType": "kitchen",
+  "lastEdited": "",
+  "transcript": "Kuchnia w kształcie L, ściana A 3200, ściana B 2600, wysokość 2600. Na A okno 1000 szerokości, 1400 od lewej, dół okna 1050. Na A od lewej słupek z piekarnikiem 600, szafka z szufladami 600, zlew 800, zmywarka 600, szafka narożna 600. Na B od lewej szafka dolna 600, płyta indukcyjna 600, szafka dolna 600. Górne szafki nad całą ścianą A, 500 od blatu. Nad płytą okap 600.",
+  "parsedTranscript": "Kuchnia w kształcie L, ściana A 3200, ściana B 2600, wysokość 2600. Na A okno 1000 szerokości, 1400 od lewej, dół okna 1050. Na A od lewej słupek z piekarnikiem 600, szafka z szufladami 600, zlew 800, zmywarka 600, szafka narożna 600. Na B od lewej szafka dolna 600, płyta indukcyjna 600, szafka dolna 600. Górne szafki nad całą ścianą A, 500 od blatu. Nad płytą okap 600.",
+  "measurements": [
+   {
+    "placement": {
+     "wallId": "A",
+     "alongMm": null
+    },
+    "assumedDepth": true,
+    "assumedSize": true,
+    "confirmedSize": [
+     "widthMm"
+    ],
+    "id": "s-upek-z-piekarnikiem",
+    "label": "Słupek z piekarnikiem",
+    "valueMm": 2100,
+    "dimensions": {
+     "heightMm": 2100,
+     "widthMm": 600,
+     "depthMm": 560
+    }
+   },
+   {
+    "placement": {
+     "wallId": "A",
+     "alongMm": null
+    },
+    "assumedDepth": true,
+    "assumedSize": true,
+    "confirmedSize": [
+     "widthMm"
+    ],
+    "id": "szafka-z-szufladami-glos-mxrl53zz-3",
+    "label": "Szafka z szufladami",
+    "valueMm": 820,
+    "dimensions": {
+     "heightMm": 820,
+     "widthMm": 600,
+     "depthMm": 560
+    }
+   },
+   {
+    "placement": {
+     "wallId": "A",
+     "alongMm": null
+    },
+    "assumedDepth": true,
+    "assumedSize": true,
+    "confirmedSize": [
+     "widthMm"
+    ],
+    "id": "zlew-glos-mxrl53zz-4",
+    "label": "Zlew",
+    "valueMm": 820,
+    "dimensions": {
+     "heightMm": 820,
+     "widthMm": 800,
+     "depthMm": 560
+    }
+   },
+   {
+    "placement": {
+     "wallId": "A",
+     "alongMm": null
+    },
+    "assumedDepth": true,
+    "assumedSize": true,
+    "confirmedSize": [
+     "widthMm"
+    ],
+    "id": "zmywarka-glos-mxrl53zz-5",
+    "label": "Zmywarka",
+    "valueMm": 820,
+    "dimensions": {
+     "heightMm": 820,
+     "widthMm": 600,
+     "depthMm": 560
+    }
+   },
+   {
+    "placement": {
+     "wallId": "A",
+     "alongMm": null
+    },
+    "assumedDepth": true,
+    "assumedSize": true,
+    "confirmedSize": [
+     "widthMm"
+    ],
+    "id": "szafka-narozna-glos-mxrl53zz-6",
+    "label": "Szafka narożna",
+    "valueMm": 820,
+    "dimensions": {
+     "heightMm": 820,
+     "widthMm": 600,
+     "depthMm": 560
+    }
+   },
+   {
+    "placement": {
+     "wallId": "B",
+     "alongMm": null
+    },
+    "assumedDepth": true,
+    "assumedSize": true,
+    "confirmedSize": [
+     "widthMm"
+    ],
+    "id": "szafka-dolna-2",
+    "label": "Szafka dolna",
+    "valueMm": 820,
+    "dimensions": {
+     "heightMm": 820,
+     "widthMm": 600,
+     "depthMm": 560
+    }
+   },
+   {
+    "placement": {
+     "wallId": "B",
+     "alongMm": null
+    },
+    "assumedDepth": true,
+    "assumedSize": true,
+    "confirmedSize": [
+     "widthMm"
+    ],
+    "id": "p-yta-indukcyjna-glos-mxrl53zz-7",
+    "label": "Płyta indukcyjna",
+    "valueMm": 820,
+    "dimensions": {
+     "heightMm": 820,
+     "widthMm": 600,
+     "depthMm": 560
+    }
+   },
+   {
+    "placement": {
+     "wallId": "B",
+     "alongMm": null
+    },
+    "assumedDepth": true,
+    "assumedSize": true,
+    "confirmedSize": [
+     "widthMm"
+    ],
+    "id": "szafka-dolna-2-2",
+    "label": "Szafka dolna",
+    "valueMm": 820,
+    "dimensions": {
+     "heightMm": 820,
+     "widthMm": 600,
+     "depthMm": 560
+    }
+   },
+   {
+    "placement": {
+     "wallId": "A",
+     "alongMm": 600
+    },
+    "assumedDepth": true,
+    "assumedSize": true,
+    "mountHeightMm": 1358,
+    "id": "szafka-gorna-glos-mxrl53zz-8",
+    "label": "Szafka górna",
+    "valueMm": 720,
+    "dimensions": {
+     "heightMm": 720,
+     "widthMm": 600,
+     "depthMm": 320
+    }
+   },
+   {
+    "placement": {
+     "wallId": "A",
+     "alongMm": 1200
+    },
+    "assumedDepth": true,
+    "assumedSize": true,
+    "mountHeightMm": 1358,
+    "id": "szafka-gorna-glos-mxrl53zz-8-nad-2",
+    "label": "Szafka górna",
+    "valueMm": 720,
+    "dimensions": {
+     "heightMm": 720,
+     "widthMm": 800,
+     "depthMm": 320
+    }
+   },
+   {
+    "placement": {
+     "wallId": "A",
+     "alongMm": 2000
+    },
+    "assumedDepth": true,
+    "assumedSize": true,
+    "mountHeightMm": 1358,
+    "id": "szafka-gorna-glos-mxrl53zz-8-nad-3",
+    "label": "Szafka górna",
+    "valueMm": 720,
+    "dimensions": {
+     "heightMm": 720,
+     "widthMm": 600,
+     "depthMm": 320
+    }
+   },
+   {
+    "placement": {
+     "wallId": "A",
+     "alongMm": 2600
+    },
+    "assumedDepth": true,
+    "assumedSize": true,
+    "mountHeightMm": 1358,
+    "id": "szafka-gorna-glos-mxrl53zz-8-nad-4",
+    "label": "Szafka górna",
+    "valueMm": 720,
+    "dimensions": {
+     "heightMm": 720,
+     "widthMm": 600,
+     "depthMm": 320
+    }
+   },
+   {
+    "placement": {
+     "wallId": "B",
+     "alongMm": 1228
+    },
+    "assumedDepth": true,
+    "assumedSize": true,
+    "mountHeightMm": 1508,
+    "confirmedSize": [
+     "widthMm"
+    ],
+    "id": "okap-glos-mxrl53zz-9",
+    "label": "Okap",
+    "valueMm": 570,
+    "dimensions": {
+     "heightMm": 570,
+     "widthMm": 600,
+     "depthMm": 320
+    }
+   }
+  ],
+  "layout": {
+   "walls": [
+    {
+     "id": "A",
+     "lengthMm": 3200
+    },
+    {
+     "id": "B",
+     "lengthMm": 2600
+    }
+   ],
+   "cornersDeg": [
+    90
+   ],
+   "closed": false,
+   "firstWall": "lewa",
+   "heightMm": 2600,
+   "ceilingSlope": null,
+   "openings": [
+    {
+     "id": "window-mxrl53zy-0",
+     "kind": "window",
+     "wallId": "A",
+     "alongMm": 1400,
+     "widthMm": 1000,
+     "heightMm": 1300,
+     "bottomMm": 1050,
+     "hinge": "left",
+     "opensInward": true,
+     "frameMm": 0,
+     "sill": null,
+     "revealMm": null,
+     "counterInNiche": false,
+     "assumedHeights": true,
+     "assumedHeight": true
+    }
+   ],
+   "installations": [],
+   "island": null,
+   "deviations": []
+  },
+  "photos": [],
+  "redFlags": []
+ },
+ "parsed": {
+  "ok": true,
+  "data": [
+   {
+    "placement": {
+     "wallId": "A",
+     "alongMm": null
+    },
+    "assumedDepth": true,
+    "assumedSize": true,
+    "confirmedSize": [
+     "widthMm"
+    ],
+    "id": "s-upek-z-piekarnikiem",
+    "label": "Słupek z piekarnikiem",
+    "valueMm": 2100,
+    "dimensions": {
+     "heightMm": 2100,
+     "widthMm": 600,
+     "depthMm": 560
+    }
+   },
+   {
+    "placement": {
+     "wallId": "A",
+     "alongMm": null
+    },
+    "assumedDepth": true,
+    "assumedSize": true,
+    "confirmedSize": [
+     "widthMm"
+    ],
+    "id": "szafka-z-szufladami-glos-mxrl53zz-3",
+    "label": "Szafka z szufladami",
+    "valueMm": 820,
+    "dimensions": {
+     "heightMm": 820,
+     "widthMm": 600,
+     "depthMm": 560
+    }
+   },
+   {
+    "placement": {
+     "wallId": "A",
+     "alongMm": null
+    },
+    "assumedDepth": true,
+    "assumedSize": true,
+    "confirmedSize": [
+     "widthMm"
+    ],
+    "id": "zlew-glos-mxrl53zz-4",
+    "label": "Zlew",
+    "valueMm": 820,
+    "dimensions": {
+     "heightMm": 820,
+     "widthMm": 800,
+     "depthMm": 560
+    }
+   },
+   {
+    "placement": {
+     "wallId": "A",
+     "alongMm": null
+    },
+    "assumedDepth": true,
+    "assumedSize": true,
+    "confirmedSize": [
+     "widthMm"
+    ],
+    "id": "zmywarka-glos-mxrl53zz-5",
+    "label": "Zmywarka",
+    "valueMm": 820,
+    "dimensions": {
+     "heightMm": 820,
+     "widthMm": 600,
+     "depthMm": 560
+    }
+   },
+   {
+    "placement": {
+     "wallId": "A",
+     "alongMm": null
+    },
+    "assumedDepth": true,
+    "assumedSize": true,
+    "confirmedSize": [
+     "widthMm"
+    ],
+    "id": "szafka-narozna-glos-mxrl53zz-6",
+    "label": "Szafka narożna",
+    "valueMm": 820,
+    "dimensions": {
+     "heightMm": 820,
+     "widthMm": 600,
+     "depthMm": 560
+    }
+   },
+   {
+    "placement": {
+     "wallId": "B",
+     "alongMm": null
+    },
+    "assumedDepth": true,
+    "assumedSize": true,
+    "confirmedSize": [
+     "widthMm"
+    ],
+    "id": "szafka-dolna-2",
+    "label": "Szafka dolna",
+    "valueMm": 820,
+    "dimensions": {
+     "heightMm": 820,
+     "widthMm": 600,
+     "depthMm": 560
+    }
+   },
+   {
+    "placement": {
+     "wallId": "B",
+     "alongMm": null
+    },
+    "assumedDepth": true,
+    "assumedSize": true,
+    "confirmedSize": [
+     "widthMm"
+    ],
+    "id": "p-yta-indukcyjna-glos-mxrl53zz-7",
+    "label": "Płyta indukcyjna",
+    "valueMm": 820,
+    "dimensions": {
+     "heightMm": 820,
+     "widthMm": 600,
+     "depthMm": 560
+    }
+   },
+   {
+    "placement": {
+     "wallId": "B",
+     "alongMm": null
+    },
+    "assumedDepth": true,
+    "assumedSize": true,
+    "confirmedSize": [
+     "widthMm"
+    ],
+    "id": "szafka-dolna-2-2",
+    "label": "Szafka dolna",
+    "valueMm": 820,
+    "dimensions": {
+     "heightMm": 820,
+     "widthMm": 600,
+     "depthMm": 560
+    }
+   },
+   {
+    "placement": {
+     "wallId": "A",
+     "alongMm": 1200
+    },
+    "assumedSize": true,
+    "mountHeightMm": 1358,
+    "id": "szafka-gorna-glos-mxrl53zz-8-nad-2",
+    "label": "Szafka górna",
+    "valueMm": 720,
+    "dimensions": {
+     "heightMm": 720,
+     "widthMm": 800,
+     "depthMm": 320
+    }
+   },
+   {
+    "placement": {
+     "wallId": "A",
+     "alongMm": 2000
+    },
+    "assumedDepth": true,
+    "assumedSize": true,
+    "mountHeightMm": 1358,
+    "id": "szafka-gorna-glos-mxrl53zz-8-nad-3",
+    "label": "Szafka górna",
+    "valueMm": 720,
+    "dimensions": {
+     "heightMm": 720,
+     "widthMm": 600,
+     "depthMm": 320
+    }
+   },
+   {
+    "placement": {
+     "wallId": "A",
+     "alongMm": 2600
+    },
+    "assumedDepth": true,
+    "assumedSize": true,
+    "mountHeightMm": 1358,
+    "id": "szafka-gorna-glos-mxrl53zz-8-nad-4",
+    "label": "Szafka górna",
+    "valueMm": 720,
+    "dimensions": {
+     "heightMm": 720,
+     "widthMm": 600,
+     "depthMm": 320
+    }
+   },
+   {
+    "placement": {
+     "wallId": "B",
+     "alongMm": 1228
+    },
+    "assumedDepth": true,
+    "assumedSize": true,
+    "mountHeightMm": 1508,
+    "confirmedSize": [
+     "widthMm"
+    ],
+    "id": "okap-glos-mxrl53zz-9",
+    "label": "Okap podszafkowy",
+    "valueMm": 570,
+    "dimensions": {
+     "heightMm": 570,
+     "widthMm": 600,
+     "depthMm": 320
+    }
+   }
+  ]
+ },
+ "layoutPatch": {
+  "shape": null,
+  "walls": [
+   {
+    "id": "A",
+    "lengthMm": 3200
+   },
+   {
+    "id": "B",
+    "lengthMm": 2600
+   }
+  ],
+  "cornersDeg": [],
+  "heightMm": 2600,
+  "ceilingSlope": null,
+  "openings": [],
+  "installations": [],
+  "island": null,
+  "deviations": [],
+  "placements": [
+   {
+    "label": "Okap podszafkowy",
+    "wallId": "A",
+    "alongMm": null,
+    "side": "kitchen",
+    "widthMm": null,
+    "heightMm": null,
+    "depthMm": null
+   }
+  ]
+ }
+}

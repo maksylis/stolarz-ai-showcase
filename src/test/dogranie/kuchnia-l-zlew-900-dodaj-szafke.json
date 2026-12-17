@@ -1,0 +1,178 @@
+{
+  "source": "Test 8.1 z komputera, 14.12: Dograj. Model oddał nową szafkę dolną na liście, ale bez ściany i układu (null) — trafiała do „bez przypisania”.",
+  "spoken": "Zlew ma 900 szerokości. Dodaj szafkę dolną 400 na A, 0 od lewej.",
+  "before": {
+    "id": "pomiar-0c7b6bd3-f4cf-4a27-9d0a-471503480262",
+    "measurementMode": "room",
+    "title": "Kuchnia",
+    "address": "test 8.1",
+    "floorPlanType": "kitchen",
+    "lastEdited": "Ostatnia edycja: przed chwilą",
+    "transcript": "Kuchnia w L, ściana A 3200, ściana B 2600, wysokość 2600. Na A od prawej słupek z piekarnikiem 600, obok zmywarka 600, zlew 800. Na B okno 1000 na środku.",
+    "measurements": [
+      {
+        "placement": {
+          "wallId": "A",
+          "alongMm": 2600
+        },
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": ["widthMm"],
+        "id": "s-upek-z-piekarnikiem",
+        "label": "Słupek z piekarnikiem",
+        "valueMm": 2100,
+        "dimensions": {
+          "heightMm": 2100,
+          "widthMm": 600,
+          "depthMm": 560
+        }
+      },
+      {
+        "placement": {
+          "wallId": "A",
+          "alongMm": 2000
+        },
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": ["widthMm"],
+        "id": "zmywarka-glos-mxnjjdd3-1",
+        "label": "Zmywarka",
+        "valueMm": 820,
+        "dimensions": {
+          "heightMm": 820,
+          "widthMm": 600,
+          "depthMm": 560
+        }
+      },
+      {
+        "placement": {
+          "wallId": "A",
+          "alongMm": 1200
+        },
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": ["widthMm"],
+        "id": "zlew-glos-mxnjjdd3-2",
+        "label": "Zlew",
+        "valueMm": 820,
+        "dimensions": {
+          "heightMm": 820,
+          "widthMm": 800,
+          "depthMm": 560
+        }
+      }
+    ],
+    "layout": {
+      "walls": [
+        {
+          "id": "A",
+          "lengthMm": 3200
+        },
+        {
+          "id": "B",
+          "lengthMm": 2600
+        }
+      ],
+      "cornersDeg": [90],
+      "closed": false,
+      "firstWall": "lewa",
+      "heightMm": 2600,
+      "ceilingSlope": null,
+      "openings": [
+        {
+          "id": "window-mxnjjdd3-0",
+          "kind": "window",
+          "wallId": "B",
+          "alongMm": 800,
+          "widthMm": 1000,
+          "heightMm": 1400,
+          "bottomMm": 900,
+          "hinge": "left",
+          "opensInward": true,
+          "frameMm": 0,
+          "sill": null,
+          "revealMm": null,
+          "counterInNiche": false,
+          "assumedHeights": true,
+          "assumedBottom": true,
+          "assumedHeight": true
+        }
+      ],
+      "installations": [],
+      "island": null,
+      "deviations": []
+    },
+    "photos": [],
+    "redFlags": [],
+    "parsedTranscript": "Kuchnia w L, ściana A 3200, ściana B 2600, wysokość 2600. Na A od prawej słupek z piekarnikiem 600, obok zmywarka 600, zlew 800. Na B okno 1000 na środku."
+  },
+  "parsed": {
+    "ok": true,
+    "data": [
+      {
+        "placement": {
+          "wallId": "A",
+          "alongMm": 2600
+        },
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": ["widthMm"],
+        "id": "s-upek-z-piekarnikiem",
+        "label": "Słupek z piekarnikiem",
+        "valueMm": 2100,
+        "dimensions": {
+          "heightMm": 2100,
+          "widthMm": 600,
+          "depthMm": 560
+        }
+      },
+      {
+        "placement": {
+          "wallId": "A",
+          "alongMm": 2000
+        },
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": ["widthMm"],
+        "id": "zmywarka-glos-mxnjjdd3-1",
+        "label": "Zmywarka",
+        "valueMm": 820,
+        "dimensions": {
+          "heightMm": 820,
+          "widthMm": 600,
+          "depthMm": 560
+        }
+      },
+      {
+        "placement": {
+          "wallId": "A",
+          "alongMm": 1200
+        },
+        "assumedSize": true,
+        "confirmedSize": ["widthMm"],
+        "id": "zlew-glos-mxnjjdd3-2",
+        "label": "Zlew",
+        "valueMm": 820,
+        "dimensions": {
+          "heightMm": 820,
+          "widthMm": 900,
+          "depthMm": 560
+        }
+      },
+      {
+        "id": "szafka-dolna",
+        "label": "Szafka dolna",
+        "dimensions": {
+          "heightMm": 820,
+          "widthMm": 400,
+          "depthMm": 560
+        },
+        "valueMm": 820,
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": ["widthMm"]
+      }
+    ]
+  },
+  "layoutPatch": null
+}

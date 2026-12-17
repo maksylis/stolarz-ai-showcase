@@ -4,11 +4,14 @@ import type { FurnitureDimensions, MeasurementItem } from "./measurements";
 const LOWER = { heightMm: 820, widthMm: 600, depthMm: 560 };
 const UPPER = { heightMm: 720, widthMm: 600, depthMm: 320 };
 const TALL = { heightMm: 2100, widthMm: 600, depthMm: 560 };
+/** Komoda: typowa wysokość i głębokość (zapiski stolarza podają zwykle samą szerokość). */
+const CHEST = { heightMm: 850, widthMm: 1000, depthMm: 450 };
 
 /** Standardowe wymiary: tylko dla szafki dolnej, wiszącej i słupka nazwanych wprost. */
 export function cabinetStandard(label: string): FurnitureDimensions | null {
   const name = label.toLocaleLowerCase("pl");
   if (/^s[łl]up(?:ek|ki|ka)(?!\p{L})|^wysok\p{L}*\s+zabudow/u.test(name)) return TALL;
+  if (/^komod/u.test(name)) return CHEST;
   if (!/szafk/.test(name)) return null;
   if (furnitureSpec(label).kind === "upper") return UPPER;
   return /szafk\S*\s+(?:\S+\s+)?(?:doln|kuchenn)|zlew|pod\s+p[łl]yt/.test(name) ? LOWER : null;

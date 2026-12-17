@@ -1,0 +1,205 @@
+{
+  "title": "Salon: regał 1600 i szafka RTV 1800 na B, nad RTV półka wisząca 1200 na 1400 (model: 1400 jako szerokość półki, 1200 jako głębokość)",
+  "expect": {
+    "walls": {
+      "A": 4200,
+      "B": 3600
+    },
+    "roomHeightMm": 2700,
+    "labels": [
+      "Regał",
+      "Szafka RTV",
+      "Półka wisząca"
+    ],
+    "unassigned": 0,
+    "sizes": [
+      "Regał 2200x1600x350",
+      "Szafka RTV 500x1800x450",
+      "Półka wisząca 250x1200x250"
+    ],
+    "noFlags": [
+      "Gniazdko poniżej 450 mm"
+    ],
+    "flags": [
+      "Gniazdko za meblem"
+    ],
+    "installations": [
+      {
+        "kind": "socket",
+        "wallId": "B",
+        "alongMm": 2600,
+        "heightMm": 300
+      }
+    ],
+    "openings": [
+      {
+        "kind": "door",
+        "wallId": "A",
+        "alongMm": 200,
+        "widthMm": 900
+      }
+    ],
+    "units": [
+      "B:floor 0+1600",
+      "B:floor 1600+1800",
+      "B:upper 1900+1200"
+    ]
+  },
+  "at": "2026-12-06T22:30:42.715Z",
+  "screen": "pomiar",
+  "text": "Salon, ściana A 4200, ściana B 3600, wysokość 2700. Na A drzwi 900, 200 od lewej. Na B od lewej regał 1600, wysokość 2200, głębokość 350, obok szafka RTV 1800, wysokość 500, głębokość 450. Nad szafką RTV półka wisząca 1200 na 1400. Gniazdko na B 2600 od lewej na 300.",
+  "spoken": "Salon, ściana A 4200, ściana B 3600, wysokość 2700. Na A drzwi 900, 200 od lewej. Na B od lewej regał 1600, wysokość 2200, głębokość 350, obok szafka RTV 1800, wysokość 500, głębokość 450. Nad szafką RTV półka wisząca 1200 na 1400. Gniazdko na B 2600 od lewej na 300.",
+  "isAppended": false,
+  "before": {
+    "id": "pomiar-910f507f-6697-4695-97d1-3f5c50f8054c",
+    "measurementMode": "room",
+    "title": "Salon",
+    "address": "test",
+    "floorPlanType": "kitchen",
+    "lastEdited": "Ostatnia edycja: przed chwilą",
+    "transcript": "Salon, ściana A 4200, ściana B 3600, wysokość 2700. Na A drzwi 900, 200 od lewej. Na B od lewej regał 1600, wysokość 2200, głębokość 350, obok szafka RTV 1800, wysokość 500, głębokość 450. Nad szafką RTV półka wisząca 1200 na 1400. Gniazdko na B 2600 od lewej na 300.",
+    "measurements": [],
+    "photos": [],
+    "redFlags": []
+  },
+  "parsed": {
+    "ok": true,
+    "data": [
+      {
+        "id": "sciana-a",
+        "label": "Ściana A",
+        "valueMm": 4200,
+        "room": {
+          "kind": "sciana",
+          "role": "szerokosc",
+          "element": "sciana-A",
+          "wall": null
+        }
+      },
+      {
+        "id": "sciana-b",
+        "label": "Ściana B",
+        "valueMm": 3600,
+        "room": {
+          "kind": "sciana",
+          "role": "szerokosc",
+          "element": "sciana-B",
+          "wall": null
+        }
+      },
+      {
+        "id": "drzwi",
+        "label": "Drzwi",
+        "valueMm": 900,
+        "room": {
+          "kind": "drzwi",
+          "role": "szerokosc",
+          "element": "drzwi-1",
+          "wall": "lewa"
+        }
+      },
+      {
+        "id": "rega",
+        "label": "Regał",
+        "valueMm": 2200,
+        "dimensions": {
+          "heightMm": 2200,
+          "widthMm": 1600,
+          "depthMm": 350
+        }
+      },
+      {
+        "id": "szafka-rtv",
+        "label": "Szafka RTV",
+        "valueMm": 500,
+        "dimensions": {
+          "heightMm": 500,
+          "widthMm": 1800,
+          "depthMm": 450
+        }
+      }
+    ]
+  },
+  "layoutPatch": {
+    "shape": null,
+    "walls": [
+      {
+        "id": "A",
+        "lengthMm": 4200
+      },
+      {
+        "id": "B",
+        "lengthMm": 3600
+      }
+    ],
+    "cornersDeg": [],
+    "heightMm": 2700,
+    "ceilingSlope": null,
+    "openings": [
+      {
+        "kind": "door",
+        "wallId": "A",
+        "alongMm": 200,
+        "widthMm": 900,
+        "heightMm": null,
+        "bottomMm": null,
+        "sillTopMm": null,
+        "sillThicknessMm": null,
+        "sillProjectionMm": null,
+        "sillSideOverhangMm": null,
+        "hinge": null,
+        "opensInward": null,
+        "frameMm": null,
+        "centered": null,
+        "fromFloor": null
+      }
+    ],
+    "installations": [
+      {
+        "kind": "socket",
+        "wallId": "B",
+        "alongMm": 2600,
+        "heightMm": 300,
+        "floorFromWallMm": null,
+        "protrudeMm": null,
+        "widthMm": null,
+        "sizeHeightMm": null,
+        "diameterMm": null,
+        "toAlongMm": null,
+        "toHeightMm": null,
+        "underWindow": null
+      }
+    ],
+    "island": null,
+    "deviations": [],
+    "placements": [
+      {
+        "label": "Regał",
+        "wallId": "B",
+        "alongMm": null,
+        "side": null,
+        "widthMm": 1600,
+        "heightMm": 2200,
+        "depthMm": 350
+      },
+      {
+        "label": "Szafka RTV",
+        "wallId": "B",
+        "alongMm": null,
+        "side": null,
+        "widthMm": 1800,
+        "heightMm": 500,
+        "depthMm": 450
+      },
+      {
+        "label": "Półka wisząca",
+        "wallId": "B",
+        "alongMm": null,
+        "side": null,
+        "widthMm": 1400,
+        "heightMm": null,
+        "depthMm": 1200
+      }
+    ]
+  }
+}

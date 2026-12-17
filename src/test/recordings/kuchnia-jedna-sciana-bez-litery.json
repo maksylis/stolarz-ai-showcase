@@ -1,0 +1,124 @@
+{
+  "title": "Kuchnia, jedna ściana bez litery (test na telefonie 12.12): \"Ściana 4200\" bez A - model układu nie był pytany, więc nie było ścian, planu ani 3D; górne \"nad nimi 300 od blatu\" to jedna szafka 600; lodówka \"od prawej 600 szerokości\" zgubiona przez model (poza oczekiwaniem)",
+  "expect": {
+    "walls": {
+      "A": 4200
+    },
+    "roomHeightMm": 2550,
+    "unassigned": 0,
+    "units": [
+      "A:floor 0+800",
+      "A:floor 800+600",
+      "A:floor 1400+600",
+      "A:floor 2000+800",
+      "A:upper 0+800",
+      "A:upper 800+600",
+      "A:upper 1400+600",
+      "A:upper 2000+800"
+    ],
+    "uppers": [
+      "A 0+800 na 1158",
+      "A 800+600 na 1158",
+      "A 1400+600 na 1158",
+      "A 2000+800 na 1158"
+    ]
+  },
+  "at": "2026-12-12T10:01:46.398Z",
+  "screen": "pomiar",
+  "text": "Ściana 4200, wysokość 2550, dolne szafki od lewej, zlew 800, zmywarka 600, płyta 600, szafka z szufladami 800, górne nad nimi 300 od blatu, wysokość 700, lodówka od prawej 600 szerokości.",
+  "spoken": "Ściana 4200, wysokość 2550, dolne szafki od lewej, zlew 800, zmywarka 600, płyta 600, szafka z szufladami 800, górne nad nimi 300 od blatu, wysokość 700, lodówka od prawej 600 szerokości.",
+  "isAppended": false,
+  "before": {
+    "id": "pomiar-afbffe53-358a-4196-8022-65106ed88f4c",
+    "measurementMode": "room",
+    "title": "Kuchnia",
+    "address": "test 1",
+    "floorPlanType": "kitchen",
+    "lastEdited": "Ostatnia edycja: przed chwilą",
+    "transcript": "",
+    "measurements": [],
+    "photos": [],
+    "redFlags": []
+  },
+  "parsed": {
+    "ok": true,
+    "data": [
+      {
+        "id": "szafka-dolna-z-zlewem",
+        "label": "Szafka dolna z zlewem",
+        "dimensions": {
+          "heightMm": 820,
+          "widthMm": 800,
+          "depthMm": 560
+        },
+        "valueMm": 820,
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": [
+          "widthMm"
+        ]
+      },
+      {
+        "id": "szafka-dolna-zmywarka",
+        "label": "Szafka dolna zmywarka",
+        "dimensions": {
+          "heightMm": 820,
+          "widthMm": 600,
+          "depthMm": 560
+        },
+        "valueMm": 820,
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": [
+          "widthMm"
+        ]
+      },
+      {
+        "id": "szafka-dolna-p-yta",
+        "label": "Szafka dolna płyta",
+        "dimensions": {
+          "heightMm": 820,
+          "widthMm": 600,
+          "depthMm": 560
+        },
+        "valueMm": 820,
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": [
+          "widthMm"
+        ]
+      },
+      {
+        "id": "szafka-dolna-z-szufladami",
+        "label": "Szafka dolna z szufladami",
+        "dimensions": {
+          "heightMm": 820,
+          "widthMm": 800,
+          "depthMm": 560
+        },
+        "valueMm": 820,
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": [
+          "widthMm"
+        ]
+      },
+      {
+        "id": "gorna-szafka",
+        "label": "Górna szafka",
+        "dimensions": {
+          "heightMm": 700,
+          "widthMm": 600,
+          "depthMm": 320
+        },
+        "valueMm": 700,
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": [
+          "heightMm"
+        ]
+      }
+    ]
+  },
+  "layoutPatch": null
+}

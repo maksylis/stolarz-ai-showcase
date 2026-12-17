@@ -42,6 +42,9 @@ function textAngle(a: Pt, b: Pt): number {
   let angle = (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI;
   if (angle > 90) angle -= 180;
   if (angle < -90) angle += 180;
+  // Dokładnie ±90° (pionowa ściana): Chrome na zwykłym ekranie dosuwa każdą literę do pikseli
+  // i napis się rozjeżdża ("4200 m m"); o włos mniej rysuje go jak napis poziomy.
+  if (Math.abs(Math.abs(angle) - 90) < 0.01) angle = Math.sign(angle) * 89.9;
   return angle;
 }
 
@@ -77,6 +80,9 @@ export const LayoutPlanSvg = memo(function LayoutPlanSvg({
     <svg
       viewBox={`0 0 ${PLAN_VIEW.width} ${PLAN_VIEW.height}`}
       className="block h-full w-full text-foreground"
+      // Obrócone napisy (ściana A pionowo): bez dopasowania liter do pikseli rozjeżdżają się
+      // na zwykłym ekranie ("4200 m m"); rysowane precyzyjnie wyglądają jak poziome.
+      textRendering="geometricPrecision"
       role="img"
       aria-label="Rzut układu z góry"
     >
@@ -133,7 +139,47 @@ export const LayoutPlanSvg = memo(function LayoutPlanSvg({
         </g>
       )}
 
-      {slopeWall && slope && (
+      {slopeWall && slope?.side && (
+        // Skos wzdłuż ściany: kreska w poprzek pokoju tam, gdzie sufit zaczyna opadać, i opis
+        // nad pasem skosu przy końcu ściany.
+        <g data-ceiling-slope="side">
+          {(() => {
+            const reach = Math.min(slopeWall.lengthMm, slope.widthMm);
+            const start = slope.side === "right" ? slopeWall.lengthMm - reach : reach;
+            const depth = 1000;
+            const [x1, y1] = toSvg(wallPoint(slopeWall, start, 0));
+            const [x2, y2] = toSvg(wallPoint(slopeWall, start, depth));
+            const middle = slope.side === "right" ? start + reach / 2 : reach / 2;
+            const at = toSvg(wallPoint(slopeWall, middle, depth - 120));
+            const angle = -textAngle(slopeWall.start, slopeWall.end);
+            return (
+              <>
+                <line
+                  x1={x1}
+                  y1={y1}
+                  x2={x2}
+                  y2={y2}
+                  stroke="var(--primary)"
+                  strokeWidth="1"
+                  strokeDasharray="3 3"
+                />
+                <text
+                  x={at[0]}
+                  y={at[1]}
+                  textAnchor="middle"
+                  fontSize="8"
+                  fill="var(--primary)"
+                  transform={`rotate(${angle} ${at[0]} ${at[1]})`}
+                >
+                  skos · do {slope.lowHeightMm}
+                </text>
+              </>
+            );
+          })()}
+        </g>
+      )}
+
+      {slopeWall && slope && !slope.side && (
         <g data-ceiling-slope="true">
           <line
             {...(() => {
@@ -146,7 +192,17 @@ export const LayoutPlanSvg = memo(function LayoutPlanSvg({
             strokeDasharray="3 3"
           />
           {(() => {
-            const at = toSvg(wallPoint(slopeWall, slopeWall.lengthMm / 2, slope.widthMm / 2));
+            // Krótka ściana skosu (wnęka 600 mm): napis wzdłuż niej przeciąłby rzut i schował się
+            // pod szafą — stoi wtedy poprzecznie, za końcem ściany (za "strefą otwartą").
+            const short = slopeWall.lengthMm * scale < 140;
+            const at = toSvg(
+              short
+                ? wallPoint(slopeWall, slopeWall.lengthMm + 26 / scale, slope.widthMm / 2)
+                : wallPoint(slopeWall, slopeWall.lengthMm / 2, slope.widthMm / 2),
+            );
+            const angle = short
+              ? -textAngle(wallPoint(slopeWall, 0, 0), wallPoint(slopeWall, 0, slope.widthMm))
+              : -textAngle(slopeWall.start, slopeWall.end);
             return (
               <text
                 x={at[0]}
@@ -154,7 +210,7 @@ export const LayoutPlanSvg = memo(function LayoutPlanSvg({
                 textAnchor="middle"
                 fontSize="8"
                 fill="var(--primary)"
-                transform={`rotate(${-textAngle(slopeWall.start, slopeWall.end)} ${at[0]} ${at[1]})`}
+                transform={`rotate(${angle} ${at[0]} ${at[1]})`}
               >
                 skos sufitu · przy ścianie {slope.lowHeightMm}
               </text>

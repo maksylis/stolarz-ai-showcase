@@ -29,11 +29,19 @@ describe("workshop UI", () => {
       "wardrobe",
       "wardrobe",
       "cabinet",
-      "cabinet",
+      "living",
       "slope",
       "slope",
-      "measure",
+      "living",
     ]);
+    // Salon ze słupkami RTV to nie kuchnia, choć słupek jest meblem kuchennym.
+    const column = {
+      id: "s",
+      label: "Słupek",
+      valueMm: 2600,
+      dimensions: { heightMm: 2600, widthMm: 600, depthMm: 560 },
+    };
+    expect(furnitureIconKind("Salon", [column, { ...column, id: "s2" }])).toBe("living");
     expect(furnitureIconKind("Wnęka")).toBe("measure");
   });
 

@@ -35,9 +35,10 @@ export default defineConfig({
     server: { entry: "server" },
   },
   vite: {
-    // Dev only: lets a Cloudflare quick tunnel reach the dev server (e.g. testing on a phone).
+    // Dev only: lets a tunnel (Cloudflare quick tunnel, localhost.run) reach the dev server
+    // (e.g. testing on a phone).
     server: {
-      allowedHosts: [".trycloudflare.com"],
+      allowedHosts: [".trycloudflare.com", ".lhr.life", ".localhost.run"],
       ...(phoneMode ? { hmr: false, ws: false } : {}),
     },
     // Moduł CommonJS importowany przez three/zustand: bez wstępnego zbudowania kolejny start

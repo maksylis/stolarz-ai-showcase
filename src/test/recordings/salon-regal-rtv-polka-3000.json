@@ -1,0 +1,59 @@
+{
+  "title": "Salon, drugi test przycisku (telefon/komputer): regał 1600 i szafka RTV 1400 równo na ścianie B 3000, nad RTV półka 1200 na 1400; model wpisał side \"salon\" przy meblach ściennych",
+  "expect": {
+    "walls": { "A": 4200, "B": 3000 },
+    "roomHeightMm": 2600,
+    "labels": ["Regał", "Szafka RTV", "Półka wisząca"],
+    "unassigned": 0,
+    "widths": { "B:floor": [1600, 1400], "B:upper": [1200] },
+    "flags": [],
+    "noFlags": ["Zabudowa dłuższa niż ściana B"]
+  },
+  "at": "2026-12-07T15:20:25.251Z",
+  "screen": "pomiar",
+  "text": "Salon, ściana A 4200, ściana B 3000, wysokość 2600. Na ścianie B regał 1600 i szafka RTV 1400. Nad szafką RTV półka wisząca 1200 na wysokości 1400. Okno na ścianie A, 1400 szerokości, od lewej 900.",
+  "spoken": "Salon, ściana A 4200, ściana B 3000, wysokość 2600. Na ścianie B regał 1600 i szafka RTV 1400. Nad szafką RTV półka wisząca 1200 na wysokości 1400. Okno na ścianie A, 1400 szerokości, od lewej 900.",
+  "isAppended": false,
+  "before": {
+    "id": "pomiar-97b04575-ebd7-40cc-ba00-de0b166dc912",
+    "measurementMode": "room",
+    "title": "Salon",
+    "address": "test 2",
+    "floorPlanType": "kitchen",
+    "lastEdited": "Ostatnia edycja: przed chwilą",
+    "transcript": "",
+    "measurements": [],
+    "photos": [],
+    "redFlags": []
+  },
+  "parsed": {
+    "ok": true,
+    "data": [
+      {
+        "id": "po-ka-wiszaca",
+        "label": "Półka wisząca",
+        "valueMm": 1400,
+        "dimensions": { "heightMm": 1400, "widthMm": 1200, "depthMm": 320 },
+        "assumedDepth": true
+      }
+    ]
+  },
+  "layoutPatch": {
+    "shape": null,
+    "walls": [{ "id": "A", "lengthMm": 4200 }, { "id": "B", "lengthMm": 3000 }],
+    "cornersDeg": [],
+    "heightMm": 2600,
+    "ceilingSlope": null,
+    "openings": [
+      { "kind": "window", "wallId": "A", "alongMm": 900, "widthMm": 1400, "heightMm": null, "bottomMm": null, "sillTopMm": null, "sillThicknessMm": null, "sillProjectionMm": null, "sillSideOverhangMm": null, "hinge": null, "opensInward": null, "frameMm": null, "centered": null, "fromFloor": null }
+    ],
+    "installations": [],
+    "island": null,
+    "deviations": [],
+    "placements": [
+      { "label": "Regał", "wallId": "B", "alongMm": null, "side": "salon", "widthMm": 1600, "heightMm": null, "depthMm": null },
+      { "label": "Szafka RTV", "wallId": "B", "alongMm": null, "side": "salon", "widthMm": 1400, "heightMm": null, "depthMm": null },
+      { "label": "Półka wisząca", "wallId": "B", "alongMm": null, "side": "salon", "widthMm": 1200, "heightMm": 1400, "depthMm": null }
+    ]
+  }
+}

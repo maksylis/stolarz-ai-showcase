@@ -113,6 +113,10 @@ export interface MeasurementItem {
   countertop?: boolean;
   /** Zabudowa otwarta (regał, garderoba bez drzwi): bez frontów, bez doliczania frontu w ciągu. */
   open?: boolean;
+  /** Drzwi przesuwne (szafa, zabudowa wnękowa): skrzydła na prowadnicach zamiast zawiasów. */
+  slidingDoors?: boolean;
+  /** Liczba skrzydeł przesuwnych (podana głosem lub ręcznie); brak = z szerokości szafy. */
+  slidingPanels?: number;
   /** Które z przyjętych wymiarów poprawiono ręcznie (po obu znika assumedSize). */
   confirmedSize?: Array<"heightMm" | "widthMm">;
   interior?: CabinetInterior;
@@ -160,6 +164,10 @@ export interface FurniturePlacement {
   alongMm: number | null;
   /** Wyspa: strona od kuchni albo od salonu. */
   side?: "kitchen" | "salon";
+  /** Położenie z nagrania, które aplikacja pominęła (zachodziło na inny mebel). */
+  droppedAlongMm?: number;
+  /** Stronę od okna / drzwi przyjęła aplikacja. */
+  sideAssumedFrom?: "okna" | "drzwi";
 }
 
 export function normalizePlacement(value: unknown): FurniturePlacement | null {
@@ -177,6 +185,10 @@ export function normalizePlacement(value: unknown): FurniturePlacement | null {
       : raw["side"] === "kitchen"
         ? { side: "kitchen" as const }
         : {}),
+    ...(typeof raw["droppedAlongMm"] === "number" ? { droppedAlongMm: raw["droppedAlongMm"] } : {}),
+    ...(raw["sideAssumedFrom"] === "okna" || raw["sideAssumedFrom"] === "drzwi"
+      ? { sideAssumedFrom: raw["sideAssumedFrom"] }
+      : {}),
   };
 }
 
@@ -236,57 +248,8 @@ export interface MeasurementProject {
 }
 
 const STORAGE_KEY = "stolarz_pomiary_projects_v1";
-const KITCHEN_RESTORE_KEY = "stolarz_pomiary_kitchen_restored_v1";
-
-const KITCHEN_MEASUREMENTS: MeasurementItem[] = [
-  { id: "sciana-lewa", label: "Ściana lewa", valueMm: 2645 },
-  { id: "okno", label: "Okno", valueMm: 820 },
-  { id: "parapet", label: "Parapet", valueMm: 860 },
-  { id: "gniazdko", label: "Gniazdko", valueMm: 420 },
-];
-
-const WARDROBE_MEASUREMENTS: MeasurementItem[] = [
-  { id: "szerokosc-wneki", label: "Szerokość wnęki", valueMm: 2400 },
-  { id: "wysokosc", label: "Wysokość", valueMm: 2650 },
-  { id: "glebokosc", label: "Głębokość", valueMm: 620 },
-  { id: "cokol", label: "Cokół", valueMm: 100 },
-];
-
-export const DEFAULT_PROJECTS: MeasurementProject[] = [
-  {
-    id: "kuchnia-mokotowska",
-    measurementMode: "room",
-    title: "Kuchnia Mokotowska",
-    address: "ul. Mokotowska 27",
-    floorPlanType: "kitchen",
-    lastEdited: "Ostatnia edycja: wczoraj",
-    transcript: "Ściana lewa 2645 mm, okno 820 mm, parapet 860 mm, gniazdko 420 mm",
-    measurements: KITCHEN_MEASUREMENTS,
-    photos: [],
-    redFlags: analyzeRedFlags(KITCHEN_MEASUREMENTS),
-  },
-  {
-    id: "szafa-wilanow",
-    measurementMode: "room",
-    title: "Szafa Wilanów",
-    address: "ul. Wilanowska 12",
-    floorPlanType: "wardrobe",
-    lastEdited: "",
-    transcript: "Szerokość wnęki 2400 mm, wysokość 2650 mm, głębokość 620 mm, cokół 100 mm",
-    measurements: WARDROBE_MEASUREMENTS,
-    photos: [],
-    redFlags: analyzeRedFlags(WARDROBE_MEASUREMENTS),
-  },
-];
-
-function cloneDefaults(): MeasurementProject[] {
-  return DEFAULT_PROJECTS.map((project) => ({
-    ...project,
-    measurements: project.measurements.map((item) => ({ ...item })),
-    photos: project.photos.map((photo) => ({ ...photo })),
-    redFlags: project.redFlags.map((flag) => ({ ...flag })),
-  }));
-}
+/** Przykładowe projekty z pierwszej wersji (Lovable): usuwane z zapisu przy odczycie. */
+const SAMPLE_PROJECT_IDS = new Set(["kuchnia-mokotowska", "szafa-wilanow"]);
 
 export function normalizeMeasurements(value: unknown): MeasurementItem[] {
   if (!Array.isArray(value)) return [];
@@ -315,6 +278,12 @@ export function normalizeMeasurements(value: unknown): MeasurementItem[] {
           : {}),
         ...(typeof item["countertop"] === "boolean" ? { countertop: item["countertop"] } : {}),
         ...(item["open"] === true ? { open: true } : {}),
+        ...(item["slidingDoors"] === true ? { slidingDoors: true } : {}),
+        ...(typeof item["slidingPanels"] === "number" &&
+        item["slidingPanels"] >= 2 &&
+        item["slidingPanels"] <= 6
+          ? { slidingPanels: Math.round(item["slidingPanels"]) }
+          : {}),
         ...(item["assumedSize"] === true && Array.isArray(item["confirmedSize"])
           ? {
               confirmedSize: item["confirmedSize"].filter(
@@ -362,7 +331,9 @@ export function normalizeInterior(value: unknown): CabinetInterior | null {
       for (const kind of ["drawers", "shelves", "rods"] as const) {
         const raw = column[`${kind}Sizes`];
         if (!Array.isArray(raw)) continue;
-        const sizes = Array.from({ length: result[kind] }, (_, i) => cleanText(raw[i]));
+        const sizes = Array.from({ length: result[kind] }, (_, i) =>
+          kind === "rods" ? cleanText(raw[i]) : plausibleSize(cleanText(raw[i]), kind === "shelves" ? 150 : 80),
+        );
         if (sizes.some(Boolean)) result[`${kind}Sizes`] = sizes;
       }
       const layout = column["shelvesLayout"];
@@ -486,20 +457,9 @@ function normalizeProject(value: unknown): MeasurementProject | null {
     project["floorPlanType"] === "wardrobe" || project["icon"] === "wardrobe"
       ? "wardrobe"
       : "kitchen";
-  const isLegacyWardrobeSeed =
-    project["id"] === "szafa-wilanow" &&
-    project["icon"] === "wardrobe" &&
-    typeof project["transcript"] === "string" &&
-    project["transcript"].includes("Ściana lewa 2420");
-  const measurements = isLegacyWardrobeSeed
-    ? WARDROBE_MEASUREMENTS.map((item) => ({ ...item }))
-    : normalizeMeasurements(project["measurements"]);
+  const measurements = normalizeMeasurements(project["measurements"]);
   const layout = normalizeLayout(project["layout"]) ?? undefined;
-  const transcript = isLegacyWardrobeSeed
-    ? (DEFAULT_PROJECTS[1]?.transcript ?? "")
-    : typeof project["transcript"] === "string"
-      ? project["transcript"]
-      : "";
+  const transcript = typeof project["transcript"] === "string" ? project["transcript"] : "";
 
   return {
     id: project["id"],
@@ -531,37 +491,31 @@ export function knownProjects(): MeasurementProject[] | null {
 }
 
 export function loadProjects(): MeasurementProject[] {
-  if (typeof window === "undefined") return cloneDefaults();
+  if (typeof window === "undefined") return [];
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (raw === null) {
-      const defaults = cloneDefaults();
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(defaults));
-      window.localStorage.setItem(KITCHEN_RESTORE_KEY, "done");
-      return defaults;
-    }
+    if (raw === null) return [];
     if (readCache?.raw === raw) return [...readCache.projects];
     const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return cloneDefaults();
+    if (!Array.isArray(parsed)) return [];
+    const isSample = (entry: unknown) =>
+      typeof entry === "object" &&
+      entry !== null &&
+      SAMPLE_PROJECT_IDS.has((entry as { id?: unknown }).id as string);
+    if (parsed.some(isSample)) {
+      // Przykłady znikają z zapisu na stałe; pozostałe wpisy zostają bez zmian.
+      const kept = JSON.stringify(parsed.filter((entry) => !isSample(entry)));
+      window.localStorage.setItem(STORAGE_KEY, kept);
+      return loadProjects();
+    }
     const projects = parsed.flatMap((project) => {
       const normalized = normalizeProject(project);
       return normalized ? [normalized] : [];
     });
-
-    if (window.localStorage.getItem(KITCHEN_RESTORE_KEY) === "done") {
-      readCache = { raw, projects };
-      return [...projects];
-    }
-    window.localStorage.setItem(KITCHEN_RESTORE_KEY, "done");
-    if (projects.some((project) => project.id === "kuchnia-mokotowska")) return projects;
-
-    const kitchen = cloneDefaults().find((project) => project.id === "kuchnia-mokotowska");
-    if (!kitchen) return projects;
-    const restored = [kitchen, ...projects];
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(restored));
-    return restored;
+    readCache = { raw, projects };
+    return [...projects];
   } catch {
-    return cloneDefaults();
+    return [];
   }
 }
 
@@ -658,6 +612,17 @@ export function measurementIdFromLabel(label: string): string {
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
+}
+
+/**
+ * Wymiar półki ("A × B", oba co najmniej 150 mm) albo szuflady (co najmniej 80 mm) z mniejszą liczbą
+ * to nie wymiar, tylko pomylone pole
+ * (zapiski stolarza: odstępy półek "20 × 30", "31,4 × 31,4", szerokość drzwi "14 × 56,6").
+ */
+function plausibleSize(text: string, minMm: number): string {
+  if (!/[×x]|\bna\b/iu.test(text)) return text;
+  const numbers = [...text.matchAll(/\d+(?:[.,]\d+)?/g)].map((m) => Number(m[0].replace(",", ".")));
+  return numbers.length >= 2 && numbers.some((n) => n < minMm) ? "" : text;
 }
 
 export function parseDictatedMeasurements(

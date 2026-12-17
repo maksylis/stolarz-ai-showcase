@@ -1,0 +1,243 @@
+{
+ "title": "Zapiski taty: kuchnia U, \"słupek z lodówką 60, wysokość 205\" to wysokość słupka, nie kuchni (2026-12-17)",
+ "expect": {
+  "walls": {
+   "A": 2760,
+   "B": 2735,
+   "C": 2990
+  }
+ },
+ "at": "2026-12-17T14:03:58.078Z",
+ "screen": "pomiar",
+ "text": "Kuchnia w kształcie U. Ściana A 276 cm, ściana B 273,5, ściana C 299. Na A zlew 100 cm. Na B płyta gazowa 90, obok butla z gazem. Na C od lewej zmywarka 60, szafka 116, szafka 60, słupek z lodówką 60, wysokość 205. Dolne z blatem 87 cm.",
+ "spoken": "Kuchnia w kształcie U. Ściana A 276 cm, ściana B 273,5, ściana C 299. Na A zlew 100 cm. Na B płyta gazowa 90, obok butla z gazem. Na C od lewej zmywarka 60, szafka 116, szafka 60, słupek z lodówką 60, wysokość 205. Dolne z blatem 87 cm.",
+ "isAppended": false,
+ "before": {
+  "id": "t6",
+  "measurementMode": "room",
+  "title": "Kuchnia U",
+  "address": "tata",
+  "floorPlanType": "kitchen",
+  "lastEdited": "",
+  "transcript": "Kuchnia w kształcie U. Ściana A 276 cm, ściana B 273,5, ściana C 299. Na A zlew 100 cm. Na B płyta gazowa 90, obok butla z gazem. Na C od lewej zmywarka 60, szafka 116, szafka 60, słupek z lodówką 60, wysokość 205. Dolne z blatem 87 cm.",
+  "measurements": [],
+  "photos": [],
+  "redFlags": []
+ },
+ "parsed": {
+  "ok": true,
+  "data": [
+   {
+    "id": "sciana-a",
+    "label": "Ściana A",
+    "valueMm": 2760,
+    "room": {
+     "kind": "sciana",
+     "role": "szerokosc",
+     "element": "sciana-A",
+     "wall": null
+    }
+   },
+   {
+    "id": "sciana-b",
+    "label": "Ściana B",
+    "valueMm": 2735,
+    "room": {
+     "kind": "sciana",
+     "role": "szerokosc",
+     "element": "sciana-B",
+     "wall": null
+    }
+   },
+   {
+    "id": "sciana-c",
+    "label": "Ściana C",
+    "valueMm": 2990,
+    "room": {
+     "kind": "sciana",
+     "role": "szerokosc",
+     "element": "sciana-C",
+     "wall": null
+    }
+   },
+   {
+    "id": "zlew",
+    "label": "Zlew",
+    "valueMm": 1000,
+    "room": {
+     "kind": "wneka",
+     "role": "szerokosc",
+     "element": "zlew",
+     "wall": null
+    }
+   },
+   {
+    "id": "p-yta-gazowa",
+    "label": "Płyta gazowa",
+    "valueMm": 900,
+    "room": {
+     "kind": "wneka",
+     "role": "szerokosc",
+     "element": "plyta_gazowa",
+     "wall": null
+    }
+   },
+   {
+    "id": "butla-z-gazem",
+    "label": "Butla z gazem",
+    "valueMm": 0,
+    "size": "butla z gazem",
+    "room": {
+     "kind": "wneka",
+     "role": "glebokosc",
+     "element": "butla_z_gazem",
+     "wall": null
+    }
+   },
+   {
+    "id": "zmywarka",
+    "label": "Zmywarka",
+    "valueMm": 600,
+    "room": {
+     "kind": "wneka",
+     "role": "szerokosc",
+     "element": "zmywarka",
+     "wall": null
+    }
+   },
+   {
+    "id": "szafka",
+    "label": "Szafka",
+    "valueMm": 1160,
+    "room": {
+     "kind": "wneka",
+     "role": "szerokosc",
+     "element": "szafka_116",
+     "wall": null
+    }
+   },
+   {
+    "id": "szafka-2",
+    "label": "Szafka",
+    "valueMm": 600,
+    "room": {
+     "kind": "wneka",
+     "role": "szerokosc",
+     "element": "szafka_60",
+     "wall": null
+    }
+   },
+   {
+    "id": "s-upek-z-lodowka",
+    "label": "Słupek z lodówką",
+    "dimensions": {
+     "heightMm": 2100,
+     "widthMm": 600,
+     "depthMm": 560
+    },
+    "valueMm": 2100,
+    "assumedDepth": true,
+    "assumedSize": true,
+    "confirmedSize": [
+     "widthMm"
+    ],
+    "countertop": true
+   }
+  ]
+ },
+ "layoutPatch": {
+  "shape": "U",
+  "walls": [
+   {
+    "id": "A",
+    "lengthMm": 2760
+   },
+   {
+    "id": "B",
+    "lengthMm": 273500
+   },
+   {
+    "id": "C",
+    "lengthMm": 2990
+   }
+  ],
+  "cornersDeg": [],
+  "heightMm": 2050,
+  "ceilingSlope": null,
+  "openings": [],
+  "installations": [
+   {
+    "kind": "gas",
+    "wallId": "A",
+    "alongMm": 1000,
+    "heightMm": null,
+    "floorFromWallMm": null,
+    "protrudeMm": null,
+    "widthMm": null,
+    "sizeHeightMm": null,
+    "diameterMm": null,
+    "toAlongMm": null,
+    "toHeightMm": null,
+    "underWindow": null
+   }
+  ],
+  "island": null,
+  "deviations": [],
+  "placements": [
+   {
+    "label": "Zlew",
+    "wallId": "A",
+    "alongMm": null,
+    "side": "kitchen",
+    "widthMm": 1000,
+    "heightMm": null,
+    "depthMm": null
+   },
+   {
+    "label": "Płyta gazowa",
+    "wallId": "B",
+    "alongMm": null,
+    "side": "kitchen",
+    "widthMm": 900,
+    "heightMm": null,
+    "depthMm": null
+   },
+   {
+    "label": "Zmywarka",
+    "wallId": "C",
+    "alongMm": null,
+    "side": "kitchen",
+    "widthMm": 600,
+    "heightMm": null,
+    "depthMm": null
+   },
+   {
+    "label": "Szafka",
+    "wallId": "C",
+    "alongMm": null,
+    "side": "kitchen",
+    "widthMm": 1160,
+    "heightMm": null,
+    "depthMm": null
+   },
+   {
+    "label": "Szafka",
+    "wallId": "C",
+    "alongMm": null,
+    "side": "kitchen",
+    "widthMm": 600,
+    "heightMm": null,
+    "depthMm": null
+   },
+   {
+    "label": "Słupek z lodówką",
+    "wallId": "C",
+    "alongMm": null,
+    "side": "kitchen",
+    "widthMm": 600,
+    "heightMm": null,
+    "depthMm": null
+   }
+  ]
+ }
+}

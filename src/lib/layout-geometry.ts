@@ -149,6 +149,23 @@ export function ceilingAlongWall(layout: RoomLayout, wallId: string): Array<[num
   if (!slope) return flat;
   const count = layout.walls.length;
   const slopeIndex = layout.walls.findIndex((item) => item.id === slope.wallId);
+  // Skos wzdłuż ściany: sufit opada ku jednemu jej końcowi (pozostałe ściany płasko).
+  if (slope.side) {
+    if (slopeIndex !== index) return flat;
+    const reach = Math.min(wall.lengthMm, slope.widthMm);
+    const at = room - (room - slope.lowHeightMm) * (reach / slope.widthMm);
+    return slope.side === "right"
+      ? [
+          [0, room],
+          [wall.lengthMm - reach, room],
+          [wall.lengthMm, at],
+        ]
+      : [
+          [0, at],
+          [reach, room],
+          [wall.lengthMm, room],
+        ];
+  }
   if (slopeIndex === index) {
     return [
       [0, slope.lowHeightMm],

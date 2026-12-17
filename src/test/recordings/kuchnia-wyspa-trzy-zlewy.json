@@ -1,0 +1,186 @@
+{
+  "title": "Kuchnia z wyspą: model nazwał \"dolne 3 po 800\" trzema zlewami — zlew zostaje w środkowej szafce, okno 1200 w jej osi (2026-12-03)",
+  "expect": {
+    "walls": {
+      "A": 3600
+    },
+    "roomHeightMm": null,
+    "ceilingSlope": null,
+    "units": [
+      "A:floor 0+600",
+      "A:floor 600+800",
+      "A:floor 1400+800",
+      "A:floor 2200+800"
+    ],
+    "widths": {
+      "A:floor": [
+        600,
+        800,
+        800,
+        800
+      ]
+    },
+    "openings": [
+      {
+        "kind": "window",
+        "wallId": "A",
+        "alongMm": 1200,
+        "widthMm": 1200
+      }
+    ],
+    "noFlags": [
+      "Parapet blokuje dosunięcie szafki",
+      "Zabudowa dłuższa niż ściana A"
+    ]
+  },
+  "at": "2026-12-03T20:28:05.624Z",
+  "screen": "pomiar",
+  "text": "Kuchnia jednorzędowa, ściana A 3600, wyspa równolegle, 2000 długości, przejście 1200, na A słupek 600, dolne 3 po 800, okno 1200 nad zlewem.",
+  "spoken": "Kuchnia jednorzędowa, ściana A 3600, wyspa równolegle, 2000 długości, przejście 1200, na A słupek 600, dolne 3 po 800, okno 1200 nad zlewem.",
+  "isAppended": false,
+  "before": {
+    "id": "pomiar-20ce9b8c-c212-4cf4-9f2f-6ceaa95b68cd",
+    "measurementMode": "room",
+    "title": "kuchnia z wyspą",
+    "address": "test 6",
+    "floorPlanType": "kitchen",
+    "lastEdited": "Ostatnia edycja: przed chwilą",
+    "transcript": "Kuchnia jednorzędowa, ściana A 3600, wyspa równolegle, 2000 długości, przejście 1200, na A słupek 600, dolne 3 po 800, okno 1200 nad zlewem.",
+    "measurements": [],
+    "photos": [],
+    "redFlags": []
+  },
+  "parsed": {
+    "ok": true,
+    "data": [
+      {
+        "id": "sciana-a",
+        "label": "Ściana A",
+        "valueMm": 3600,
+        "room": {
+          "kind": "sciana",
+          "role": "szerokosc",
+          "element": "sciana-A",
+          "wall": "lewa"
+        }
+      },
+      {
+        "id": "wyspa",
+        "label": "Wyspa",
+        "valueMm": 2000
+      },
+      {
+        "id": "przejscie",
+        "label": "Przejście",
+        "valueMm": 1200
+      },
+      {
+        "id": "s-upek",
+        "label": "Słupek",
+        "dimensions": {
+          "heightMm": 2100,
+          "widthMm": 600,
+          "depthMm": 560
+        },
+        "valueMm": 2100,
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": [
+          "widthMm"
+        ]
+      },
+      {
+        "id": "okno",
+        "label": "Okno",
+        "valueMm": 1200,
+        "room": {
+          "kind": "okno",
+          "role": "szerokosc",
+          "element": "okno-1",
+          "wall": null
+        }
+      }
+    ]
+  },
+  "layoutPatch": {
+    "shape": null,
+    "walls": [
+      {
+        "id": "A",
+        "lengthMm": 3600
+      }
+    ],
+    "cornersDeg": [],
+    "heightMm": null,
+    "ceilingSlope": null,
+    "openings": [
+      {
+        "kind": "window",
+        "wallId": "A",
+        "alongMm": null,
+        "widthMm": 1200,
+        "heightMm": null,
+        "bottomMm": null,
+        "sillTopMm": null,
+        "sillThicknessMm": null,
+        "sillProjectionMm": null,
+        "sillSideOverhangMm": null,
+        "hinge": null,
+        "opensInward": null,
+        "frameMm": null,
+        "centered": null,
+        "fromFloor": null
+      }
+    ],
+    "installations": [],
+    "island": {
+      "wallId": "B",
+      "alongMm": null,
+      "gapMm": 1200,
+      "rotationDeg": 0,
+      "lengthMm": 2000,
+      "depthMm": null,
+      "twoSided": null,
+      "overhangMm": null
+    },
+    "deviations": [],
+    "placements": [
+      {
+        "label": "Słupek",
+        "wallId": "A",
+        "alongMm": null,
+        "side": null,
+        "widthMm": 600,
+        "heightMm": null,
+        "depthMm": null
+      },
+      {
+        "label": "Zlew",
+        "wallId": "A",
+        "alongMm": null,
+        "side": null,
+        "widthMm": 800,
+        "heightMm": null,
+        "depthMm": null
+      },
+      {
+        "label": "Zlew",
+        "wallId": "A",
+        "alongMm": null,
+        "side": null,
+        "widthMm": 800,
+        "heightMm": null,
+        "depthMm": null
+      },
+      {
+        "label": "Zlew",
+        "wallId": "A",
+        "alongMm": null,
+        "side": null,
+        "widthMm": 800,
+        "heightMm": null,
+        "depthMm": null
+      }
+    ]
+  }
+}

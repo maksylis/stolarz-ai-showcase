@@ -1,0 +1,187 @@
+{
+  "title": "Kuchnia z flagami (test 12.12): transkrypcja \"podzlew\" i \"ściana A3000\" - szafka pod zlew musi być zlewem; płyta gazowa pod oknem, zabudowa dłuższa niż ściana, gniazdko w strefie szafek",
+  "expect": {
+    "walls": {
+      "A": 3000
+    },
+    "roomHeightMm": 2600,
+    "unassigned": 1,
+    "labels": [
+      "Szafka dolna",
+      "Szafka dolna pod zlew",
+      "Zmywarka",
+      "Płyta gazowa",
+      "Szafka dolna"
+    ],
+    "units": [
+      "A:floor 0+600",
+      "A:floor 600+800",
+      "A:floor 1400+600",
+      "A:floor 2000+600"
+    ],
+    "flags": [
+      "Płyta gazowa pod oknem",
+      "Zabudowa dłuższa niż ściana A",
+      "Gniazdko poniżej 450 mm"
+    ]
+  },
+  "at": "2026-12-12T10:08:01.665Z",
+  "screen": "pomiar",
+  "text": "Kuchnia, ściana A3000, wysokość 2600, dna A od lewej, szafka dolna 600, podzlew 800, zmywarka 600, płyta gazowa 600 i jeszcze szafka dolna 600. Okno 1200, 1700 od lewej, dół okna 900, gniazdko na A, 1000 od lewej, na wysokości 300. Dziękuję za uwagę.",
+  "spoken": "Kuchnia, ściana A3000, wysokość 2600, dna A od lewej, szafka dolna 600, podzlew 800, zmywarka 600, płyta gazowa 600 i jeszcze szafka dolna 600. Okno 1200, 1700 od lewej, dół okna 900, gniazdko na A, 1000 od lewej, na wysokości 300. Dziękuję za uwagę.",
+  "isAppended": false,
+  "before": {
+    "id": "pomiar-d11c6e90-ee90-489c-ae0b-1f1bc23da7d2",
+    "measurementMode": "room",
+    "title": "kuchnia",
+    "address": "test 3",
+    "floorPlanType": "kitchen",
+    "lastEdited": "Ostatnia edycja: przed chwilą",
+    "transcript": "",
+    "measurements": [],
+    "photos": [],
+    "redFlags": []
+  },
+  "parsed": {
+    "ok": true,
+    "data": [
+      {
+        "id": "sciana-a",
+        "label": "Ściana A",
+        "valueMm": 3000,
+        "room": {
+          "kind": "sciana",
+          "role": "szerokosc",
+          "element": "sciana-A",
+          "wall": null
+        }
+      },
+      {
+        "id": "szafka-dolna",
+        "label": "Szafka dolna",
+        "dimensions": {
+          "heightMm": 820,
+          "widthMm": 600,
+          "depthMm": 560
+        },
+        "valueMm": 820,
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": [
+          "widthMm"
+        ]
+      },
+      {
+        "id": "szafka-dolna-2",
+        "label": "Szafka dolna",
+        "dimensions": {
+          "heightMm": 820,
+          "widthMm": 600,
+          "depthMm": 560
+        },
+        "valueMm": 820,
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": [
+          "widthMm"
+        ]
+      }
+    ]
+  },
+  "layoutPatch": {
+    "shape": null,
+    "walls": [
+      {
+        "id": "A",
+        "lengthMm": 3000
+      }
+    ],
+    "cornersDeg": [],
+    "heightMm": 2600,
+    "ceilingSlope": null,
+    "openings": [
+      {
+        "kind": "window",
+        "wallId": "A",
+        "alongMm": 1700,
+        "widthMm": 1200,
+        "heightMm": null,
+        "bottomMm": 900,
+        "sillTopMm": null,
+        "sillThicknessMm": null,
+        "sillProjectionMm": null,
+        "sillSideOverhangMm": null,
+        "hinge": null,
+        "opensInward": null,
+        "frameMm": null,
+        "centered": null,
+        "fromFloor": null
+      }
+    ],
+    "installations": [
+      {
+        "kind": "socket",
+        "wallId": "A",
+        "alongMm": 1000,
+        "heightMm": 300,
+        "floorFromWallMm": null,
+        "protrudeMm": null,
+        "widthMm": null,
+        "sizeHeightMm": null,
+        "diameterMm": null,
+        "toAlongMm": null,
+        "toHeightMm": null,
+        "underWindow": null
+      }
+    ],
+    "island": null,
+    "deviations": [],
+    "placements": [
+      {
+        "label": "szafka dolna",
+        "wallId": "A",
+        "alongMm": null,
+        "side": "kitchen",
+        "widthMm": 600,
+        "heightMm": null,
+        "depthMm": null
+      },
+      {
+        "label": "podzlew",
+        "wallId": "A",
+        "alongMm": null,
+        "side": "kitchen",
+        "widthMm": 800,
+        "heightMm": null,
+        "depthMm": null
+      },
+      {
+        "label": "zmywarka",
+        "wallId": "A",
+        "alongMm": null,
+        "side": "kitchen",
+        "widthMm": 600,
+        "heightMm": null,
+        "depthMm": null
+      },
+      {
+        "label": "płyta gazowa",
+        "wallId": "A",
+        "alongMm": null,
+        "side": "kitchen",
+        "widthMm": 600,
+        "heightMm": null,
+        "depthMm": null
+      },
+      {
+        "label": "szafka dolna",
+        "wallId": "A",
+        "alongMm": null,
+        "side": "kitchen",
+        "widthMm": 600,
+        "heightMm": null,
+        "depthMm": null
+      }
+    ]
+  }
+}

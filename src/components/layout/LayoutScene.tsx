@@ -28,6 +28,7 @@ import {
   yawTowards,
   eyeFovDeg,
   eyeViewForWall,
+  eyeViewOfFurniture,
   type LayoutScene as SceneData,
   type SceneMaterial,
   type ScenePrism,
@@ -36,13 +37,19 @@ import {
 import type { LayoutData } from "./LayoutViews";
 
 const COLORS: Record<SceneMaterial, string> = {
-  wall: "#e7e5e4",
-  carcass: "#f8fafc",
-  front: "#cbd5e1",
-  counter: "#475569",
+  // Jak w kuchni na zdjęciu: białe fronty i korpusy, dębowy blat, ciemny cokół, ciepłe ściany.
+  wall: "#ebe5dc",
+  carcass: "#f4f3f0",
+  front: "#fbfaf8",
+  counter: "#c49a6c",
   install: "#ea580c",
   accent: "#f59e0b",
-  plinth: "#64748b",
+  plinth: "#44403c",
+  mirror: "#bfdbfe",
+  handle: "#57534e",
+  hob: "#1c1917",
+  sink: "#a8a29e",
+  steel: "#c4c8cc",
 };
 
 function prismGeometry(prism: ScenePrism): BufferGeometry {
@@ -187,12 +194,15 @@ function MarkerLabels({
 }
 
 /** "Ze środka pokoju": przeciąganie = rozglądanie, dotknięcie podłogi = przejście, przyciski = obrót. */
+/** Bliska płaszczyzna kamery "Ze środka" (m). */
+const EYE_NEAR_M = 0.05;
+
 function EyeControls({
   scene,
   look,
 }: {
   scene: SceneData;
-  look: { yaw: number; pitch: number; eye: V3; fov: number; tick: number };
+  look: { yaw: number; pitch: number; eye: V3; fov: number; tick: number; near?: number };
 }) {
   const { camera, gl, invalidate, size } = useThree();
   const state = useRef({ ...look });
@@ -206,13 +216,24 @@ function EyeControls({
     },
     [camera],
   );
+  // Oko w środku szafy (przycisk ściany za jej bokiem): rysujemy dopiero tuż przed ścianą.
+  const setNear = useCallback(
+    (near: number) => {
+      const perspective = camera as PerspectiveCamera;
+      if (perspective.near === near) return;
+      perspective.near = near;
+      perspective.updateProjectionMatrix();
+    },
+    [camera],
+  );
   useEffect(() => {
     state.current = { ...look };
     camera.position.set(...look.eye);
     camera.rotation.set(look.pitch, look.yaw, 0, "YXZ");
     setFov(look.fov);
+    setNear(look.near ?? EYE_NEAR_M);
     invalidate();
-  }, [look, camera, invalidate, setFov]);
+  }, [look, camera, invalidate, setFov, setNear]);
   useEffect(() => {
     const element = gl.domElement;
     let start: { x: number; y: number; moved: boolean } | null = null;
@@ -248,6 +269,7 @@ function EyeControls({
           const eye = clampEye(scene, hit.x, hit.z);
           camera.position.set(...eye);
           setFov(eyeFovDeg(scene, eye));
+          setNear(EYE_NEAR_M);
           invalidate();
         }
       }
@@ -261,7 +283,7 @@ function EyeControls({
       element.removeEventListener("pointermove", move);
       element.removeEventListener("pointerup", up);
     };
-  }, [gl, camera, invalidate, scene, size]);
+  }, [gl, camera, invalidate, scene, size, setNear]);
   return null;
 }
 
@@ -380,36 +402,74 @@ export default function LayoutScene({
   const swings = useMemo(() => doorSwingGeometry(scene.doorSwings), [scene]);
   useEffect(() => () => swings?.dispose(), [swings]);
   const markerLabels = useRef<Array<HTMLSpanElement | null>>([]);
+  // Makieta: odległość i punkt patrzenia liczone też z wysokości (szafa do sufitu przy jednej
+  // ścianie nie może uciec górą z kadru).
+  const roomM = scene.heightMm / 1000;
   const center: V3 = [
     (scene.floor.minX + scene.floor.maxX) / 2,
-    0.9,
+    Math.max(0.9, roomM * 0.4),
     (scene.floor.minZ + scene.floor.maxZ) / 2,
   ];
-  const span = Math.max(scene.floor.maxX - scene.floor.minX, scene.floor.maxZ - scene.floor.minZ);
+  const span = Math.max(
+    scene.floor.maxX - scene.floor.minX,
+    scene.floor.maxZ - scene.floor.minZ,
+    roomM * 1.4,
+  );
+  // Proporcje kadru (wąski ekran telefonu): długa ściana ma się zmieścić także w szerokości.
+  const frameAspect = () => {
+    const box = container.current;
+    return box ? box.clientWidth / Math.max(1, box.clientHeight) : undefined;
+  };
   const turnTo = (target: { id: string; point: V3 }) =>
     setLook((old) => {
-      const view = eyeViewForWall(scene, old.eye, target.id, clearance(target.id));
+      const view = eyeViewForWall(scene, old.eye, target.id, clearance(target.id), frameAspect());
       const eye = view?.eye ?? old.eye;
       return {
         eye,
         yaw: yawTowards(eye, target.point),
         pitch: view?.pitch ?? -0.15,
         fov: view?.fovDeg ?? old.fov,
+        ...(view?.nearM !== undefined ? { near: view.nearM } : {}),
+        tick: old.tick + 1,
+      };
+    });
+  // "Całość": cała zabudowa w jednym ujęciu (w ciasnej garderobie oko cofa się przez otwartą stronę).
+  const container = useRef<HTMLDivElement>(null);
+  const hasFurniture = data.placement.placed.length > 0;
+  const showAll = () =>
+    setLook((old) => {
+      const box = container.current;
+      const aspect = box ? box.clientWidth / Math.max(1, box.clientHeight) : 1;
+      const furnished = [...new Set(data.placement.placed.map((unit) => unit.wallId))];
+      const view = eyeViewOfFurniture(scene, old.eye, aspect, furnished);
+      if (!view) return old;
+      return {
+        eye: view.eye,
+        yaw: view.yaw,
+        pitch: view.pitch,
+        fov: view.fovDeg,
         tick: old.tick + 1,
       };
     });
 
+  // Pierwszy kadr liczony był bez proporcji ekranu (kontenera jeszcze nie było): po zamontowaniu
+  // kadrujemy główną ścianę jeszcze raz, żeby długa ściana zmieściła się na wąskim telefonie.
+  useEffect(() => {
+    if (firstTarget) turnTo(firstTarget);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   return (
-    <div className="relative h-full w-full touch-none">
+    <div ref={container} className="relative h-full w-full touch-none">
       <Canvas
         key={mode}
         frameloop="demand"
         dpr={[1, 1.5]}
         camera={
           mode === "eye"
-            ? { position: look.eye, fov: look.fov, near: 0.05, far: 60 }
+            ? { position: look.eye, fov: look.fov, near: EYE_NEAR_M, far: 60 }
             : {
-                position: [center[0] + span * 0.55, span * 0.9, center[2] + span * 0.9],
+                position: [center[0] + span * 0.66, span * 1.05, center[2] + span * 1.08],
                 fov: 45,
                 near: 0.05,
                 far: 80,
@@ -417,13 +477,15 @@ export default function LayoutScene({
         }
       >
         <ReleaseGl />
-        <ambientLight intensity={1.4} />
-        <directionalLight position={[3, 6, 4]} intensity={1.6} />
+        <hemisphereLight args={["#ffffff", "#b8a48c", 1.1]} />
+        <ambientLight intensity={0.55} />
+        <directionalLight position={[3, 6, 4]} intensity={1.5} />
+        <directionalLight position={[-4, 3, -2]} intensity={0.35} />
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[center[0], 0, center[2]]}>
           <planeGeometry
             args={[scene.floor.maxX - scene.floor.minX, scene.floor.maxZ - scene.floor.minZ]}
           />
-          <meshStandardMaterial color="#d6d3d1" roughness={0.9} />
+          <meshStandardMaterial color="#c8a982" roughness={0.85} />
         </mesh>
         {built.walls.map((wall) => (
           <group key={wall.id}>
@@ -447,7 +509,7 @@ export default function LayoutScene({
               />
             </mesh>
             <lineSegments geometry={item.edges}>
-              <lineBasicMaterial color="#334155" />
+              <lineBasicMaterial color="#3f3a36" transparent opacity={0.75} />
             </lineSegments>
           </group>
         ))}
@@ -497,13 +559,15 @@ export default function LayoutScene({
           {marker.label}
         </span>
       ))}
-      <span
-        ref={label}
-        className="pointer-events-none absolute z-[1] hidden -translate-x-1/2 -translate-y-full whitespace-nowrap rounded bg-card/90 px-1.5 py-0.5 text-[10px] font-bold text-primary shadow-xs"
-        data-selected-label
-      >
-        {selectedLabel}
-      </span>
+      {selectedLabel && (
+        <span
+          ref={label}
+          className="pointer-events-none absolute z-[1] hidden -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-sm bg-card/85 px-1 text-[8px] font-semibold leading-[13px] text-primary shadow-xs"
+          data-selected-label
+        >
+          {selectedLabel}
+        </span>
+      )}
       <div
         className="absolute inset-x-2 top-2 z-[2] flex flex-wrap gap-1"
         role="group"
@@ -531,6 +595,15 @@ export default function LayoutScene({
               {target.id === "island" ? "Wyspa" : target.id}
             </button>
           ))}
+        {mode === "eye" && hasFurniture && (
+          <button
+            type="button"
+            onClick={showAll}
+            className="rounded-md border border-border bg-card/90 px-2 py-1 text-[11px] font-semibold text-foreground"
+          >
+            Całość
+          </button>
+        )}
       </div>
       {mode === "eye" && (
         <p className="pointer-events-none absolute inset-x-2 bottom-1 z-[2] text-center text-[10px] text-muted-foreground">

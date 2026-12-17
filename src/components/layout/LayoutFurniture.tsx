@@ -2,17 +2,51 @@ import { EditTag } from "@/components/EditTag";
 import { getWorldSolids, visibleInElevation } from "@/lib/cabinet-geometry";
 import { COUNTERTOP_MM, FRONT_MM } from "@/lib/construction";
 import { wallPoint, type Pt, type WallSegment } from "@/lib/layout-geometry";
-import { counterTop, type LayoutPlacement } from "@/lib/layout-placement";
+import { unitNumberDrop, type Installation } from "@/lib/layout-items";
+import { hoodStyle, unitSlope } from "@/lib/furniture";
+import { counterTop, type LayoutPlacement, type PlacedUnit } from "@/lib/layout-placement";
 import { SolidShape, UnitDeviation } from "../furniture/FurniturePlan";
 import type { ElevationTools } from "./WallElevation";
 
 /** Szerokość znaku opisu blatu (tekst 7 px) — do dopasowania opisu do długości odcinka. */
 const COUNTER_CHAR_PX = 4.1;
 
+/** Góra szafki w punkcie wzdłuż ściany: pod skosem niższa niż jej W max. */
+const topAlong = (unit: PlacedUnit, alongMm: number) => {
+  const line = unitSlope(unit.unit);
+  return line ? unit.bottomMm + line.topAt(alongMm - unit.alongMm) : unit.topMm;
+};
+
+/** Obrys szafki na widoku ściany (od lewego dołu): pod skosem z ukośną górą. */
+const elevationOutline = (unit: PlacedUnit): Array<[number, number]> => {
+  const line = unitSlope(unit.unit);
+  const [a, b] = [unit.alongMm, unit.alongMm + unit.widthMm];
+  if (!line)
+    return [
+      [a, unit.bottomMm],
+      [b, unit.bottomMm],
+      [b, unit.topMm],
+      [a, unit.topMm],
+    ];
+  const knee = unit.alongMm + line.breakXMm;
+  return [
+    [a, unit.bottomMm],
+    [b, unit.bottomMm],
+    [b, topAlong(unit, b)],
+    ...(knee > a + 1 && knee < b - 1 ? [[knee, topAlong(unit, knee)] as [number, number]] : []),
+    [a, topAlong(unit, a)],
+  ];
+};
+
 const points = (list: Pt[]) => list.map(([x, y]) => `${x},${y}`).join(" ");
 
 /** Numery modułów jak na liście mebli ("01", "02"…). */
 export type UnitNumbers = Map<string, string>;
+
+/** Meble z uwagą audytu: id → waga (czerwona lub bursztynowa obwódka na rysunku). */
+export type UnitFlags = Map<string, "critical" | "warning">;
+const flagColor = (level: "critical" | "warning") =>
+  level === "critical" ? "var(--status-danger)" : "var(--status-amber)";
 
 /** Rzut z góry: obrysy szafek (wiszące przerywaną linią), wspólne blaty i blendy narożne. */
 export function PlanFurniture({
@@ -20,11 +54,13 @@ export function PlanFurniture({
   walls,
   toSvg,
   numbers,
+  flagged,
 }: {
   placement: LayoutPlacement;
   walls: WallSegment[];
   toSvg: (p: Pt) => Pt;
   numbers: UnitNumbers;
+  flagged?: UnitFlags | undefined;
 }) {
   const wallOf = (id: string) => walls.find((wall) => wall.id === id)!;
   const box = (wallId: string, from: number, to: number, d0: number, d1: number) => {
@@ -110,6 +146,32 @@ export function PlanFurniture({
         />
       ))}
       {placement.placed.map((unit) => {
+        const level = flagged?.get(unit.unit.id);
+        return level ? (
+          <polygon
+            key={`f-${unit.unit.id}`}
+            data-flagged={level}
+            points={box(unit.wallId, unit.alongMm, unit.alongMm + unit.widthMm, 0, unit.depthMm)}
+            fill={flagColor(level)}
+            fillOpacity="0.16"
+            stroke={flagColor(level)}
+            strokeWidth="1.6"
+          />
+        ) : null;
+      })}
+      {placement.placed.map((unit) => {
+        // Wiszące jedna nad drugą (dwie półki nad biurkiem) mają w rzucie to samo miejsce: numery
+        // jeden pod drugim przy pierwszej (w połowie głębokości) zamiast dwóch napisów na sobie.
+        const stack = placement.placed.filter(
+          (other) =>
+            other.level === "upper" &&
+            unit.level === "upper" &&
+            other.wallId === unit.wallId &&
+            other.alongMm === unit.alongMm &&
+            other.widthMm === unit.widthMm,
+        );
+        if (stack.length > 1 && stack[0] !== unit) return null;
+        const labels = stack.length > 1 ? stack.map((other) => numbers.get(other.unit.id)) : null;
         const wall = wallOf(unit.wallId);
         // Numer wiszącej przy ścianie, numer dolnej bliżej frontu — rozdzielone w głąb, więc nie
         // nachodzą na siebie także wtedy, gdy moduły wiszące mają inne szerokości niż dolne.
@@ -118,7 +180,14 @@ export function PlanFurniture({
           wallPoint(
             wall,
             unit.alongMm + unit.widthMm / 2,
-            upper ? Math.min(unit.depthMm * 0.3, 100) : unit.depthMm * 0.72,
+            labels
+              ? unit.depthMm / 2
+              : upper
+                ? // Cienki panel (lustro 22 mm): numer przed nim, w pokoju — nie na linii ściany.
+                  unit.depthMm < 150
+                  ? unit.depthMm + 110
+                  : Math.min(unit.depthMm * 0.3, 100)
+                : unit.depthMm * 0.72,
           ),
         );
         return (
@@ -132,7 +201,13 @@ export function PlanFurniture({
             fontWeight="700"
             fill={unit.level === "upper" ? "var(--muted-foreground)" : "currentColor"}
           >
-            {numbers.get(unit.unit.id)}
+            {labels
+              ? labels.map((number, i) => (
+                  <tspan key={number} x={x} dy={i === 0 ? -4.5 * (labels.length - 1) : 9}>
+                    {number}
+                  </tspan>
+                ))
+              : numbers.get(unit.unit.id)}
           </text>
         );
       })}
@@ -149,6 +224,8 @@ export function WallFurniture({
   client = false,
   editable = false,
   windows = [],
+  points = [],
+  flagged,
 }: {
   placement: LayoutPlacement;
   wallId: string;
@@ -158,6 +235,9 @@ export function WallFurniture({
   editable?: boolean;
   /** Okna tej ściany: opis blatu nie może trafić pod okno, które schodzi nisko nad blat. */
   windows?: Array<{ fromMm: number; toMm: number; bottomMm: number }>;
+  /** Punkty instalacji tej ściany: numer szafki schodzi pod znacznik, który by go zasłonił. */
+  points?: Installation[];
+  flagged?: UnitFlags | undefined;
 }) {
   const { x, y, scale } = tools;
   const units = placement.placed.filter((unit) => unit.wallId === wallId);
@@ -190,19 +270,34 @@ export function WallFurniture({
       {solids.map((solid, i) => (
         <SolidShape key={i} solid={solid} originX={x(0)} floorY={y(0)} scale={scale} />
       ))}
-      {units.map((unit) => (
-        <rect
-          key={`o-${unit.unit.id}`}
-          data-placed={unit.unit.id}
-          x={x(unit.alongMm)}
-          y={y(unit.topMm)}
-          width={unit.widthMm * scale}
-          height={(unit.topMm - unit.bottomMm) * scale}
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1"
-        />
-      ))}
+      {units.map((unit) =>
+        // Biurko bez obrysu skrzynki: pod blatem jest pusto (widać boki, blat i trawers).
+        // Okap kominowy: sam okap (daszek i komin), bez prostokąta szafki wokół.
+        unit.unit.type === "desk" || hoodStyle(unit.unit) === "chimney" ? null : unitSlope(unit.unit) ? (
+          <polygon
+            key={`o-${unit.unit.id}`}
+            data-placed={unit.unit.id}
+            points={elevationOutline(unit)
+              .map(([along, height]) => `${x(along)},${y(height)}`)
+              .join(" ")}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1"
+          />
+        ) : (
+          <rect
+            key={`o-${unit.unit.id}`}
+            data-placed={unit.unit.id}
+            x={x(unit.alongMm)}
+            y={y(unit.topMm)}
+            width={unit.widthMm * scale}
+            height={(unit.topMm - unit.bottomMm) * scale}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1"
+          />
+        ),
+      )}
       {placement.counters
         .filter((piece) => piece.wallId === wallId)
         .map((piece, i) => {
@@ -277,11 +372,46 @@ export function WallFurniture({
             );
           }),
         )}
+      {units.map((unit) => {
+        const level = flagged?.get(unit.unit.id);
+        return level ? (
+          <rect
+            key={`f-${unit.unit.id}`}
+            data-flagged={level}
+            x={x(unit.alongMm)}
+            y={y(unit.topMm)}
+            width={unit.widthMm * scale}
+            height={(unit.topMm - unit.bottomMm) * scale}
+            fill={flagColor(level)}
+            fillOpacity="0.12"
+            stroke={flagColor(level)}
+            strokeWidth="2"
+          />
+        ) : null;
+      })}
       {units.map((unit) => (
         <text
           key={`n-${unit.unit.id}`}
           x={x(unit.alongMm + unit.widthMm / 2)}
-          y={y(unit.topMm) + 10}
+          y={
+            // Pod skosem: od niższego brzegu napisu (ok. 12 px w każdą stronę), by nie dotykał linii.
+            y(
+              Math.min(
+                topAlong(unit, unit.alongMm + unit.widthMm / 2 - 12 / scale),
+                topAlong(unit, unit.alongMm + unit.widthMm / 2 + 12 / scale),
+              ),
+            ) +
+            unitNumberDrop(
+              {
+                fromMm: unit.alongMm,
+                toMm: unit.alongMm + unit.widthMm,
+                topMm: topAlong(unit, unit.alongMm + unit.widthMm / 2),
+                bottomMm: unit.bottomMm,
+              },
+              points,
+              scale,
+            )
+          }
           textAnchor="middle"
           fontSize="8"
           fontWeight="700"

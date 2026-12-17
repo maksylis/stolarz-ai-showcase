@@ -1,0 +1,164 @@
+{
+  "title": "Słupek z lodówką (zdanie 3, po stolarsku w cm): słupek 600×2100, trzy dolne po 600, wiszące 720 nad dolnymi — z szerokościami dolnych, górą równo ze słupkiem (2026-12-03)",
+  "expect": {
+    "walls": {
+      "A": 2800
+    },
+    "roomHeightMm": null,
+    "ceilingSlope": null,
+    "units": [
+      "A:floor 0+600",
+      "A:floor 600+600",
+      "A:floor 1200+600",
+      "A:floor 1800+600",
+      "A:upper 600+600",
+      "A:upper 1200+600",
+      "A:upper 1800+600"
+    ],
+    "widths": {
+      "A:floor": [
+        600,
+        600,
+        600,
+        600
+      ],
+      "A:upper": [
+        600,
+        600,
+        600
+      ]
+    },
+    "noFlags": [
+      "Zabudowa dłuższa niż ściana A",
+      "Szafki nachodzą na siebie"
+    ],
+    "noTodo": [
+      "Szerokość przyjęta domyślnie (600) — potwierdź"
+    ]
+  },
+  "at": "2026-12-03T21:17:47.040Z",
+  "screen": "pomiar",
+  "text": "Ściana A, 2,80 m, od lewej słupek na lodówkę, 60 szeroki, 2,10 m wysoki. Dalej 3 dolne po 60, nad dolnymi wiszące, wysokość 72.",
+  "spoken": "Ściana A, 2,80 m, od lewej słupek na lodówkę, 60 szeroki, 2,10 m wysoki. Dalej 3 dolne po 60, nad dolnymi wiszące, wysokość 72.",
+  "isAppended": false,
+  "before": {
+    "id": "pomiar-29199ce7-b43a-4945-8080-ea0a898df005",
+    "measurementMode": "room",
+    "title": "kuchnia lodówka",
+    "address": "test",
+    "floorPlanType": "kitchen",
+    "lastEdited": "Ostatnia edycja: przed chwilą",
+    "transcript": "Ściana A, 2,80 m, od lewej słupek na lodówkę, 60 szeroki, 2,10 m wysoki. Dalej 3 dolne po 60, nad dolnymi wiszące, wysokość 72.",
+    "measurements": [],
+    "photos": [],
+    "redFlags": []
+  },
+  "parsed": {
+    "ok": true,
+    "data": [
+      {
+        "id": "s-upek-na-lodowke",
+        "label": "Słupek na lodówkę",
+        "valueMm": 2100,
+        "dimensions": {
+          "heightMm": 2100,
+          "widthMm": 600,
+          "depthMm": 560
+        },
+        "assumedDepth": true
+      },
+      {
+        "id": "wiszaca-szafka",
+        "label": "Wisząca szafka",
+        "valueMm": 720,
+        "dimensions": {
+          "heightMm": 720,
+          "widthMm": 600,
+          "depthMm": 320
+        },
+        "assumedDepth": true
+      }
+    ]
+  },
+  "layoutPatch": {
+    "shape": null,
+    "walls": [
+      {
+        "id": "A",
+        "lengthMm": 2800
+      }
+    ],
+    "cornersDeg": [],
+    "heightMm": null,
+    "ceilingSlope": null,
+    "openings": [],
+    "installations": [],
+    "island": null,
+    "deviations": [],
+    "placements": [
+      {
+        "label": "Słupek",
+        "wallId": "A",
+        "alongMm": null,
+        "side": "kitchen",
+        "widthMm": 600,
+        "heightMm": 2100,
+        "depthMm": null
+      },
+      {
+        "label": "Dolna szafka",
+        "wallId": "A",
+        "alongMm": 600,
+        "side": "kitchen",
+        "widthMm": 600,
+        "heightMm": null,
+        "depthMm": null
+      },
+      {
+        "label": "Dolna szafka",
+        "wallId": "A",
+        "alongMm": null,
+        "side": "kitchen",
+        "widthMm": 600,
+        "heightMm": null,
+        "depthMm": null
+      },
+      {
+        "label": "Dolna szafka",
+        "wallId": "A",
+        "alongMm": null,
+        "side": "kitchen",
+        "widthMm": 600,
+        "heightMm": null,
+        "depthMm": null
+      },
+      {
+        "label": "Wisząca szafka",
+        "wallId": "A",
+        "alongMm": 600,
+        "side": "kitchen",
+        "widthMm": null,
+        "heightMm": 720,
+        "depthMm": null
+      },
+      {
+        "label": "Wisząca szafka",
+        "wallId": "A",
+        "alongMm": null,
+        "side": "kitchen",
+        "widthMm": null,
+        "heightMm": 720,
+        "depthMm": null
+      },
+      {
+        "label": "Wisząca szafka",
+        "wallId": "A",
+        "alongMm": null,
+        "side": "kitchen",
+        "widthMm": null,
+        "heightMm": 720,
+        "depthMm": null
+      }
+    ]
+  }
+}

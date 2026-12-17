@@ -1,0 +1,136 @@
+{
+  "source": "Test 4.1 z komputera, 14.12: Dograj w kuchni na jednej ścianie. Model oddał pełną listę z szafką z szufladami i pusty układ (null).",
+  "spoken": "Wyrzuć szafkę z szufladami. Szafka dolna ma 500 szerokości.",
+  "before": {
+    "id": "pomiar-3d20d05d-34fb-4d28-80f3-6f5a802f66d6",
+    "measurementMode": "room",
+    "title": "Kuchnia",
+    "address": "4.1",
+    "floorPlanType": "kitchen",
+    "lastEdited": "Ostatnia edycja: przed chwilą",
+    "transcript": "Kuchnia, ściana A 3200, wysokość 2500. Na A od lewej słupek z lodówką 600, szafka dolna 400, zlew 800, zmywarka 600, szafka z szufladami 600.",
+    "parsedTranscript": "Kuchnia, ściana A 3200, wysokość 2500. Na A od lewej słupek z lodówką 600, szafka dolna 400, zlew 800, zmywarka 600, szafka z szufladami 600.",
+    "measurements": [
+      {
+        "placement": { "wallId": "A", "alongMm": null },
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": ["widthMm"],
+        "id": "s-upek-z-lodowka",
+        "label": "Słupek z lodówką",
+        "valueMm": 2100,
+        "dimensions": { "heightMm": 2100, "widthMm": 600, "depthMm": 560 }
+      },
+      {
+        "placement": { "wallId": "A", "alongMm": null },
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": ["widthMm"],
+        "id": "szafka-dolna",
+        "label": "Szafka dolna",
+        "valueMm": 820,
+        "dimensions": { "heightMm": 820, "widthMm": 400, "depthMm": 560 }
+      },
+      {
+        "placement": { "wallId": "A", "alongMm": null },
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": ["widthMm"],
+        "id": "zlew-glos-mxngaans-2",
+        "label": "Zlew",
+        "valueMm": 820,
+        "dimensions": { "heightMm": 820, "widthMm": 800, "depthMm": 560 }
+      },
+      {
+        "placement": { "wallId": "A", "alongMm": null },
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": ["widthMm"],
+        "id": "zmywarka-glos-mxngaans-3",
+        "label": "Zmywarka",
+        "valueMm": 820,
+        "dimensions": { "heightMm": 820, "widthMm": 600, "depthMm": 560 }
+      },
+      {
+        "placement": { "wallId": "A", "alongMm": null },
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": ["widthMm"],
+        "id": "szafka-z-szufladami-glos-mxngaans-4",
+        "label": "Szafka z szufladami",
+        "valueMm": 820,
+        "dimensions": { "heightMm": 820, "widthMm": 600, "depthMm": 560 }
+      }
+    ],
+    "layout": {
+      "walls": [{ "id": "A", "lengthMm": 3200 }],
+      "cornersDeg": [],
+      "closed": false,
+      "firstWall": "tylna",
+      "heightMm": 2500,
+      "ceilingSlope": null,
+      "openings": [],
+      "installations": [],
+      "island": null,
+      "deviations": []
+    },
+    "photos": [],
+    "redFlags": []
+  },
+  "parsed": {
+    "ok": true,
+    "data": [
+      {
+        "placement": { "wallId": "A", "alongMm": null },
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": ["widthMm"],
+        "id": "s-upek-z-lodowka",
+        "label": "Słupek z lodówką",
+        "valueMm": 2100,
+        "dimensions": { "heightMm": 2100, "widthMm": 600, "depthMm": 560 }
+      },
+      {
+        "placement": { "wallId": "A", "alongMm": null },
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": ["widthMm"],
+        "id": "szafka-dolna",
+        "label": "Szafka dolna",
+        "valueMm": 820,
+        "dimensions": { "heightMm": 820, "widthMm": 500, "depthMm": 560 }
+      },
+      {
+        "placement": { "wallId": "A", "alongMm": null },
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": ["widthMm"],
+        "id": "zlew-glos-mxngaans-2",
+        "label": "Zlew",
+        "valueMm": 820,
+        "dimensions": { "heightMm": 820, "widthMm": 800, "depthMm": 560 }
+      },
+      {
+        "placement": { "wallId": "A", "alongMm": null },
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": ["widthMm"],
+        "id": "zmywarka-glos-mxngaans-3",
+        "label": "Zmywarka",
+        "valueMm": 820,
+        "dimensions": { "heightMm": 820, "widthMm": 600, "depthMm": 560 }
+      },
+      {
+        "placement": { "wallId": "A", "alongMm": null },
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": ["widthMm"],
+        "id": "szafka-z-szufladami-glos-mxngaans-4",
+        "label": "Szafka z szufladami",
+        "valueMm": 820,
+        "dimensions": { "heightMm": 820, "widthMm": 600, "depthMm": 560 }
+      }
+    ]
+  },
+  "layoutPatch": null
+}

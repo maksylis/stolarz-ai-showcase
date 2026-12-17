@@ -46,8 +46,30 @@ export function slopeWarnings(
 
   const line = unitSlope(unit);
   if (!line) return warnings;
-  getCabinetSolids(unit)
-    .filter((solid) => solid.type === "door")
+  const doors = getCabinetSolids(unit).filter((solid) => solid.type === "door");
+  // Drzwi przesuwne nie mają zawiasów — nie uderzą w skos przy otwieraniu. Skrzydło docięte pod
+  // skos jedzie tylko w stronę wysokiej części (tam sufit rośnie). Skrzydło przy samym wysokim
+  // końcu nie ma już dokąd jechać, więc musi mieć prostą górę — inaczej stoi w miejscu.
+  const highEnd = line.side === "left" ? unit.dimensions.widthMm : 0;
+  const stuck = doors.find((door) => {
+    if (door.part?.track === undefined || door.profile === undefined) return false;
+    const far = line.side === "left" ? door.x[1] : door.x[0];
+    const near = line.side === "left" ? door.x[0] : door.x[1];
+    const outline = solidOutline(door).map(([, y]) => y);
+    // Pomijamy ścięty róg kilku mm (zakładka skrzydeł tuż za załamaniem skosu).
+    return Math.abs(far - highEnd) <= 1 && Math.max(...outline) - line.topAt(near) > 20;
+  });
+  if (stuck)
+    warnings.push({
+      ...base,
+      id: `flag-${item.id}-slope-sliding`,
+      severity: "warning",
+      title: "Skrzydło przesuwne nie ruszy się pod skosem",
+      description: `${item.label}: skrzydło przy wyższym końcu jest docięte pod skos — w stronę niższej części oprze się o skos, a w drugą stronę nie ma miejsca, więc wnętrze za nim będzie niedostępne. Rozwiązania: pozioma belka pod skosem z prostokątnymi drzwiami przesuwnymi pod nią (trójkąt nad belką zaślepiony albo z drzwiczkami uchylnymi), przy wyższym końcu część szafy z prostą górą, albo drzwi uchylne pod skosem.`,
+      valueMm: Math.round(Math.max(...solidOutline(stuck).map(([, y]) => y))),
+    });
+  doors
+    .filter((door) => door.part?.track === undefined)
     .forEach((door, index) => {
       const hingeX = door.part?.hinge === "right" ? door.x[1] : door.x[0];
       const doorTop = Math.max(...solidOutline(door).map(([, y]) => y));

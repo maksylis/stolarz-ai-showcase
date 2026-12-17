@@ -54,7 +54,13 @@ describe("single cabinet without full dimensions", () => {
   });
 
   it("leaves other furniture and full cabinets alone", () => {
-    expect(parse([{ label: "Komoda — szerokość", valueMm: 900 }])[0]!.dimensions).toBeUndefined();
+    expect(parse([{ label: "Regał — szerokość", valueMm: 900 }])[0]!.dimensions).toBeUndefined();
+    // 2026-12-17 (zapiski stolarza): komoda z samą szerokością dostaje typową wysokość i głębokość.
+    expect(parse([{ label: "Komoda — szerokość", valueMm: 900 }])[0]!.dimensions).toEqual({
+      heightMm: 850,
+      widthMm: 900,
+      depthMm: 450,
+    });
     const [full] = parse([{ label: "Szafka dolna", heightMm: 900, widthMm: 600, depthMm: null }]);
     expect(full!.dimensions).toEqual({ heightMm: 900, widthMm: 600, depthMm: 560 });
     expect(full!.assumedSize).toBeUndefined();

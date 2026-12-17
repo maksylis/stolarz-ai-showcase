@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { cabinetBounds } from '@/lib/cabinet-geometry';
-import { getCabinetUnits } from '@/lib/furniture';
+import { getCabinetUnits, getInteriorLayout, toCabinetUnit } from '@/lib/furniture';
 import { createMeasurementProject, formatMeasurement, loadProjects, normalizeDimensions, parseDictatedMeasurements, saveProjects, withUpdatedMeasurements } from '@/lib/measurements';
 
 describe('furniture workshop dimensions', () => {
@@ -17,7 +17,6 @@ describe('furniture workshop dimensions', () => {
   });
 
   it('loads older projects without mode or dimensions as room measurements', () => {
-    window.localStorage.setItem('stolarz_pomiary_kitchen_restored_v1', 'done');
     window.localStorage.setItem('stolarz_pomiary_projects_v1', JSON.stringify([{ id: 'legacy', title: 'Kuchnia', measurements: [{ id: 'wall', label: 'Ściana', valueMm: 2645 }] }]));
     const project = loadProjects()[0];
     expect(project?.measurementMode).toBe('room');
@@ -51,5 +50,24 @@ describe('furniture workshop dimensions', () => {
   it('rejects invalid furniture axes instead of constructing an invalid cabinet', () => {
     expect(normalizeDimensions({ heightMm: 820, widthMm: -800, depthMm: 560 })).toBeNull();
     expect(normalizeDimensions({ heightMm: 820, widthMm: 800 })).toBeNull();
+  });
+});
+describe('default kitchen interior', () => {
+  const unit = (label: string, interior?: { plinthMm: null; columns: { widthMm: null; shelves: number; rods: number; drawers: number }[] }) =>
+    toCabinetUnit({ id: 'x', label, dimensions: { heightMm: 820, widthMm: 800, depthMm: 560 }, ...(interior ? { interior } : {}) });
+
+  it('a kitchen base or wall cabinet without interior gets one horizontal shelf, no partition', () => {
+    for (const label of ['Szafka dolna', 'Szafka wisząca']) {
+      const layout = getInteriorLayout(unit(label));
+      expect(layout.filter((part) => part.type === 'shelf')).toHaveLength(1);
+      expect(layout.filter((part) => part.type === 'divider')).toHaveLength(0);
+    }
+  });
+
+  it('sink, dishwasher, drawers and a spoken interior keep their own layout', () => {
+    for (const label of ['Szafka pod zlew', 'Zmywarka', 'Szafka z szufladami', 'Komoda'])
+      expect(getInteriorLayout(unit(label)).some((part) => part.type === 'shelf')).toBe(false);
+    const spoken = unit('Szafka dolna', { plinthMm: null, columns: [{ widthMm: null, shelves: 2, rods: 0, drawers: 0 }] });
+    expect(getInteriorLayout(spoken).filter((part) => part.type === 'shelf')).toHaveLength(2);
   });
 });

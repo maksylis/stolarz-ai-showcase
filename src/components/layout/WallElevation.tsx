@@ -1,5 +1,5 @@
 import { EditTag } from "@/components/EditTag";
-import { memo, type ReactNode } from "react";
+import { memo, useId, type ReactNode } from "react";
 import type { RoomLayout } from "@/lib/layout";
 import { ceilingAlongWall, DEFAULT_ROOM_HEIGHT_MM } from "@/lib/layout-geometry";
 import {
@@ -10,10 +10,13 @@ import {
   labelRows,
   POINT_KINDS,
   riserBox,
+  unitNumberDrop,
   type Installation,
 } from "@/lib/layout-items";
 
 export const ELEVATION_VIEW = { width: 380, height: 310 };
+/** Instalacje rysowane prostokątem (grzejnik, kratka, okap): za meblami, z obrysem zasłoniętej części. */
+const BOX_KINDS = new Set<Installation["kind"]>(["radiator", "vent", "hood"]);
 const MARGIN = { left: 30, right: 16, top: 18, bottom: 40 };
 
 export interface ElevationTools {
@@ -64,6 +67,10 @@ export const WallElevation = memo(function WallElevation({
   const outline = [[0, 0], [wall.lengthMm, 0], ...[...ceiling].reverse()] as Array<
     [number, number]
   >;
+  // Wysokość pokoju opisana przy pełnej wysokości: gdy skos obniża lewy koniec ściany, napis
+  // przy ściance kolankowej mylił (W 2400 obok 1000) — wtedy stoi przy prawym końcu.
+  const lowLeft = (ceiling[0]?.[1] ?? room) < room - 1 && (ceiling.at(-1)?.[1] ?? room) >= room - 1;
+  const heightX = lowLeft ? x(wall.lengthMm) + 14 : x(0) - 8;
   const openings = layout.openings.filter((item) => item.wallId === wall.id);
   const installations = client
     ? []
@@ -103,12 +110,18 @@ export const WallElevation = memo(function WallElevation({
     const hit = (a: Box, b: Box) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
     const numberBoxes: Box[] = units.map((u) => {
       const cx = x((u.fromMm + u.toMm) / 2);
-      const ty = y(u.topMm) + 10;
+      const ty = y(u.topMm) + unitNumberDrop(u, pointItems, scale);
       return [cx - 7, ty - 7, cx + 7, ty + 1];
     });
-    const edges = units.flatMap((u) =>
-      [u.fromMm, u.toMm].map((a) => ({ x: x(a), y0: y(u.topMm), y1: y(u.bottomMm) })),
-    );
+    const edges = [
+      ...units.flatMap((u) =>
+        [u.fromMm, u.toMm].map((a) => ({ x: x(a), y0: y(u.topMm), y1: y(u.bottomMm) })),
+      ),
+      // Boki ściany: punkt przy narożniku ma opis po stronie pokoju ("Wł 1100" nie na krawędzi).
+      ...[0, wall.lengthMm].map((a) => ({ x: x(a), y0: y(room), y1: y(0) })),
+    ];
+    // Górne krawędzie szafek: linia przez środek opisu ("Wd.600") też go psuje.
+    const tops = units.map((u) => ({ y: y(u.topMm), x0: x(u.fromMm), x1: x(u.toMm) }));
     // Blat (pasek) i jego opis "blat 2200 × 598 · góra 858" nad środkiem (ok. 100 px).
     const counterBoxes: Box[] = counters.flatMap((c) => {
       const cx = x((c.fromMm + c.toMm) / 2);
@@ -120,6 +133,12 @@ export const WallElevation = memo(function WallElevation({
     // Pionowy opis wysokości pokoju ("W 2650") przy lewej krawędzi ściany: opisy punktów go omijają.
     const badgeHalf = (layout.heightMm !== null ? 16 : 40) + 2;
     const taken: Box[] = [[x(0) - 18, y(room / 2) - badgeHalf, x(0) + 3, y(room / 2) + badgeHalf]];
+    // Znaczniki punktów (kwadraty 6 px): opis innego punktu ich nie zasłania.
+    const markers: Box[] = pointItems.map((p) => {
+      const mx = x(p.alongMm);
+      const my = y(p.heightMm ?? 0);
+      return [mx - 3, my - 3, mx + 3, my + 3];
+    });
     for (const item of [...pointItems].sort((a, b) => a.alongMm - b.alongMm)) {
       const px = x(item.alongMm);
       const py = y(item.heightMm ?? 0);
@@ -130,23 +149,35 @@ export const WallElevation = memo(function WallElevation({
       let best: { score: number; x: number; y: number; anchor: "start" | "end"; box: Box } | null =
         null;
       for (const anchor of sides) {
-        for (const dy of fixed === null ? [2.5, -7, 12, -16, 21] : [fixed]) {
+        // Punkty w grupie mają swoje miejsce na pierwszym planie, ale mogą je zmienić, gdy wchodzi
+        // na numer szafki, znacznik albo inny opis.
+        const preferred = fixed ?? 2.5;
+        const offsets = [
+          preferred,
+          ...[2.5, -7, 12, -16, 21, -26, 30].filter((d) => d !== preferred),
+        ];
+        for (const dy of offsets) {
           const tx = anchor === "start" ? px + 8 : px - 8;
           const box: Box =
             anchor === "start"
               ? [tx, py + dy - 6, tx + width, py + dy + 1]
               : [tx - width, py + dy - 6, tx, py + dy + 1];
           if (box[0] < 1 || box[2] > ELEVATION_VIEW.width - 1) continue;
-          const crossed = edges.filter(
-            (e) => e.x > box[0] + 0.5 && e.x < box[2] - 0.5 && e.y0 < box[3] && e.y1 > box[1],
-          ).length;
+          const crossed =
+            edges.filter(
+              (e) => e.x > box[0] + 0.5 && e.x < box[2] - 0.5 && e.y0 < box[3] && e.y1 > box[1],
+            ).length +
+            tops.filter(
+              (t) => t.y > box[1] + 1 && t.y < box[3] - 0.5 && t.x0 < box[2] && t.x1 > box[0],
+            ).length;
           const score =
             (numberBoxes.some((b) => hit(box, b)) ? 10 : 0) +
             (counterBoxes.some((b) => hit(box, b)) ? 6 : 0) +
             (taken.some((b) => hit(box, b)) ? 20 : 0) +
+            (markers.some((b) => hit(box, b)) ? 8 : 0) +
             crossed * 3 +
             (anchor === sides[0] ? 0 : 0.5) +
-            Math.abs(dy - 2.5) * 0.05;
+            Math.abs(dy - preferred) * 0.05;
           if (!best || score < best.score) best = { score, x: tx, y: py + dy, anchor, box };
         }
       }
@@ -155,6 +186,16 @@ export const WallElevation = memo(function WallElevation({
       labels.set(item.id, { x: best.x, y: best.y, anchor: best.anchor });
     }
   }
+
+  const openingTop = (opening: RoomLayout["openings"][number]) =>
+    opening.bottomMm + (opening.heightMm ?? (opening.kind === "door" ? 2050 : 1300));
+  const boxItems = installations.filter((item) => BOX_KINDS.has(item.kind));
+  const itemBox = (item: Installation) => {
+    const bottom = item.heightMm ?? 0;
+    const size = item.sizeHeightMm ?? (item.kind === "radiator" ? 600 : 150);
+    return { along: item.alongMm, width: item.widthMm ?? 400, bottom, top: bottom + size };
+  };
+  const clipId = `hidden-${useId().replace(/:/g, "")}`;
 
   return (
     <svg
@@ -172,17 +213,14 @@ export const WallElevation = memo(function WallElevation({
         strokeDasharray={layout.heightMm === null ? "4 3" : undefined}
       />
 
-      {children?.({ x, y, scale })}
-
+      {/* Okna, drzwi, grzejniki, kratki, okapy: za meblami (mebel je zasłania). */}
       {openings.map((opening) => {
-        const top =
-          opening.bottomMm + (opening.heightMm ?? (opening.kind === "door" ? 2050 : 1300));
-        const known = opening.heightMm !== null;
+        const top = openingTop(opening);
         const [x0, x1] = [x(opening.alongMm), x(opening.alongMm + opening.widthMm)];
         const hingeX = opening.hinge === "left" ? x0 : x1;
         const freeX = opening.hinge === "left" ? x1 : x0;
         return (
-          <g key={opening.id} data-opening={opening.kind}>
+          <g key={opening.id} data-opening-body={opening.kind}>
             <rect
               x={x0}
               y={y(top)}
@@ -191,7 +229,7 @@ export const WallElevation = memo(function WallElevation({
               fill="var(--secondary)"
               stroke="currentColor"
               strokeWidth="0.9"
-              strokeDasharray={known ? undefined : "3 2"}
+              strokeDasharray={opening.heightMm !== null ? undefined : "3 2"}
             />
             {/* Strona zawiasów: linie zbiegają się przy zawiasach (rysunek architektoniczny). */}
             <path
@@ -211,6 +249,82 @@ export const WallElevation = memo(function WallElevation({
                 fill="currentColor"
               />
             )}
+          </g>
+        );
+      })}
+      {boxItems.map((item) => {
+        const box = itemBox(item);
+        return (
+          <rect
+            key={item.id}
+            data-installation-body={item.kind}
+            x={x(box.along)}
+            y={y(box.top)}
+            width={box.width * scale}
+            height={(box.top - box.bottom) * scale}
+            fill={item.kind === "radiator" ? "var(--secondary)" : "none"}
+            stroke="currentColor"
+            strokeWidth="0.8"
+            strokeDasharray={item.kind === "radiator" ? undefined : "2 2"}
+          />
+        );
+      })}
+
+      {children?.({ x, y, scale })}
+
+      {/* Obrys części zasłoniętej meblem: cienka przerywana linia tylko na meblach. */}
+      {units.length > 0 && (openings.length > 0 || boxItems.length > 0) && (
+        <g data-hidden-outline="true">
+          <clipPath id={clipId}>
+            {units.map((u, i) => (
+              <rect
+                key={i}
+                x={x(u.fromMm)}
+                y={y(u.topMm)}
+                width={(u.toMm - u.fromMm) * scale}
+                height={(u.topMm - u.bottomMm) * scale}
+              />
+            ))}
+          </clipPath>
+          <g
+            clipPath={`url(#${clipId})`}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="0.9"
+            strokeDasharray="4 2.5"
+            opacity="0.85"
+          >
+            {openings.map((opening) => (
+              <rect
+                key={opening.id}
+                x={x(opening.alongMm)}
+                y={y(openingTop(opening))}
+                width={opening.widthMm * scale}
+                height={(openingTop(opening) - opening.bottomMm) * scale}
+              />
+            ))}
+            {boxItems.map((item) => {
+              const box = itemBox(item);
+              return (
+                <rect
+                  key={item.id}
+                  x={x(box.along)}
+                  y={y(box.top)}
+                  width={box.width * scale}
+                  height={(box.top - box.bottom) * scale}
+                />
+              );
+            })}
+          </g>
+        </g>
+      )}
+
+      {openings.map((opening) => {
+        const top = openingTop(opening);
+        const known = opening.heightMm !== null;
+        const [x0, x1] = [x(opening.alongMm), x(opening.alongMm + opening.widthMm)];
+        return (
+          <g key={opening.id} data-opening={opening.kind}>
             <text
               x={(x0 + x1) / 2}
               y={y(top) - 4}
@@ -246,16 +360,6 @@ export const WallElevation = memo(function WallElevation({
           const size = item.sizeHeightMm ?? (item.kind === "radiator" ? 600 : 150);
           return (
             <g key={item.id} data-installation={item.kind}>
-              <rect
-                x={x(item.alongMm)}
-                y={y(h + size)}
-                width={width * scale}
-                height={size * scale}
-                fill={item.kind === "radiator" ? "var(--secondary)" : "none"}
-                stroke="currentColor"
-                strokeWidth="0.8"
-                strokeDasharray={item.kind === "radiator" ? undefined : "2 2"}
-              />
               <text
                 // Grzejnik: opis w środku. Kratka i okap są małe — opis nad ramką, nie na niej.
                 x={x(item.alongMm + width / 2)}
@@ -425,18 +529,18 @@ export const WallElevation = memo(function WallElevation({
       <EditTag
         target={{ kind: "room-height" }}
         editable={editable}
-        x={x(0) - 8}
+        x={heightX}
         y={y(room / 2) - 3}
         width={layout.heightMm !== null ? 46 : 92}
-        transform={`rotate(-90 ${x(0) - 8} ${y(room / 2)})`}
+        transform={`rotate(-89.9 ${heightX} ${y(room / 2)})`}
       >
         <text
-          x={x(0) - 8}
+          x={heightX}
           y={y(room / 2)}
           textAnchor="middle"
           fontSize="9"
           fill={editable ? "var(--primary)" : "currentColor"}
-          transform={`rotate(-90 ${x(0) - 8} ${y(room / 2)})`}
+          transform={`rotate(-89.9 ${heightX} ${y(room / 2)})`}
         >
           {layout.heightMm !== null ? `W ${layout.heightMm}` : "wysokość nie podana"}
         </text>

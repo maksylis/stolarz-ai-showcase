@@ -1,0 +1,123 @@
+{
+  "title": "Przedpokój: model mebli nie zwraca szafy, układ ustawia 3 moduły jako 3 szafy",
+  "expect": {
+    "walls": {
+      "A": 3000
+    },
+    "roomHeightMm": 2700,
+    "ceilingSlope": null,
+    "units": [
+      "A:floor 0+3000"
+    ],
+    "widths": {
+      "A:floor": [
+        3000
+      ]
+    },
+    "labels": [
+      "Szafa"
+    ],
+    "flags": [
+      "Gniazdko za szafą"
+    ],
+    "noTodo": [
+      "Wysokość przyjęta domyślnie (2700) — potwierdź"
+    ],
+    "noFlags": [
+      "Gniazdko poniżej 450 mm"
+    ]
+  },
+  "at": "2026-12-03T17:37:18.876Z",
+  "screen": "pomiar",
+  "text": "Przedpokój, ściana A 3 metry, wysokość 270, szafa do sufitu na całą ścianę od lewej, głębokość 60, 3 moduły pod 1000, drzwi przesuwane. Gniazdko na ścianie A na 140 od lewej na wysokości 30.",
+  "spoken": "Przedpokój, ściana A 3 metry, wysokość 270, szafa do sufitu na całą ścianę od lewej, głębokość 60, 3 moduły pod 1000, drzwi przesuwane. Gniazdko na ścianie A na 140 od lewej na wysokości 30.",
+  "isAppended": false,
+  "before": {
+    "id": "pomiar-27709d18-c3d8-489c-84ab-c42194d460c1",
+    "measurementMode": "room",
+    "title": "garderoba",
+    "address": "test",
+    "floorPlanType": "wardrobe",
+    "lastEdited": "Ostatnia edycja: przed chwilą",
+    "transcript": "Przedpokój, ściana A 3 metry, wysokość 270, szafa do sufitu na całą ścianę od lewej, głębokość 60, 3 moduły pod 1000, drzwi przesuwane. Gniazdko na ścianie A na 140 od lewej na wysokości 30.",
+    "measurements": [],
+    "photos": [],
+    "redFlags": []
+  },
+  "parsed": {
+    "ok": true,
+    "data": [
+      {
+        "id": "sciana-a",
+        "label": "Ściana A",
+        "valueMm": 3000,
+        "room": {
+          "kind": "sciana",
+          "role": "szerokosc",
+          "element": "sciana-A",
+          "wall": "lewa"
+        }
+      }
+    ]
+  },
+  "layoutPatch": {
+    "shape": null,
+    "walls": [
+      {
+        "id": "A",
+        "lengthMm": 3000
+      }
+    ],
+    "cornersDeg": [],
+    "heightMm": 2700,
+    "ceilingSlope": null,
+    "openings": [],
+    "installations": [
+      {
+        "kind": "socket",
+        "wallId": "A",
+        "alongMm": 140,
+        "heightMm": 30,
+        "floorFromWallMm": null,
+        "protrudeMm": null,
+        "widthMm": null,
+        "sizeHeightMm": null,
+        "diameterMm": null,
+        "toAlongMm": null,
+        "toHeightMm": null,
+        "underWindow": null
+      }
+    ],
+    "island": null,
+    "deviations": [],
+    "placements": [
+      {
+        "label": "Szafa",
+        "wallId": "A",
+        "alongMm": null,
+        "side": "kitchen",
+        "widthMm": 1000,
+        "heightMm": null,
+        "depthMm": 600
+      },
+      {
+        "label": "Szafa",
+        "wallId": "A",
+        "alongMm": 1000,
+        "side": "kitchen",
+        "widthMm": 1000,
+        "heightMm": null,
+        "depthMm": 600
+      },
+      {
+        "label": "Szafa",
+        "wallId": "A",
+        "alongMm": null,
+        "side": "kitchen",
+        "widthMm": 1000,
+        "heightMm": null,
+        "depthMm": 600
+      }
+    ]
+  }
+}

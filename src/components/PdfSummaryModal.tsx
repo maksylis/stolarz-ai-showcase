@@ -225,7 +225,11 @@ function ReportDialog({
             )}
             {(data ? data.placement.unassigned.length > 0 : units.length > 0) && (
               <div data-report-drawing="front" className="h-[270px]">
-                <FurniturePlan units={data ? data.placement.unassigned : units} client={client} />
+                <FurniturePlan
+                  units={data ? data.placement.unassigned : units}
+                  client={client}
+                  numbers={data?.numbers}
+                />
               </div>
             )}
             {!data && !client && units.length > 0 && (

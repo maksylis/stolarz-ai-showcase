@@ -1,6 +1,7 @@
 import { getRoomLayout } from "./layout";
 import { hasLayoutCue, isEmptyPatch, parseLayoutFallback, type LayoutPatch } from "./layout-voice";
 import type { MeasurementProject } from "./measurements";
+import { accessCode } from "./access-code";
 import { parseLayoutTranscript } from "./voice.functions";
 
 /**
@@ -11,7 +12,7 @@ export async function requestLayoutPatch(
   transcript: string,
   project: MeasurementProject,
 ): Promise<LayoutPatch | null> {
-  if (!hasLayoutCue(transcript)) return null;
+  if (!hasLayoutCue(transcript)) return parseLayoutFallback(transcript);
   const current = getRoomLayout(project);
   try {
     const result = await parseLayoutTranscript({
@@ -19,9 +20,10 @@ export async function requestLayoutPatch(
         transcript,
         ...(current ? { current } : {}),
         labels: project.measurements.filter((item) => item.dimensions).map((item) => item.label),
+        access: accessCode(),
       },
     });
-    if (result.ok) return isEmptyPatch(result.data) ? null : result.data;
+    if (result.ok) return isEmptyPatch(result.data) ? parseLayoutFallback(transcript) : result.data;
   } catch (error) {
     console.error(error);
   }

@@ -104,7 +104,14 @@ export function LayoutEditor({
         toast.error("Skos sufitu: wysokość przy ścianie musi być niższa od pomieszczenia");
         return;
       }
-      ceilingSlope = { wallId: slopeWall, lowHeightMm: low, widthMm: width };
+      // Skos wzdłuż ściany (z nagrania) zostaje wzdłuż tej samej ściany.
+      const side = start.ceilingSlope?.wallId === slopeWall ? start.ceilingSlope.side : undefined;
+      ceilingSlope = {
+        wallId: slopeWall,
+        lowHeightMm: low,
+        widthMm: width,
+        ...(side ? { side } : {}),
+      };
     }
     const next: RoomLayout = {
       ...createLayout(shape),

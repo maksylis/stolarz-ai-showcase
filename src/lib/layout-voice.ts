@@ -1,9 +1,15 @@
 import { cabinetStandard } from "./cabinet-defaults";
+import { spokenDistances } from "./spoken-distance";
 import { cabinetMm, fromSpokenCm } from "./centimetres";
 import { reconcileInstallations, withSpokenOpenings } from "./installation-speech";
 import { isInteriorPart } from "./wardrobe-voice";
 import { isRoomElement } from "./room-element";
-import { furnitureSpec } from "./furniture-type";
+import {
+  canHaveSlidingDoors,
+  furnitureSpec,
+  MIRROR_DEPTH_MM,
+  MIRROR_HEIGHT_MM,
+} from "./furniture-type";
 import { COUNTERTOP_OVERHANG_MM, FRONT_MM } from "./construction";
 import { DEFAULT_ROOM_HEIGHT_MM } from "./layout-geometry";
 import {
@@ -29,6 +35,9 @@ import {
   type InstallationKind,
 } from "./layout-items";
 import { measurementIdFromLabel, type MeasurementItem } from "./measurements";
+
+/** Gniazdko, włącznik na ścianie niżej niż tyle (mm) to wysokość podana w centymetrach. */
+const POINT_CM_BELOW_MM = 100;
 
 /**
  * Dyktowanie układu: model zwraca ZMIANY układu (ściany, otwory, instalacje, wyspa, krzywizny,
@@ -144,6 +153,8 @@ export interface LayoutPatch {
     wallId: string | null;
     lowHeightMm: number | null;
     widthMm: number | null;
+    /** Skos wzdłuż ściany ku jej lewemu/prawemu końcowi (z tekstu, nie od modelu). */
+    side?: "left" | "right" | null;
   } | null;
   openings: Array<Fields & { kind: "window" | "door" }>;
   installations: Array<Fields & { kind: string }>;
@@ -168,6 +179,8 @@ export interface LayoutPatch {
     wallId: string;
     alongMm: number | null;
     side: "kitchen" | "salon" | null;
+    /** Odległość "od okna / od drzwi" bez strony: stronę przyjęła aplikacja. */
+    sideAssumedFrom?: "okna" | "drzwi";
     widthMm?: number | null;
     heightMm?: number | null;
     depthMm?: number | null;
@@ -231,12 +244,143 @@ gas i placements {label "Słupek", widthMm 600, alongMm null}). Rodzaj dokładni
 
 /** Słowa, po których warto zapytać model o układ (ściany, otwory, instalacje, wyspa, krzywizny). */
 export function hasLayoutCue(text: string): boolean {
-  return /ścian\p{L}*\s+[A-D](?!\p{L})|kształ|wysp|aneks|okn[oaie]|drzwi|gniazd|włącznik|przyłącz|kanaliz|odpływ|zawór|gaz|\bpion|rur[aęy]|grzejnik|kaloryfer|krat|okap|spad|krzyw|wybrzusz|ucieka|narożnik|pomieszczeni|sufit/iu.test(
+  return /ścian\p{L}*\s+(?:[A-D](?!\p{L})|(?:ma\s+)?\d)|kształ|wysp|aneks|okn[oaie]|drzwi|gniazd|włącznik|przyłącz|kanaliz|odpływ|zawór|gaz|\bpion|rur[aęy]|grzejnik|kaloryfer|krat|okap|spad|krzyw|wybrzusz|ucieka|narożnik|pomieszczeni|sufit/iu.test(
     text,
   );
 }
 
 /** Czy wartość w mm wynika z liczby w tekście (mm, cm albo metry). */
+/**
+ * Długości ścian wprost ze zdania: "ściana A 3600", "ściana A, 1,80 m", "ściana B ma 240 cm",
+ * "ściana C 280" (stolarz w centymetrach). Liczba bez jednostki: od 1000 to milimetry, od 100
+ * do 999 centymetry; mniejsze bez jednostki pomijamy (to raczej odległość niż ściana).
+ */
+export function spokenWallLengths(text: string): Map<string, number> {
+  const walls = new Map<string, number>();
+  const pattern =
+    /[śs]cian\p{L}*\s+([A-D])(?![\p{L}\d])[\s,:]*(?:ma\s+|d[łl]ugo[śs]\p{L}*\s+)?(\d+(?:,\d+)?)\s*(mm|cm|m(?!\p{L}))?/giu;
+  for (const match of text.matchAll(pattern)) {
+    const value = Number(match[2]!.replace(",", "."));
+    const unit = match[3]?.toLowerCase();
+    const mm =
+      unit === "m" || (!unit && match[2]!.includes(","))
+        ? value * 1000
+        : unit === "cm"
+          ? value * 10
+          : unit === "mm" || value >= 1000
+            ? value
+            : value >= 100
+              ? value * 10
+              : null;
+    if (mm !== null && !walls.has(match[1]!.toUpperCase()))
+      walls.set(match[1]!.toUpperCase(), Math.round(mm));
+  }
+  return walls;
+}
+
+/**
+ * Ściany z nagrania mają pierwszeństwo: model potrafi pominąć ścianę ("ściana A, metr 80" — bez
+ * ścian w układzie, a aplikacja brała wtedy szerokość szafki) albo wziąć z niej samo "80".
+ */
+export function withSpokenWalls<W extends { id: string; lengthMm: number | null }>(
+  walls: W[],
+  transcript: string,
+): W[] {
+  const spoken = spokenWallLengths(transcript);
+  if (!spoken.size) return walls;
+  const result = walls.map((w) => (spoken.has(w.id) ? { ...w, lengthMm: spoken.get(w.id)! } : w));
+  for (const [id, lengthMm] of spoken)
+    if (!result.some((w) => w.id === id)) result.push({ id, lengthMm } as W);
+  return result.sort((a, b) => a.id.localeCompare(b.id));
+}
+
+/** Liczba z jednostką po stolarsku: "1,20 m", "120" (cm), "1200" (mm); mała bez jednostki — null. */
+function spokenLengthMm(
+  number: string,
+  unit: string | undefined,
+  smallInCm = false,
+): number | null {
+  const value = Number(number.replace(",", "."));
+  const u = unit?.toLowerCase();
+  const mm =
+    u === "m" || (!u && number.includes(","))
+      ? value * 1000
+      : u === "cm"
+        ? value * 10
+        : u === "mm" || value >= 1000
+          ? value
+          : value >= 100 || (smallInCm && value >= 10)
+            ? value * 10
+            : null;
+  return mm === null ? null : Math.round(mm);
+}
+
+const LENGTH = String.raw`(\d+(?:,\d+)?)\s*(mm|cm|m(?!\p{L}))?`;
+
+/**
+ * Skos sufitu wprost ze zdania: "ścianka kolankowa 1,20 m", "skos zaczyna się 1,20 m od prawego
+ * rogu", "skos na ścianę A od prawej". Model gubi szerokość i stronę (skos znikał z rysunków).
+ */
+export function spokenCeilingSlope(spoken: string): {
+  wallId: string | null;
+  lowHeightMm: number | null;
+  widthMm: number | null;
+  side: "left" | "right" | null;
+} | null {
+  if (!/skos|kolankow|poddasz/iu.test(spoken)) return null;
+  // Samo "metr" ("ścianka kolankowa metr") to 1 m; ścianka i skos poniżej 100 to centymetry.
+  const text = spoken.replace(
+    /(^|[^\p{L}\d,]\s*)metr(?!\p{L})(?!\s*\d)/giu,
+    (_, before: string) => `${before}1 m`,
+  );
+  const low = new RegExp(
+    String.raw`(?:[śs]cian\p{L}*\s+)?kolankow\p{L}*[\s,:]*(?:ma\s+|wysoko[śs]\p{L}*\s+)?${LENGTH}`,
+    "iu",
+  ).exec(text);
+  const start = new RegExp(
+    String.raw`skos\p{L}*[^.;]{0,25}?(?:zaczyna\s+si[ęe]|od|na)\s+${LENGTH}\s*od\s+(praw|lew)\p{L}*`,
+    "iu",
+  ).exec(text);
+  const width = new RegExp(String.raw`szeroko[śs]\p{L}*\s+skos\p{L}*[\s,:]*${LENGTH}`, "iu").exec(
+    text,
+  );
+  const sideWord =
+    start?.[3] ??
+    /skos\p{L}*[^.;\d]{0,30}?od\s+(praw|lew)\p{L}*/iu.exec(text)?.[1] ??
+    /(?:opada|schodzi|spada)\p{L}*[^.;\d]{0,15}?(?:w|ku|do)\s+(praw|lew)\p{L}*/iu.exec(text)?.[1];
+  const wallId = /skos\p{L}*[^.;\d]{0,20}?[śs]cian\p{L}*\s+([A-D])(?![\p{L}\d])/iu
+    .exec(text)?.[1]
+    ?.toUpperCase();
+  const result = {
+    wallId: wallId ?? null,
+    lowHeightMm: low ? spokenLengthMm(low[1]!, low[2], true) : null,
+    widthMm: start
+      ? spokenLengthMm(start[1]!, start[2], true)
+      : width
+        ? spokenLengthMm(width[1]!, width[2], true)
+        : null,
+    side: sideWord ? (/praw/iu.test(sideWord) ? ("right" as const) : ("left" as const)) : null,
+  };
+  return result.lowHeightMm !== null || result.widthMm !== null || result.side ? result : null;
+}
+
+/** Skos od modelu uzupełniony tym, co padło w zdaniu (zdanie ma pierwszeństwo). */
+export function withSpokenSlope(
+  slope: LayoutPatch["ceilingSlope"],
+  transcript: string,
+  walls: string[],
+): LayoutPatch["ceilingSlope"] {
+  const said = spokenCeilingSlope(transcript);
+  if (!said) return slope;
+  const wallId = said.wallId ?? slope?.wallId ?? (walls.length === 1 ? walls[0]! : "A");
+  return {
+    wallId,
+    lowHeightMm: said.lowHeightMm ?? slope?.lowHeightMm ?? null,
+    widthMm: said.widthMm ?? slope?.widthMm ?? null,
+    side: said.side ?? slope?.side ?? null,
+  };
+}
+
 export function spokenNumbers(text: string): number[] {
   return (text.match(/\d+(?:[.,]\d+)?/g) ?? []).map((n) => Number(n.replace(",", ".")));
 }
@@ -286,6 +430,38 @@ const SHAPE_WORDS: Record<LayoutShape, RegExp> = {
     /(?:kuchni|układ|pomieszczeni|obrys|kształt)\p{L}*\s+(?:\p{L}+\s+)?zamkni|zamkni\p{L}*\s+(?:\p{L}+\s+)?(?:kuchni|układ|pomieszcz|obrys|kształt)|czter\p{L}+\s+ścian/iu,
 };
 
+/**
+ * Czy liczba padła w zdaniu jako położenie ("od 600", "na 1400", "1000 od lewej", "w odległości
+ * 300"), a nie tylko gdzieś jako inna wartość (szerokość, wysokość pokoju). Model potrafi
+ * policzyć położenia szafek sam z liczb zdania ("od lewej: słupek 600, dolna 800, dolna 600, ..."
+ * → 600, 1200, 1800, 2600 — to szerokości i wysokość pokoju): bez wypowiedzianego położenia
+ * szafki stoją jedna za drugą w kolejności zdania, co jest właśnie tym, co zdanie mówi.
+ */
+export function saidAsPosition(
+  value: number | null,
+  text: string,
+  /** Fałsz: "w odstępie 1100" to odstęp, nie położenie (wyspa). */
+  distanceCounts = true,
+): number | null {
+  if (value === null) return null;
+  const places = distanceCounts ? "od|na|przy|w\\s+odległości|w\\s+odstępie" : "od|na";
+  const num = String.raw`(\d+(?:[.,]\d+)?)`;
+  const cues = [
+    new RegExp(String.raw`(?<!\p{L})(?:${places})\s+${num}(?![\d]|[.,]\d)`, "giu"),
+    new RegExp(
+      String.raw`${num}\s*(?:mm|cm|m(?!\p{L}))?\s+od\s+(?:lewej|prawej|rogu|narożnika|ściany|początku|końca)`,
+      "giu",
+    ),
+  ];
+  const said = [
+    ...cues.flatMap((cue) =>
+      [...text.matchAll(cue)].map((match) => Number(match[1]!.replace(",", "."))),
+    ),
+    ...spokenDistances(text).map((distance) => distance.mm),
+  ];
+  return isSpoken(value, said) ? value : null;
+}
+
 export function guardLayoutPatch(raw: LayoutPatch, transcript: string): LayoutPatch {
   // Model potrafi dopisać kształt, którego nikt nie powiedział, i przerobić zapisany układ.
   // "Kuchnia prosta" (jedna ściana), a w nagraniu padła ściana B z oknem i grzejnikiem: kształt
@@ -326,12 +502,12 @@ export function guardLayoutPatch(raw: LayoutPatch, transcript: string): LayoutPa
       ]),
     ) as T;
   // Słowa, które model potrafi pominąć: "na środku", "pod oknem", "balkonowe".
-  const middle = /na\s+[śs]rodku/iu.test(transcript);
+  const middle = SAID_MIDDLE.test(transcript);
   const underWindow =
     /(?:grzejnik|kaloryfer)\p{L}*[^.;]{0,25}pod\s+oknem|pod\s+oknem[^.;]{0,25}(?:grzejnik|kaloryfer)/iu.test(
       transcript,
     );
-  const balcony = /balkon|okn\p{L}*\s+od\s+pod[łl]og/iu.test(transcript);
+  const balcony = SAID_FROM_FLOOR.test(transcript);
   const unplacedWindows = patch.openings.filter((o) => o["alongMm"] == null).length;
   return {
     ...patch,
@@ -349,7 +525,11 @@ export function guardLayoutPatch(raw: LayoutPatch, transcript: string): LayoutPa
           )
             kept["alongMm"] = null;
           if (middle && unplacedWindows === 1 && o["alongMm"] == null) kept["centered"] = true;
+          // Model potrafi sam wpisać "na środku" i "od podłogi" (okno nad zlewem stało na środku
+          // ściany, z dołem 0 za szafkami) — bez tych słów w nagraniu pola są puste.
+          if (!middle) kept["centered"] = null;
           if (balcony && o.kind === "window") kept["fromFloor"] = true;
+          else if (o.kind === "window") kept["fromFloor"] = null;
           return kept;
         })
         .filter((o) => o["widthMm"] !== null),
@@ -360,16 +540,19 @@ export function guardLayoutPatch(raw: LayoutPatch, transcript: string): LayoutPa
       transcript,
     ).map((i) => {
       const kept: typeof i = { ...i };
-      if (underWindow && i.kind === "radiator" && i["alongMm"] == null) kept["underWindow"] = true;
+      if (underWindow && i.kind === "radiator") kept["underWindow"] = true;
       return kept;
     }),
-    walls: patch.walls
-      .map((w) => ({ ...w, lengthMm: keep(w.lengthMm) }))
-      .filter((w) => w.lengthMm !== null),
+    walls: withSpokenWalls(
+      patch.walls
+        .map((w) => ({ ...w, lengthMm: keep(w.lengthMm) }))
+        .filter((w) => w.lengthMm !== null),
+      transcript,
+    ),
     cornersDeg: patch.cornersDeg.map((angle) =>
       angle !== null && numbers.some((n) => Math.abs(n - angle) < 0.05) ? angle : null,
     ),
-    heightMm: keep(patch.heightMm),
+    heightMm: roomHeight(keep(patch.heightMm)),
     ceilingSlope: patch.ceilingSlope && keepAll(patch.ceilingSlope),
     island: patch.island && {
       ...keepAll(patch.island, ["rotationDeg"]),
@@ -385,7 +568,7 @@ export function guardLayoutPatch(raw: LayoutPatch, transcript: string): LayoutPa
     placements: withSpokenColumns(
       patch.placements.map((p) => ({
         ...p,
-        alongMm: keep(p.alongMm),
+        alongMm: saidAsPosition(keep(p.alongMm), transcript),
         widthMm: cabinet(p.widthMm),
         heightMm: cabinet(p.heightMm),
         depthMm: cabinet(p.depthMm),
@@ -482,9 +665,7 @@ function underWindow(
   heightMm?: number;
   sizeHeightMm?: number;
 } {
-  if (raw["kind"] !== "radiator" || raw["underWindow"] !== true || raw["alongMm"] != null) {
-    return {};
-  }
+  if (raw["kind"] !== "radiator" || raw["underWindow"] !== true) return {};
   const windows = openings.filter(
     (o) => o.kind === "window" && (!raw["wallId"] || o.wallId === raw["wallId"]),
   );
@@ -493,9 +674,20 @@ function underWindow(
   const width = (raw["widthMm"] as number | null) ?? Math.max(400, window.widthMm - 200);
   const bottom = (raw["heightMm"] as number | null) ?? 0;
   const sill = window.sill?.topMm ?? window.bottomMm;
+  // "Pod oknem grzejnik na 400 od lewej": położenie podane — zostaje, reszta z okna.
+  const given = raw["alongMm"] as number | null | undefined;
+  // Grzejnik z podanym położeniem dostaje z okna tylko brakujące wymiary, nie wysokość zawieszenia.
+  if (given != null) {
+    return {
+      wallId: window.wallId,
+      widthMm: width,
+      sizeHeightMm:
+        (raw["sizeHeightMm"] as number | null) ?? Math.min(700, Math.max(500, sill - bottom - 200)),
+    };
+  }
   return {
     wallId: window.wallId,
-    alongMm: Math.round(window.alongMm + (window.widthMm - width) / 2),
+    alongMm: given ?? Math.round(window.alongMm + (window.widthMm - width) / 2),
     heightMm: bottom,
     widthMm: width,
     // Bez podanej wysokości: 200 mm pod parapetem, ale 500–700 mm (nie listwa przy podłodze).
@@ -519,6 +711,22 @@ export const DEFAULT_UPPER_CABINET = { widthMm: 600, heightMm: 720, depthMm: 320
 /** Standardowa szafka dolna kuchenna; pod zlew i płytę szersza. */
 export const DEFAULT_BASE_CABINET = { widthMm: 600, wideMm: 800, heightMm: 820, depthMm: 560 };
 const WIDE = /zlew|p[łl]yt|indukc|kuchenk|gazow/i;
+/** "Półka wisząca" (nie "szafka wisząca z półką"): otwarta skrzynka na ścianie. */
+export const HANGING_SHELF = /^p[óo][łl]k\p{L}*\s+wisz/iu;
+export const HANGING_SHELF_MM = { heightMm: 250, depthMm: 250 };
+/**
+ * Meble pokojowe ustawione w układzie bez wymiarów (komoda, szafka RTV, witryna) mają własną
+ * typową wysokość i głębokość z rodzaju mebla, nie wymiary szafki kuchennej 820 x 560.
+ */
+const ROOM_FURNITURE_HEIGHT_MM: Partial<Record<string, number>> = {
+  dresser: 850,
+  tv: 500,
+  display: 1900,
+  // Biurko: blat na typowej wysokości 750, głębokość 600 z rodzaju mebla.
+  desk: 750,
+};
+/** Ławka, siedzisko w przedpokoju: wysokość siedziska. */
+export const BENCH_HEIGHT_MM = 450;
 
 /**
  * Mebel podyktowany razem z układem bez wymiarów ("zlewozmywak na ścianie B od 1200"): dostaje
@@ -530,14 +738,132 @@ const WIDE = /zlew|p[łl]yt|indukc|kuchenk|gazow/i;
  * "ślepa" / "narożna ślepa" → "Szafka narożna ślepa". Bez słowa "szafka" aplikacja nie
  * rozpoznałaby szafki kuchennej (bez blatu, bez szafki ślepej w narożniku).
  */
-export function fullCabinetLabel(text: string): string {
+/**
+ * Wysokość pomieszczenia od modelu, jeśli możliwa. Pokój niższy niż 1800 mm nie istnieje (poddasze
+ * mierzy się w najwyższym miejscu): to liczba z innego miejsca zdania — "woda …, wysokość 60"
+ * (600 jako pokój) albo wysokość szafki (650). Pokój zostaje wtedy "do podania".
+ */
+export const roomHeight = (mm: number | null | undefined): number | null =>
+  typeof mm === "number" && mm >= 1800 && mm <= 6000 ? mm : null;
+
+/** Fragment przed "wysokość" opisuje mebel ("słupek 600, wysokość 2100") — to nie pokój. */
+const FURNITURE_BEFORE =
+  /szaf|słup|zabudow|moduł|lodówk|piekar|zmywar|blat|wisząc|doln|górn|regał|komod|półk|umywal|zlew|grzejnik|kaloryfer|okn|drzwi|gniazd|pion|kratk|rur|kanaliz|woda/iu;
+
+/**
+ * Wysokość pomieszczenia wprost ze zdania: "ściana B 2200, wysokość 2500", "wysokość 270",
+ * "wysokość 2 m", "wysokość pomieszczenia 2600". Model potrafi wpisać inną liczbę (wysokość
+ * szafki 820) albo ją zgubić. Nie: "na wysokości 55" (instalacja), "wysokość od lewej 2600"
+ * (wnęka ze skosem), wysokość mebla tuż po jego nazwie. Dwie różne wysokości — null.
+ */
+export function spokenRoomHeight(text: string): number | null {
+  const found = new Set<number>();
+  const pattern = new RegExp(
+    String.raw`(?<!na\s)wysoko[śs][ćc]\s+(?:pomieszczenia\s+|pokoju\s+|do\s+sufitu\s+)?${LENGTH}`,
+    "giu",
+  );
+  for (const match of text.matchAll(pattern)) {
+    const before = text.slice(0, match.index).split(/[.;]/).pop()!.split(",");
+    // "…, wysokość": poprzedni fragment zdania nie może być meblem.
+    if (before.at(-1)!.trim() !== "" || FURNITURE_BEFORE.test(before.slice(-4, -1).join(",")))
+      continue;
+    // "wysokość 600" bez jednostki to nie 6000 mm: centymetry w pokoju to najwyżej 4,5 m.
+    if (!match[2] && /^\d{3}$/.test(match[1]!) && Number(match[1]) > 450) continue;
+    const mm = roomHeight(spokenLengthMm(match[1]!, match[2], true));
+    if (mm !== null) found.add(mm);
+  }
+  return found.size === 1 ? [...found][0]! : null;
+}
+
+const SINGULAR_KINDS: Record<string, string> = {
+  dolne: "dolna",
+  dolnych: "dolna",
+  górne: "górna",
+  górnych: "górna",
+  wiszące: "wisząca",
+  wiszących: "wisząca",
+  narożne: "narożna",
+  narożnych: "narożna",
+};
+
+/**
+ * Liczba mnoga z wyliczenia ("szafki dolne 600, 600, 800") to nazwa jednej szafki: każda pozycja
+ * to jedna sztuka — "szafka dolna", nie "szafki dolne".
+ */
+export function singularCabinet(text: string): string {
   const label = text.trim().replace(/\s+/g, " ");
+  const match = label.match(
+    /^(szaf(?:k[aiy]|ek)\s+)?(dolne|dolnych|górne|górnych|wiszące|wiszących|narożne|narożnych)(\s.*)?$/iu,
+  );
+  if (!match) return label;
+  const kind = SINGULAR_KINDS[match[2]!.toLocaleLowerCase("pl")]!;
+  const noun = match[1] ? (match[1].startsWith("S") ? "Szafka " : "szafka ") : "";
+  return `${noun}${kind}${match[3] ?? ""}`;
+}
+
+export function fullCabinetLabel(text: string): string {
+  const label = singularCabinet(text.trim().replace(/\s+/g, " "));
   const words = label.toLocaleLowerCase("pl");
   if (/^[śs]lep[aey]$|^naro[żz]n[aey] [śs]lep[aey]$|^[śs]lep[aey] naro[żz]n[aey]$/u.test(words))
     return "Szafka narożna ślepa";
   if (/^naro[żz]n[aey]$/u.test(words)) return "Szafka narożna";
   if (/^doln[aey]$/u.test(words)) return "Szafka dolna";
-  return label.replace(/^\p{Ll}/u, (c) => c.toLocaleUpperCase("pl"));
+  // Rozpoznawanie mowy skleja "pod zlew" w jedno słowo.
+  if (/^pod\s*zlew\p{L}*$/u.test(words)) return "Szafka dolna pod zlew";
+  return cabinetWordOrder(label).replace(/^\p{Ll}/u, (c) => c.toLocaleUpperCase("pl"));
+}
+
+/**
+ * Odwrócona kolejność od modelu: "Dolna szafka" to ta sama "Szafka dolna" — jedna nazwa na
+ * liście i ten sam rodzaj (blat, półka). Reszta nazwy zostaje ("Dolna szafka pod zlew").
+ */
+export function cabinetWordOrder(label: string): string {
+  const reversed = label.trim().match(/^(doln|wisz[ąa]c|g[óo]rn)([aey])\s+(szafk[aiy])(\s.*)?$/iu);
+  if (!reversed) return label;
+  const kind = `${reversed[1]!}${reversed[2]!}`.toLocaleLowerCase("pl");
+  return `Szafka ${kind}${reversed[4] ?? ""}`;
+}
+
+/**
+ * Lustro: płaski panel 22 mm na ścianie, bez drzwi. Bez wysokości — 1200 (do potwierdzenia),
+ * spód 600 nad podłogą przyjmuje rozmieszczenie (MIRROR_BOTTOM_MM), też do sprawdzenia.
+ */
+function mirrorItem(
+  placement: LayoutPatch["placements"][number],
+  label: string,
+  index: number,
+): MeasurementItem {
+  const heightMm = placement.heightMm ?? MIRROR_HEIGHT_MM;
+  const widthMm = placement.widthMm ?? 600;
+  const known: Array<"widthMm" | "heightMm"> = [
+    ...(placement.widthMm != null ? (["widthMm"] as const) : []),
+    ...(placement.heightMm != null ? (["heightMm"] as const) : []),
+  ];
+  return {
+    id: `${measurementIdFromLabel(label)}-glos-${Date.now().toString(36)}-${index}`,
+    label,
+    valueMm: heightMm,
+    dimensions: { heightMm, widthMm, depthMm: placement.depthMm ?? MIRROR_DEPTH_MM },
+    ...(known.length < 2 ? { assumedSize: true } : {}),
+    ...(known.length === 1 ? { confirmedSize: known } : {}),
+    open: true,
+  };
+}
+
+/**
+ * Lustro z listy od modelu dostaje wymiary szafki (820 × 600 × 560): głębokość przyjęta to 22 mm
+ * panelu, wysokość przyjęta (niepodana) — 1200. Podane wymiary zostają. Bez drzwi.
+ */
+export function withMirrorDefaults(item: MeasurementItem): MeasurementItem {
+  if (!item.dimensions || furnitureSpec(item.label).type !== "mirror") return item;
+  const heightAssumed = item.assumedSize && !item.confirmedSize?.includes("heightMm");
+  const dimensions = {
+    ...item.dimensions,
+    ...(item.assumedDepth ? { depthMm: MIRROR_DEPTH_MM } : {}),
+    ...(heightAssumed ? { heightMm: MIRROR_HEIGHT_MM } : {}),
+  };
+  const { assumedDepth: _depth, ...rest } = item;
+  return { ...rest, dimensions, valueMm: dimensions.heightMm, open: true };
 }
 
 function defaultCabinet(
@@ -548,6 +874,7 @@ function defaultCabinet(
 ): MeasurementItem | null {
   const label = fullCabinetLabel(placement.label);
   if (!label) return null;
+  if (furnitureSpec(label).type === "mirror") return mirrorItem(placement, label, index);
   const upper = furnitureSpec(label).kind === "upper";
   // Słupek: wysoki standard (2100); szafki — dolna lub wisząca, pod zlew i płytę szersza.
   const standard =
@@ -559,17 +886,47 @@ function defaultCabinet(
           widthMm: WIDE.test(label) ? DEFAULT_BASE_CABINET.wideMm : DEFAULT_BASE_CABINET.widthMm,
         });
   // Szafa, garderoba, regał, zabudowa: do sufitu, a "od 550 do końca ściany" to reszta ściany.
-  const tall = ["wardrobe", "built-in", "shelving"].includes(furnitureSpec(label).type);
+  const type = furnitureSpec(label).type;
+  // Przedpokój: ławka / siedzisko 450, wieszak do sufitu; płytkie (350), nie szafka 560.
+  const bench = type === "hallway" && !/wieszak/iu.test(label);
+  const tall =
+    ["wardrobe", "built-in", "shelving"].includes(type) || (type === "hallway" && !bench);
   const toWallEnd = tall && placement.widthMm == null && placement.alongMm != null && wallMm > 0;
   const widthMm = placement.widthMm ?? (toWallEnd ? wallMm - placement.alongMm! : standard.widthMm);
   // Słupek / wysoka zabudowa bez podanej wysokości: 2100 (pod sufitem: sufit − 450), nie szafka.
   const column =
     furnitureSpec(label).type === "kitchen-tall" || /wysok\p{L}*\s+zabudow/iu.test(label);
+  // Półka wisząca: otwarta skrzynka bez drzwi, niska i płytka — nie szafka wisząca 720.
+  const hangingShelf = upper && HANGING_SHELF.test(label);
   const heightMm =
     placement.heightMm ??
-    (column ? Math.min(2100, (roomMm ?? 2600) - 450) : tall && roomMm ? roomMm : standard.heightMm);
-  const depthMm = placement.depthMm ?? standard.depthMm;
-  const sizeAssumed = (placement.widthMm == null && !toWallEnd) || placement.heightMm == null;
+    (hangingShelf
+      ? HANGING_SHELF_MM.heightMm
+      : ROOM_FURNITURE_HEIGHT_MM[type] !== undefined
+        ? ROOM_FURNITURE_HEIGHT_MM[type]!
+        : column
+          ? Math.min(2100, (roomMm ?? 2600) - 450)
+          : bench
+            ? BENCH_HEIGHT_MM
+            : tall && roomMm
+              ? roomMm
+              : standard.heightMm);
+  const depthMm =
+    placement.depthMm ??
+    (hangingShelf
+      ? HANGING_SHELF_MM.depthMm
+      : type === "hallway" || ROOM_FURNITURE_HEIGHT_MM[type] !== undefined
+        ? furnitureSpec(label).defaultDepthMm!
+        : standard.depthMm);
+  const widthKnown = placement.widthMm != null || toWallEnd;
+  const heightKnown = placement.heightMm != null;
+  const sizeAssumed = !widthKnown || !heightKnown;
+  // Szerokość z "od 550 do końca ściany" jest znana — do potwierdzenia zostaje tylko wysokość.
+  const confirmed: Array<"widthMm" | "heightMm"> = widthKnown
+    ? ["widthMm"]
+    : heightKnown
+      ? ["heightMm"]
+      : [];
   return {
     id: `${measurementIdFromLabel(label)}-glos-${Date.now().toString(36)}-${index}`,
     label,
@@ -577,7 +934,8 @@ function defaultCabinet(
     dimensions: { heightMm, widthMm, depthMm },
     ...(placement.depthMm == null ? { assumedDepth: true } : {}),
     ...(sizeAssumed ? { assumedSize: true } : {}),
-    ...(/otwart/iu.test(placement.label) ? { open: true } : {}),
+    ...(sizeAssumed && confirmed.length ? { confirmedSize: confirmed } : {}),
+    ...(/otwart/iu.test(placement.label) || hangingShelf ? { open: true } : {}),
   };
 }
 
@@ -586,6 +944,55 @@ function defaultCabinet(
  * leży przy dolnej krawędzi okna — jego góra nie może być wyżej niż dół okna. Taki zapis czytamy
  * jako wysokość okna (2300 − 900) i zostawiamy do potwierdzenia na pomiarze.
  */
+/** "od 900 do 2300" (także w cm: "od 90 do 230") w nagraniu. */
+function saidRange(transcript: string, from: number, to: number): boolean {
+  const near = (text: string, mm: number) => {
+    const n = Number(text.replace(",", "."));
+    return [n, n * 10, n * 1000].some((v) => Math.abs(v - mm) < 0.5);
+  };
+  for (const m of transcript.matchAll(
+    /od\s+(\d+(?:,\d+)?)\s*(?:mm|cm|m)?\s+do\s+(\d+(?:,\d+)?)/giu,
+  ))
+    if (near(m[1]!, from) && near(m[2]!, to)) return true;
+  return false;
+}
+
+/**
+ * "Okno 1400, 1000 od lewej, parapet na 850": model potrafi wpisać 850 tylko jako dół okna i
+ * zgubić parapet (okno bez parapetu, parapet "do zmierzenia"). Parapet padł w zdaniu tego okna
+ * (jedyne okno w nagraniu albo zdanie z jego szerokością lub odległością), a model go pominął:
+ * parapet na podanej wysokości, a bez wysokości — na dole okna.
+ */
+export function withSpokenSill(
+  raw: LayoutPatch["openings"][number],
+  transcript: string,
+  windowCount: number,
+): LayoutPatch["openings"][number] {
+  if (raw["kind"] !== "window" || typeof raw["sillTopMm"] === "number") return raw;
+  const numbers = [raw["widthMm"], raw["alongMm"]].filter(
+    (n): n is number => typeof n === "number",
+  );
+  const sentence = transcript
+    .split(/[.;!?]\s+|\n/u)
+    .find(
+      (s) =>
+        /parapet/iu.test(s) &&
+        (windowCount === 1 ||
+          numbers.some((n) => new RegExp(`(?<![\\d,])${n}(?![\\d,])`, "u").test(s))),
+    );
+  if (!sentence || /(?:bez|brak)\s+parapet/iu.test(sentence)) return raw;
+  const height = /parapet\p{L}*\s+(?:jest\s+)?na\s+(?:wysoko[śs]ci\s+)?(\d{3,4})(?!\d)/iu.exec(
+    sentence,
+  );
+  const bottom = typeof raw["bottomMm"] === "number" ? raw["bottomMm"] : null;
+  const said = height ? Number(height[1]) : null;
+  const top = said !== null && said >= 100 && said <= 2000 ? said : null;
+  if (top === null && bottom === null) return { ...raw, sillTopMm: WINDOW_SILL_MM };
+  // Parapet nie wyżej niż dół okna (wyżej byłby rozpiętością okna "od … do …").
+  const sill = top === null ? bottom! : bottom === null ? top : Math.min(top, bottom);
+  return { ...raw, sillTopMm: sill, bottomMm: bottom ?? sill };
+}
+
 function windowRange(raw: LayoutPatch["openings"][number]): {
   raw: LayoutPatch["openings"][number];
   rangeAsHeight: boolean;
@@ -606,11 +1013,93 @@ function windowRange(raw: LayoutPatch["openings"][number]): {
   };
 }
 
+const MODULE_WORDS: Array<[RegExp, number]> = [
+  [/^dw/u, 2],
+  [/^trz/u, 3],
+  [/^czter/u, 4],
+  [/^pi/u, 5],
+];
+
+/**
+ * "3 moduły", "trzy moduły", "z trzech modułów", "z trzema modułami": liczba modułów z nagrania;
+ * 0, gdy nie padła.
+ */
+export function spokenModuleCount(spoken: string): number {
+  const match =
+    /(?<![\d\p{L}])(\d|dwa|dwóch|dwu|dwoma|trzy|trzech|trzema|cztery|czterech|czterema|pi[ęe][ćc]|pi[ęe]ciu|pi[ęe]cioma)\s+modu[łl]\p{L}*/iu.exec(
+      spoken,
+    );
+  if (!match) return 0;
+  const word = match[1]!.toLocaleLowerCase("pl");
+  return Number(word) || (MODULE_WORDS.find(([stem]) => stem.test(word))?.[1] ?? 0);
+}
+
+/**
+ * "Szafa na całą ścianę, 3 moduły po 1000": model od układu potrafi ustawić każdy moduł osobno
+ * (trzy "Szafa" po 1000), choć lista mebli ma jedną szafę 3000 z trzema sekcjami. Kolejne
+ * ustawienia o tej samej nazwie na jednej ścianie, których szerokości sumują się do szerokości
+ * jedynej takiej szafy z listy, to jej moduły — jedno ustawienie od miejsca pierwszego modułu.
+ * Gdy lista nie ma żadnej takiej szafy: tyle ustawień szafy, ile modułów padło w nagraniu.
+ */
+export function mergeModulePlacements(
+  placements: LayoutPatch["placements"],
+  measurements: MeasurementItem[],
+  spoken = "",
+): LayoutPatch["placements"] {
+  const result: LayoutPatch["placements"] = [];
+  const modules = spokenModuleCount(spoken);
+  for (let i = 0; i < placements.length; i += 1) {
+    const first = placements[i]!;
+    const label = normalizeLabel(first.label);
+    let end = i + 1;
+    while (
+      end < placements.length &&
+      placements[end]!.wallId === first.wallId &&
+      normalizeLabel(placements[end]!.label) === label &&
+      placements[end]!.widthMm != null
+    )
+      end += 1;
+    const group = placements.slice(i, end);
+    const same = measurements.filter(
+      (item) => item.dimensions && normalizeLabel(item.label) === label,
+    );
+    const total = group.reduce((sum, p) => sum + (p.widthMm ?? 0), 0);
+    const whole = same.length === 1 ? same[0]!.dimensions! : null;
+    const listed =
+      whole !== null &&
+      Math.abs(whole.widthMm - total) <= 1 &&
+      (same[0]!.interior?.columns.length ?? 0) >= 2;
+    const spokenWhole =
+      same.length === 0 && group.length === modules && canHaveSlidingDoors(first.label);
+    if (group.length < 2 || first.widthMm == null || !(listed || spokenWhole)) {
+      // Grupa scala się w całości albo wcale (bez scalania samej końcówki).
+      result.push(...group);
+      i = end - 1;
+      continue;
+    }
+    // Miejsce pierwszego modułu; gdy go nie podano, wynika z miejsca drugiego.
+    const second = group[1]!.alongMm;
+    const alongMm = first.alongMm ?? (second != null ? Math.max(0, second - first.widthMm) : null);
+    result.push({ ...first, alongMm, widthMm: listed ? whole!.widthMm : total });
+    i = end - 1;
+  }
+  return result;
+}
+
 /** Scala zmiany z nagrania z układem. Zwraca null, gdy bez ścian nie da się zbudować układu. */
+/** "Na środku", "pośrodku", "centralnie": okno lub drzwi w połowie ściany. */
+const SAID_MIDDLE = /na\s+[śs]rodku|po[śs]rodku|centralnie/iu;
+/** Okno od podłogi: balkonowe, tarasowe, portfenetr, "okno … od/do podłogi". */
+const SAID_FROM_FLOOR = /balkon|taras|portfenet|okn\p{L}*\s+(?:\S+\s+){0,3}(?:od|do)\s+pod[łl]og/iu;
+
+/** Przesunięcie istniejącego punktu instalacji (nie dodanie nowego). */
+const MOVE_POINT = /przesu\p{L}*|przenie\p{L}*|podnie\p{L}*|obni\p{L}*/iu;
+
 export function applyLayoutPatch(
   current: RoomLayout | null,
   patch: LayoutPatch,
   measurements: MeasurementItem[],
+  transcript = "",
 ): { layout: RoomLayout | null; measurements: MeasurementItem[] } {
   let layout = current;
   const highest = Math.max(-1, ...patch.walls.map((w) => w.id.charCodeAt(0) - 65));
@@ -654,14 +1143,27 @@ export function applyLayoutPatch(
         (backWallMm && w.id === "A" ? backWallMm : w.lengthMm),
     })),
     cornersDeg: layout.cornersDeg.map((angle, i) => patch.cornersDeg[i] ?? angle),
-    heightMm: patch.heightMm ?? (backWallMm ? backWall?.heightMm : null) ?? layout.heightMm,
+    heightMm:
+      roomHeight(patch.heightMm) ??
+      (backWallMm ? roomHeight(backWall?.heightMm) : null) ??
+      layout.heightMm,
   };
   const slope = patch.ceilingSlope;
   if (slope?.wallId && slope.lowHeightMm && slope.widthMm && ids.includes(slope.wallId)) {
+    // Skos "od prawej" ściany A, gdy ściana po prawej jest w pomiarze: to ona jest ścianką
+    // kolankową (zwykły skos ku ścianie). Bez niej — skos wzdłuż ściany A.
+    const index = ids.indexOf(slope.wallId);
+    const neighbour =
+      slope.side === "right"
+        ? (ids[index + 1] ?? (next.closed ? ids[0] : undefined))
+        : slope.side === "left"
+          ? (ids[index - 1] ?? (next.closed ? ids[ids.length - 1] : undefined))
+          : undefined;
     next.ceilingSlope = {
-      wallId: slope.wallId,
+      wallId: neighbour ?? slope.wallId,
       lowHeightMm: slope.lowHeightMm,
       widthMm: slope.widthMm,
+      ...(slope.side && !neighbour ? { side: slope.side } : {}),
     };
   }
   const near = (
@@ -676,8 +1178,9 @@ export function applyLayoutPatch(
       : null);
   const fresh = (prefix: string, i: number) => `${prefix}-${Date.now().toString(36)}-${i}`;
   const wallLength = (id: string) => next.walls.find((w) => w.id === id)?.lengthMm ?? 0;
+  const windowCount = patch.openings.filter((o) => o.kind === "window").length;
   for (const [i, original] of patch.openings.entries()) {
-    const { raw, rangeAsHeight } = windowRange(original);
+    const { raw, rangeAsHeight } = windowRange(withSpokenSill(original, transcript, windowCount));
     const wallId = (raw["wallId"] as string | null) ?? ids[ids.length > 1 ? 1 : 0]!;
     const width = raw["widthMm"] as number;
     const window = raw.kind === "window";
@@ -685,20 +1188,34 @@ export function applyLayoutPatch(
     // ale tak, by zmieściło się pod sufitem. Od podłogi tylko okno balkonowe.
     let bottom = (raw["bottomMm"] as number | null | undefined) ?? null;
     let height = (raw["heightMm"] as number | null | undefined) ?? null;
-    let assumed = rangeAsHeight;
-    if (window && raw["fromFloor"] === true) bottom ??= 0;
+    // "Od 900 do 2300" przy oknie 1200: rozpiętość inna niż szerokość, więc to dół i góra okna
+    // podane w nagraniu, a nie położenie na ścianie — nic tu nie jest przyjęte.
+    let assumed =
+      rangeAsHeight &&
+      !(
+        typeof raw["heightMm"] === "number" &&
+        typeof bottom === "number" &&
+        Math.abs(raw["heightMm"] - width) > 50 &&
+        saidRange(transcript, bottom, bottom + raw["heightMm"])
+      );
+    let assumedBottom = assumed;
+    let assumedHeight = assumed;
+    const said = (re: RegExp) => !transcript.trim() || re.test(transcript);
+    if (window && raw["fromFloor"] === true && said(SAID_FROM_FLOOR)) bottom ??= 0;
     else if (window) {
       if (bottom === null) {
         bottom = (raw["sillTopMm"] as number | null) ?? WINDOW_SILL_MM;
         assumed = true;
+        assumedBottom = true;
       }
       if (height === null) {
         const room = next.heightMm ?? DEFAULT_ROOM_HEIGHT_MM;
         height = Math.max(600, Math.min(WINDOW_HEIGHT_MM, room - bottom - 250));
         assumed = true;
+        assumedHeight = true;
       }
     }
-    const centered = raw["alongMm"] == null && raw["centered"] === true;
+    const centered = raw["alongMm"] == null && raw["centered"] === true && said(SAID_MIDDLE);
     const along = centered
       ? Math.max(0, Math.round((wallLength(wallId) - width) / 2))
       : raw["alongMm"];
@@ -718,7 +1235,13 @@ export function applyLayoutPatch(
               }
             : null,
           ...(along === null ? { estimated: true } : {}),
-          ...(assumed ? { assumedHeights: true } : {}),
+          ...(assumed
+            ? {
+                assumedHeights: true,
+                ...(assumedBottom ? { assumedBottom: true } : {}),
+                ...(assumedHeight ? { assumedHeight: true } : {}),
+              }
+            : {}),
           // Drzwi bez strony zawiasów lub kierunku: przyjęte (lewe, do środka) — do potwierdzenia.
           ...(!window && (raw["hinge"] == null || raw["opensInward"] == null)
             ? { assumedSwing: true }
@@ -737,6 +1260,22 @@ export function applyLayoutPatch(
   const room = next.heightMm ?? DEFAULT_ROOM_HEIGHT_MM;
   for (const [i, raw] of patch.installations.entries()) {
     const kind = raw.kind as InstallationKind;
+    // "Gniazdko przesuń na 1100 od podłogi" (test 2026-12-16): punkt bez ściany i położenia,
+    // a zdanie mówi o przesunięciu — to jedyny taki punkt w układzie, nie nowy obok starego.
+    // Ściana od modelu bez pokrycia w zdaniu (test 2026-12-17: "B" przy jedynym gniazdku na A) też.
+    const wallSaid = /(?:[śs]cian\p{L}*|(?<!\p{L})na)\s+[A-F](?![\p{L}\d])/u.test(transcript);
+    if ((raw["wallId"] == null || !wallSaid) && raw["alongMm"] == null && MOVE_POINT.test(transcript)) {
+      const same = next.installations.filter((o) => o.kind === kind);
+      const heightMm = raw["heightMm"];
+      if (same.length === 1 && typeof heightMm === "number") {
+        next.installations = next.installations.map((o) => {
+          if (o !== same[0]) return o;
+          const { assumedHeight: _assumed, ...rest } = o;
+          return { ...rest, heightMm };
+        });
+        continue;
+      }
+    }
     const below = underWindow(raw, next.openings);
     const wallId = (below.wallId ?? raw["wallId"] ?? ids[0]) as string;
     const onFloor = typeof raw["floorFromWallMm"] === "number" && raw["floorFromWallMm"] > 0;
@@ -752,6 +1291,21 @@ export function applyLayoutPatch(
     }
     // Odległość od lewej: "za drzwiami" — 150 mm za ościeżnicą; punkt bez położenia — środek ściany.
     let alongMm = below.alongMm ?? (raw["alongMm"] as number | null | undefined) ?? null;
+    // "Gniazdko na 140 od lewej na wysokości 30": gniazdko, włącznik ani punkt na ścianie nie
+    // wisi 30 mm nad podłogą — to centymetry, których model nie przeliczył (wysokość pokoju
+    // "270" przelicza). Ta sama wypowiedź podaje wtedy w cm także odległość od lewej.
+    if (
+      POINT_KINDS.has(kind) &&
+      !onFloor &&
+      below.heightMm === undefined &&
+      heightMm !== null &&
+      heightMm > 0 &&
+      heightMm < POINT_CM_BELOW_MM &&
+      heightMm * 10 < room
+    ) {
+      heightMm *= 10;
+      if (alongMm !== null && alongMm * 10 <= wallLength(wallId)) alongMm *= 10;
+    }
     let estimated = false;
     // Wysokość wpisana jako odległość od lewej ("kratka na 2300") nie wypycha elementu poza ścianę.
     const itemWidth = (raw["widthMm"] as number | null | undefined) ?? 0;
@@ -760,13 +1314,17 @@ export function applyLayoutPatch(
     }
     // Grzejnik pod oknem: pozycja wynika z osi okna i przyjętej szerokości, a dół z podłogi —
     // to założenia do potwierdzenia na pomiarze (lista "Do zmierzenia").
+    // Szerokość przyjęta z okna przy podanym położeniu też jest do potwierdzenia.
+    const assumedWidth = below.widthMm !== undefined && raw["widthMm"] == null;
     if (below.alongMm !== undefined) {
       if (raw["widthMm"] == null) estimated = true;
       if (raw["heightMm"] == null) assumedHeight = true;
     }
     if (alongMm === null) {
       const door = next.openings.find((o) => o.kind === "door" && o.wallId === wallId);
-      if (raw["afterDoor"] === true && door) {
+      if (raw["atEnd"] === true) {
+        alongMm = wallLength(wallId);
+      } else if (raw["afterDoor"] === true && door) {
         alongMm = door.alongMm + door.widthMm + door.frameMm + 150;
       } else {
         estimated = true;
@@ -785,11 +1343,29 @@ export function applyLayoutPatch(
           heightMm: kind === "riser" ? null : heightMm,
           ...(estimated ? { estimated: true } : {}),
           ...(assumedHeight ? { assumedHeight: true } : {}),
+          ...(assumedWidth && !estimated ? { assumedWidth: true } : {}),
         },
       ],
       ids,
     );
     if (!item) continue;
+    // Okno bez położenia nad grzejnikiem z podanym położeniem: w osi grzejnika (nadal do zmierzenia).
+    if (kind === "radiator" && raw["underWindow"] === true && raw["alongMm"] != null) {
+      next.openings = next.openings.map((o) =>
+        o.kind === "window" && o.wallId === item.wallId && o.estimated
+          ? {
+              ...o,
+              alongMm: Math.max(
+                0,
+                Math.min(
+                  wallLength(item.wallId) - o.widthMm,
+                  Math.round(item.alongMm + (item.widthMm ?? 0) / 2 - o.widthMm / 2),
+                ),
+              ),
+            }
+          : o,
+      );
+    }
     const existing = next.installations.findIndex((o) => near(o, item));
     next.installations =
       existing >= 0
@@ -887,18 +1463,24 @@ export function applyLayoutPatch(
   // Ustawienie mebli: dopasowanie po nazwie z listy (pierwszy jeszcze nieustawiony).
   const items = [...measurements];
   const used = new Set<string>();
-  for (const placement of patch.placements) {
+  const planned = mergeModulePlacements(patch.placements, measurements, transcript);
+  for (const [order, spokenPlacement] of planned.entries()) {
+    const placement = { ...spokenPlacement, label: singularCabinet(spokenPlacement.label) };
     if (placement.wallId !== "island" && !ids.includes(placement.wallId)) continue;
     const candidates = items.filter(
       (item) =>
         item.dimensions &&
         !used.has(item.id) &&
-        normalizeLabel(item.label) === normalizeLabel(placement.label),
+        (normalizeLabel(item.label) === normalizeLabel(placement.label) ||
+          // "Dolna" na liście i "szafki dolne" w ustawieniu to ta sama szafka.
+          normalizeLabel(fullCabinetLabel(item.label)) ===
+            normalizeLabel(fullCabinetLabel(placement.label))),
     );
     const where = {
       wallId: placement.wallId,
       alongMm: placement.alongMm,
       ...(placement.wallId === "island" ? { side: placement.side ?? "kitchen" } : {}),
+      ...(placement.sideAssumedFrom ? { sideAssumedFrom: placement.sideAssumedFrom } : {}),
     };
     const word = (text: string) => normalizeLabel(text).split(" ")[0];
     const loose = normalizeLabel(placement.label).includes(" ")
@@ -941,12 +1523,51 @@ export function applyLayoutPatch(
               labelWords(a.label).length - labelWords(b.label).length,
           )
       : [];
-    const target =
+    // Ta sama nazwa, ale inna szerokość ("szafki dolne 600, 600, 800 pod zlew, 600, 600" i lista
+    // z "Szafka dolna pod zlew" 800): szafka o podanej szerokości, nie pierwsza z tą nazwą.
+    const sameWidth = (item: MeasurementItem) =>
+      placement.widthMm != null && item.dimensions?.widthMm === placement.widthMm;
+    // Szafka z listy o innej szerokości, na którą czeka dalsze ustawienie ("600, 800" i lista
+    // bez jednej 600): nie zabieramy jej — ta szafka powstaje nowa, a z listy weźmie ją następne.
+    const awaited = (item: MeasurementItem | undefined) => {
+      const width = item?.dimensions?.widthMm;
+      if (width == null || placement.widthMm == null || width === placement.widthMm) return false;
+      const later = planned.slice(order + 1).filter((p) => p.widthMm === width).length;
+      const free = items.filter(
+        (other) => other.dimensions?.widthMm === width && !used.has(other.id) && !other.placement,
+      ).length;
+      return later >= free;
+    };
+    const found =
+      candidates.find((item) => !item.placement && sameWidth(item)) ??
+      contained.find(sameWidth) ??
       candidates.find((item) => !item.placement) ??
       candidates[0] ??
       loose[0] ??
       contained[0] ??
       byWidth[0];
+    // "800 pod zlew" przy liście, w której ta szafka to zwykła "Szafka dolna" 800: zlew stoi w niej
+    // (nie powstaje nowa szafka, a ostatnia z listy nie zostaje bez przypisania).
+    const sinkHost =
+      found === undefined && /zlew/iu.test(placement.label) && placement.widthMm != null
+        ? items.find(
+            (item) =>
+              item.dimensions?.widthMm === placement.widthMm &&
+              !used.has(item.id) &&
+              !item.placement &&
+              normalizeLabel(fullCabinetLabel(item.label)) === normalizeLabel("Szafka dolna"),
+          )
+        : undefined;
+    const target = sinkHost ?? (awaited(found) ? undefined : found);
+    // Odwołanie do mebla już ustawionego ("górne nad płytą i zmywarką"): to nie jest przestawienie,
+    // więc nie ruszamy jego miejsca ani kolejności w ciągu.
+    if (
+      target?.placement &&
+      placement.alongMm === null &&
+      placement.wallId === target.placement.wallId &&
+      (placement.widthMm == null || placement.widthMm === target.dimensions?.widthMm)
+    )
+      continue;
     if (!target) {
       // "Narożna, ślepa 1050": drugie słowo to ta sama szafka, nie następna.
       const mate = isBlindWord(placement.label)
@@ -990,9 +1611,13 @@ export function applyLayoutPatch(
     const index = items.indexOf(target);
     // Nazwa z ustawienia ("Zabudowa otwarta") jest dokładniejsza niż "Garderoba" z modelu.
     const renamed =
-      byWidth.includes(target) && !candidates.includes(target) && !loose.includes(target)
-        ? placement.label
-        : target.label;
+      target === sinkHost
+        ? /pod\s+zlew/iu.test(placement.label)
+          ? fullCabinetLabel(placement.label)
+          : "Szafka dolna pod zlew"
+        : byWidth.includes(target) && !candidates.includes(target) && !loose.includes(target)
+          ? placement.label
+          : target.label;
     const fromModel =
       byWidth.includes(target) && !candidates.includes(target) && !loose.includes(target);
     // Garderoba z modelu nie miała głębokości (przyjęta domyślna) — ta z ustawienia jest podana.
@@ -1041,7 +1666,9 @@ export function applyLayoutPatch(
         from < other.placement!.alongMm! + other.dimensions!.widthMm - 0.5 &&
         other.placement!.alongMm! < to - 0.5,
     );
-    if (clash) items[index] = { ...item, placement: { ...spot, alongMm: null } };
+    // Odrzucone położenie zostaje w zapisie: lista "Do zmierzenia" mówi, że aplikacja je pominęła.
+    if (clash)
+      items[index] = { ...item, placement: { ...spot, alongMm: null, droppedAlongMm: from } };
     else blockers.push(item);
   });
   // Szafki bez podanego miejsca stoją w kolejności listy. Ustawione tym nagraniem układamy w takiej
@@ -1122,6 +1749,15 @@ export function parseLayoutFallback(text: string): LayoutPatch | null {
   for (const match of text.matchAll(/ścian\p{L}*\s+([A-D])(?!\p{L})[^\d]{0,12}(\d{3,5})/giu)) {
     patch.walls.push({ id: match[1]!.toUpperCase(), lengthMm: Number(match[2]) });
   }
+  // "Ściana 4200" bez litery: pierwsza to A, druga B (kuchnia w jednym rzędzie to ściana A).
+  if (!patch.walls.length)
+    [...text.matchAll(/ścian\p{L}*\s+(?:ma\s+|d[łl]ugo\p{L}*\s+)?(\d+(?:,\d+)?)(?!\d)/giu)]
+      .slice(0, 4)
+      .forEach((match, index) => {
+        const value = Number(match[1]!.replace(",", "."));
+        const mm = match[1]!.includes(",") ? value * 1000 : value;
+        if (mm >= 100) patch.walls.push({ id: "ABCD"[index]!, lengthMm: Math.round(mm) });
+      });
   const height = text.match(/wysoko\p{L}*\s+(?:pomieszczenia|do sufitu)[^\d]{0,6}(\d{4})/iu)?.[1];
   if (height) patch.heightMm = Number(height);
   const island = text.match(/wysp\p{L}*[^\d]{0,30}(\d{3,5})\s*(?:mm\s*)?(?:na|x|×)\s*(\d{3,4})/iu);

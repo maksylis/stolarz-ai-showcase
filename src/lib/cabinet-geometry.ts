@@ -3,6 +3,7 @@ import {
   BOARD_MM,
   COUNTERTOP_MM,
   COUNTERTOP_OVERHANG_MM,
+  DESK_RAIL_MM,
   FRONT_MM,
   PLINTH_SETBACK_MM,
 } from "./construction";
@@ -10,7 +11,9 @@ import {
   getFronts,
   getInteriorLayout,
   plinthHeight,
+  sideBlendaMm,
   unitSlope,
+  hoodStyle,
   type CabinetUnit,
   type InteriorRect,
 } from "./furniture";
@@ -30,7 +33,17 @@ export type SolidType =
   | "rod"
   | "door"
   | "drawer-front"
-  | "countertop";
+  | "countertop"
+  | "blenda"
+  /** Blenda tylna (trawers) biurka pod blatem. */
+  | "rail"
+  /** Lustro: płyta pod lustro przy ścianie i szkło lustra przed nią. */
+  | "panel"
+  | "mirror"
+  /** Uchwyt frontu — tylko do rysunku 3D (getHandles), nie jest płytą. */
+  | "handle"
+  /** Okap (stal): kominowy cały, w szafce — listwa wysuwana pod drzwiami. Nie jest płytą. */
+  | "hood";
 
 export type Range = [number, number];
 
@@ -125,6 +138,9 @@ export const FRONT_TYPES: readonly SolidType[] = ["door", "drawer-front"];
  * blat tylko nad dolną szafką kuchenną.
  */
 export function getCabinetSolids(unit: CabinetUnit): Solid[] {
+  if (unit.type === "desk") return deskSolids(unit);
+  if (unit.type === "mirror") return mirrorSolids(unit);
+  if (hoodStyle(unit) === "chimney") return chimneyHoodSolids(unit);
   const { widthMm: w, heightMm: h, depthMm: d } = unit.dimensions;
   const plinth = plinthHeight(unit);
   // Wyspa: plecy z płyty 18 mm za korpusem (widoczne od salonu) zamiast HDF w głębokości.
@@ -164,9 +180,14 @@ export function getCabinetSolids(unit: CabinetUnit): Solid[] {
       type: front.type === "drawer" ? "drawer-front" : "door",
       x: [front.xMm, front.xMm + front.widthMm],
       y: [front.yMm, front.yMm + front.heightMm],
-      z: [-FRONT_MM, 0],
+      // Drzwi przesuwne: skrzydło przedniej prowadnicy stoi przed skrzydłem tylnej (z luzem 4 mm).
+      z: front.track === 0 ? [-2 * FRONT_MM - 4, -FRONT_MM - 4] : [-FRONT_MM, 0],
       part: front,
     });
+  }
+  // Okap w szafce: stalowa listwa wysuwana pod drzwiami (widać ją z przodu i w 3D).
+  if (hoodStyle(unit) === "builtin") {
+    solids.push({ type: "hood", x: [BOARD_MM, w - BOARD_MM], y: [0, HOOD_VISOR_MM], z: [-FRONT_MM - 8, d * 0.8] });
   }
   if (unit.countertop) {
     solids.push({
@@ -177,6 +198,68 @@ export function getCabinetSolids(unit: CabinetUnit): Solid[] {
     });
   }
   return underSlope(unit, solids);
+}
+
+/** Wysokość listwy okapu w szafce i daszka okapu kominowego. */
+const HOOD_VISOR_MM = 45;
+const HOOD_CANOPY = { lipMm: 60, bodyMm: 160, depthMm: 500, chimneyMm: 260 };
+
+/**
+ * Okap kominowy w obrysie miejsca z pomiaru: płaski daszek na dole (głębszy niż szafki wiszące),
+ * nad nim korpus i komin do góry obrysu. Sprzęt AGD — żadnych płyt do cięcia.
+ */
+function chimneyHoodSolids(unit: CabinetUnit): Solid[] {
+  const { widthMm: w, heightMm: h, depthMm: d } = unit.dimensions;
+  const lip = Math.min(HOOD_CANOPY.lipMm, h);
+  const body = Math.min(lip + HOOD_CANOPY.bodyMm, h);
+  const front = Math.min(0, d - HOOD_CANOPY.depthMm);
+  const chimney = Math.min(HOOD_CANOPY.chimneyMm, w * 0.5);
+  const solids: Solid[] = [
+    { type: "hood", x: [0, w], y: [0, lip], z: [front, d] },
+  ];
+  if (body > lip) solids.push({ type: "hood", x: [w * 0.08, w * 0.92], y: [lip, body], z: [Math.max(front, d - 340), d] });
+  if (h > body) solids.push({ type: "hood", x: [(w - chimney) / 2, (w + chimney) / 2], y: [body, h], z: [d - 240, d] });
+  return solids;
+}
+
+/** Lustro: płyta 18 mm przy ścianie, a przed nią szkło (reszta głębokości, zwykle 4 mm). */
+function mirrorSolids(unit: CabinetUnit): Solid[] {
+  const { widthMm: w, heightMm: h, depthMm: d } = unit.dimensions;
+  const glass = Math.max(1, d - BOARD_MM);
+  return [
+    { type: "mirror", x: [0, w], y: [0, h], z: [0, glass] },
+    { type: "panel", x: [0, w], y: [0, h], z: [glass, Math.max(glass + 1, d)] },
+  ];
+}
+
+/**
+ * Biurko z płyty: blat na całą szerokość i głębokość (w podanej wysokości), dwa pełne boki pod
+ * blatem i blenda tylna (trawers) przy ścianie. Bez dna, pleców i cokołu — pod blatem jest
+ * miejsce na nogi. Szuflady ("z jedną szufladą") podwieszone pod blatem przy prawym boku, obok
+ * przegroda wisząca; czoła wpuszczone w lico blatu (nie wystają przed biurko).
+ */
+function deskSolids(unit: CabinetUnit): Solid[] {
+  const { widthMm: w, heightMm: h, depthMm: d } = unit.dimensions;
+  const under = h - BOARD_MM;
+  const rail = Math.min(DESK_RAIL_MM, under / 2);
+  const inner: Range = [0, d - BOARD_MM];
+  const drawers = getInteriorLayout(unit).flatMap((part): Solid[] => {
+    const x: Range = [part.xMm, part.xMm + part.widthMm];
+    const y: Range = [part.yMm, part.yMm + part.heightMm];
+    if (part.type === "divider") return [{ type: "divider", x, y, z: inner, part }];
+    if (part.type !== "drawer") return [];
+    return [
+      { type: "drawer", x, y, z: [FRONT_MM, inner[1]], part },
+      { type: "drawer-front", x, y, z: [0, FRONT_MM], part },
+    ];
+  });
+  return [
+    { type: "side", edge: "left", x: [0, BOARD_MM], y: [0, under], z: [0, d] },
+    { type: "rail", x: [BOARD_MM, w - BOARD_MM], y: [under - rail, under], z: [d - BOARD_MM, d] },
+    ...drawers,
+    { type: "top", x: [0, w], y: [under, h], z: [0, d] },
+    { type: "side", edge: "right", x: [w - BOARD_MM, w], y: [0, under], z: [0, d] },
+  ];
 }
 
 /**
@@ -244,12 +327,36 @@ export function unitOutline(unit: CabinetUnit): Point[] {
 const deepest = (units: CabinetUnit[]) =>
   Math.max(1, ...units.map((unit) => unit.dimensions.depthMm));
 
-/** Bryły wszystkich mebli w jednym układzie; płytsze korpusy dosunięte do ściany. */
-export function getWorldSolids(units: CabinetUnit[]): WorldSolid[] {
+/**
+ * Blendy boczne szafy we wnęce, w mm mebla: przed licem, po obu stronach korpusu
+ * (lewa ma x < 0). Pod skosem blenda przy niskim boku kończy się na jego wysokości.
+ * Te same wymiary rozstawia layout-placement w widoku pomieszczenia.
+ */
+export function sideBlendaSolids(unit: CabinetUnit): Solid[] {
+  const size = sideBlendaMm(unit);
+  if (!size) return [];
+  const { widthMm: w, heightMm: h } = unit.dimensions;
+  const slope = unit.dimensions.slope;
+  const top = (side: "left" | "right") => (slope && slope.side === side ? slope.lowHeightMm : h);
+  return [
+    { type: "blenda", x: [-size, 0], y: [0, top("left")], z: [-FRONT_MM, 0], edge: "left" },
+    { type: "blenda", x: [w, w + size], y: [0, top("right")], z: [-FRONT_MM, 0], edge: "right" },
+  ];
+}
+
+/**
+ * Bryły wszystkich mebli w jednym układzie; płytsze korpusy dosunięte do ściany.
+ * `sideBlendas`: z blendami bocznymi (pojedynczy mebel — w pomieszczeniu stawia je rozstaw ścian).
+ */
+export function getWorldSolids(
+  units: CabinetUnit[],
+  { sideBlendas = false }: { sideBlendas?: boolean } = {},
+): WorldSolid[] {
   const wall = deepest(units);
   return units.flatMap((unit, unitIndex) => {
     const shift = wall - unit.dimensions.depthMm;
-    return getCabinetSolids(unit).map((solid) => ({
+    const own = getCabinetSolids(unit);
+    return (sideBlendas ? [...own, ...sideBlendaSolids(unit)] : own).map((solid) => ({
       ...solid,
       unitId: unit.id,
       unitIndex,
@@ -264,8 +371,8 @@ export function getWorldSolids(units: CabinetUnit[]): WorldSolid[] {
 }
 
 /** Obrys całej zabudowy: szerokość, wysokość z blatem, głębokość korpusów (bez frontów). */
-export function cabinetBounds(units: CabinetUnit[]) {
-  const solids = getWorldSolids(units);
+export function cabinetBounds(units: CabinetUnit[], options: { sideBlendas?: boolean } = {}) {
+  const solids = getWorldSolids(units, options);
   return {
     widthMm: Math.max(1, ...solids.map((solid) => solid.x[1])),
     heightMm: Math.max(1, ...solids.map((solid) => solid.y[1])),
@@ -312,4 +419,44 @@ export function visibleIn3d(solid: Solid, open: boolean): boolean {
 /** Elementy widoku z przodu (otwarty mebel): bez pleców i frontów. */
 export function visibleInElevation(solid: Solid): boolean {
   return solid.type !== "back" && !FRONT_TYPES.includes(solid.type);
+}
+
+/** Uchwyt: listwa 160 mm (drzwi pionowo, szuflady poziomo), 12 mm, odstaje 25 mm od frontu. */
+const HANDLE = { lengthMm: 160, thickMm: 12, standOffMm: 25, edgeMm: 50 };
+
+/**
+ * Uchwyty frontów do rysunku 3D (tylko wygląd: nie są płytą, więc nie trafiają do zestawienia ani
+ * do cięć pod skosem). Drzwi: pionowo przy krawędzi bez zawiasów — w szafce dolnej u góry,
+ * w wiszącej u dołu, w wysokiej na wysokości ręki; szuflady: poziomo pośrodku, u góry czoła.
+ * Drzwi przesuwne i zabudowa otwarta bez uchwytów.
+ */
+export function getHandles(unit: CabinetUnit): Solid[] {
+  // Okap nie ma uchwytu (to urządzenie, nie szafka z drzwiami).
+  if (unit.open || unit.slidingDoors || /okap/iu.test(unit.label)) return [];
+  const z: Range = [-FRONT_MM - HANDLE.standOffMm, -FRONT_MM];
+  const half = HANDLE.lengthMm / 2;
+  const t = HANDLE.thickMm;
+  return getFronts(unit).flatMap((front): Solid[] => {
+    if (front.track !== undefined) return [];
+    const x0 = front.xMm;
+    const x1 = front.xMm + front.widthMm;
+    const y0 = front.yMm;
+    const y1 = front.yMm + front.heightMm;
+    if (front.type === "drawer") {
+      const cx = (x0 + x1) / 2;
+      const y = Math.max(y0 + t, y1 - HANDLE.edgeMm);
+      return [{ type: "handle", x: [cx - half, cx + half], y: [y - t, y], z }];
+    }
+    if (front.type !== "door") return [];
+    const x = front.hinge === "right" ? x0 + HANDLE.edgeMm : x1 - HANDLE.edgeMm - t;
+    const length = Math.min(HANDLE.lengthMm, front.heightMm - 2 * HANDLE.edgeMm);
+    if (length < 40) return [];
+    const yTop =
+      unit.kind === "upper"
+        ? y0 + HANDLE.edgeMm + length
+        : front.heightMm > 1200
+          ? Math.min(y1 - HANDLE.edgeMm, 1100 + length / 2)
+          : y1 - HANDLE.edgeMm;
+    return [{ type: "handle", x: [x, x + t], y: [yTop - length, yTop], z }];
+  });
 }

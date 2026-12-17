@@ -1,0 +1,188 @@
+{
+  "source": "dziennik testu 2026-12-16 (test 14)",
+  "spoken": "Szafa ma drzwi przesuwne. Obok biurka po lewej regał 600, wysokość 2000.",
+  "before": {
+    "id": "pomiar-4e9d9328-b6cc-48fa-b86d-a790f68c79c4",
+    "measurementMode": "room",
+    "title": "Pokój",
+    "address": "test 14",
+    "floorPlanType": "kitchen",
+    "lastEdited": "Ostatnia edycja: przed chwilą",
+    "transcript": "Pokój dziecka, ściana A 3200, ściana B 2800, wysokość 2600. Na A drzwi 800, 200 od lewej, otwierane do środka, zawiasy z lewej. Na A od prawej szafa 1200 do sufitu, głębokość 600. Na B okno 1400 na środku, dół okna 850. Pod oknem biurko 1400, wysokość 760.",
+    "parsedTranscript": "Pokój dziecka, ściana A 3200, ściana B 2800, wysokość 2600. Na A drzwi 800, 200 od lewej, otwierane do środka, zawiasy z lewej. Na A od prawej szafa 1200 do sufitu, głębokość 600. Na B okno 1400 na środku, dół okna 850. Pod oknem biurko 1400, wysokość 760.",
+    "measurements": [
+      {
+        "placement": {
+          "wallId": "A",
+          "alongMm": 200
+        },
+        "id": "szafa",
+        "label": "Szafa",
+        "valueMm": 2600,
+        "dimensions": {
+          "heightMm": 2600,
+          "widthMm": 1200,
+          "depthMm": 600
+        }
+      },
+      {
+        "placement": {
+          "wallId": "B",
+          "alongMm": 700
+        },
+        "assumedDepth": true,
+        "id": "biurko",
+        "label": "Biurko",
+        "valueMm": 760,
+        "dimensions": {
+          "heightMm": 760,
+          "widthMm": 1400,
+          "depthMm": 600
+        }
+      }
+    ],
+    "layout": {
+      "walls": [
+        {
+          "id": "A",
+          "lengthMm": 3200
+        },
+        {
+          "id": "B",
+          "lengthMm": 2800
+        }
+      ],
+      "cornersDeg": [
+        90
+      ],
+      "closed": false,
+      "firstWall": "lewa",
+      "heightMm": 2600,
+      "ceilingSlope": null,
+      "openings": [
+        {
+          "id": "door-mxqmk228-0",
+          "kind": "door",
+          "wallId": "A",
+          "alongMm": 200,
+          "widthMm": 800,
+          "heightMm": null,
+          "bottomMm": 0,
+          "hinge": "left",
+          "opensInward": true,
+          "frameMm": 0,
+          "sill": null,
+          "revealMm": null,
+          "counterInNiche": false
+        },
+        {
+          "id": "window-mxqmk229-1",
+          "kind": "window",
+          "wallId": "B",
+          "alongMm": 700,
+          "widthMm": 1400,
+          "heightMm": 1400,
+          "bottomMm": 850,
+          "hinge": "left",
+          "opensInward": true,
+          "frameMm": 0,
+          "sill": null,
+          "revealMm": null,
+          "counterInNiche": false,
+          "assumedHeights": true,
+          "assumedHeight": true
+        }
+      ],
+      "installations": [],
+      "island": null,
+      "deviations": []
+    },
+    "photos": [],
+    "redFlags": []
+  },
+  "parsed": {
+    "ok": true,
+    "data": [
+      {
+        "placement": {
+          "wallId": "A",
+          "alongMm": 200
+        },
+        "id": "szafa",
+        "label": "Szafa",
+        "valueMm": 2600,
+        "dimensions": {
+          "heightMm": 2600,
+          "widthMm": 1200,
+          "depthMm": 600
+        }
+      },
+      {
+        "placement": {
+          "wallId": "B",
+          "alongMm": 700
+        },
+        "assumedDepth": true,
+        "id": "biurko",
+        "label": "Biurko",
+        "valueMm": 760,
+        "dimensions": {
+          "heightMm": 760,
+          "widthMm": 1400,
+          "depthMm": 600
+        }
+      },
+      {
+        "id": "rega",
+        "label": "Regał",
+        "valueMm": 2000,
+        "dimensions": {
+          "heightMm": 2000,
+          "widthMm": 600,
+          "depthMm": 350
+        },
+        "assumedDepth": true
+      }
+    ]
+  },
+  "layoutPatch": {
+    "shape": null,
+    "walls": [],
+    "cornersDeg": [],
+    "heightMm": null,
+    "ceilingSlope": null,
+    "openings": [],
+    "installations": [],
+    "island": null,
+    "deviations": [],
+    "placements": [
+      {
+        "label": "Szafa",
+        "wallId": "A",
+        "alongMm": null,
+        "side": null,
+        "widthMm": null,
+        "heightMm": null,
+        "depthMm": null
+      },
+      {
+        "label": "Biurko",
+        "wallId": "A",
+        "alongMm": null,
+        "side": null,
+        "widthMm": null,
+        "heightMm": null,
+        "depthMm": null
+      },
+      {
+        "label": "Regał",
+        "wallId": "A",
+        "alongMm": null,
+        "side": null,
+        "widthMm": 600,
+        "heightMm": 2000,
+        "depthMm": null
+      }
+    ]
+  }
+}

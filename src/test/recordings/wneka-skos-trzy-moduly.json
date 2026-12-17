@@ -1,0 +1,74 @@
+{
+  "title": "Wnęka ze skosem: model mebli zwraca samą wnękę, bez szafy; \"plędy\" zamiast \"blendy\"",
+  "expect": {
+    "walls": {
+      "A": 600,
+      "B": 2460,
+      "C": 600
+    },
+    "roomHeightMm": 2600,
+    "ceilingSlope": {
+      "wallId": "C",
+      "lowHeightMm": 2200,
+      "widthMm": 2460
+    },
+    "units": [
+      "B:floor 30+2400"
+    ],
+    "widths": {
+      "B:floor": [
+        2400
+      ]
+    },
+    "labels": [
+      "Szafa wnękowa"
+    ],
+    "noFlags": [
+      "Nietypowy kąt skosu"
+    ],
+    "noTodo": [
+      "Strona opadania skosu (przyjęta)"
+    ]
+  },
+  "at": "2026-12-03T17:53:45.436Z",
+  "screen": "pomiar",
+  "text": "Wnęka szerokość 2460, wysokość od lewej 2600, od prawej 2200 bo jest skos. Szafa z trzech modułów po 800, plędy po bokach po 30.",
+  "spoken": "Wnęka szerokość 2460, wysokość od lewej 2600, od prawej 2200 bo jest skos. Szafa z trzech modułów po 800, plędy po bokach po 30.",
+  "isAppended": false,
+  "before": {
+    "id": "pomiar-014505e0-2848-45cf-9756-cfa5f0ff7848",
+    "measurementMode": "room",
+    "title": "Wnęka skos",
+    "address": "test",
+    "floorPlanType": "wardrobe",
+    "lastEdited": "Ostatnia edycja: przed chwilą",
+    "transcript": "Wnęka szerokość 2460, wysokość od lewej 2600, od prawej 2200 bo jest skos. Szafa z trzech modułów po 800, plędy po bokach po 30.",
+    "measurements": [],
+    "photos": [],
+    "redFlags": []
+  },
+  "parsed": {
+    "ok": true,
+    "data": [
+      {
+        "id": "wneka",
+        "label": "Wnęka",
+        "valueMm": 2600,
+        "dimensions": {
+          "heightMm": 2600,
+          "widthMm": 2460,
+          "depthMm": 600,
+          "slope": {
+            "lowHeightMm": 2200,
+            "side": "right",
+            "flatWidthMm": 0,
+            "input": "heights",
+            "sideAssumed": true
+          }
+        },
+        "assumedDepth": true
+      }
+    ]
+  },
+  "layoutPatch": null
+}

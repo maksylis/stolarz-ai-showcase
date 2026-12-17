@@ -1,0 +1,270 @@
+{
+  "title": "Kuchnia we wnęce: model sam policzył położenia od lewej (600, 1200, 1800, 2600) (nagranie 2026-12-04 15:26)",
+  "expect": {
+    "walls": {
+      "A": 3400,
+      "B": 1800
+    },
+    "roomHeightMm": 2600,
+    "ceilingSlope": null,
+    "units": [
+      "A:floor 0+600",
+      "A:floor 600+800",
+      "A:floor 1400+600",
+      "A:floor 2000+800",
+      "A:floor 2800+600",
+      "A:upper 600+550",
+      "A:upper 1150+550",
+      "A:upper 1700+550",
+      "A:upper 2250+550"
+    ],
+    "noFlags": ["Zabudowa dłuższa niż ściana A", "Wolne miejsce przy narożniku"],
+    "openings": [
+      {
+        "kind": "window",
+        "wallId": "B",
+        "widthMm": 1200,
+        "bottomMm": 900
+      }
+    ],
+    "installations": [
+      {
+        "kind": "radiator",
+        "wallId": "B",
+        "alongMm": 400
+      }
+    ],
+    "todo": ["Wysokość okna (przyjęto 1400)"],
+    "noTodo": ["Dół i wysokość okna (przyjęto 900 / 1400)", "Dół okna (przyjęto 900)"]
+  },
+  "at": "2026-12-04T15:26:58.370Z",
+  "screen": "pomiar",
+  "text": "Kuchnia prosta we wnęce, ściana A 3400, ściana B 1800, wysokość 2600. Na ścianie A od lewej: słupek 600 wysoki na 2100, szafka dolna 800, szafka dolna 600, szafka pod zlew 800 i szafka dolna 600. Nad szafkami od 600 do 2800 ciąg szafek wiszących. Na ścianie B okno na 300 od lewej, szerokość 1200, dół okna 900, a pod oknem grzejnik na 400 od lewej, szerokość 1000, wysokość 600. Pion gazowy na ścianie A na 150 od lewej.",
+  "spoken": "Kuchnia prosta we wnęce, ściana A 3400, ściana B 1800, wysokość 2600. Na ścianie A od lewej: słupek 600 wysoki na 2100, szafka dolna 800, szafka dolna 600, szafka pod zlew 800 i szafka dolna 600. Nad szafkami od 600 do 2800 ciąg szafek wiszących. Na ścianie B okno na 300 od lewej, szerokość 1200, dół okna 900, a pod oknem grzejnik na 400 od lewej, szerokość 1000, wysokość 600. Pion gazowy na ścianie A na 150 od lewej.",
+  "isAppended": false,
+  "before": {
+    "id": "pomiar-test2",
+    "measurementMode": "room",
+    "title": "Kuchnia wnęka",
+    "address": "test 2",
+    "floorPlanType": "wardrobe",
+    "lastEdited": "Ostatnia edycja: przed chwilą",
+    "transcript": "Kuchnia prosta we wnęce, ściana A 3400, ściana B 1800, wysokość 2600. Na ścianie A od lewej: słupek 600 wysoki na 2100, szafka dolna 800, szafka dolna 600, szafka pod zlew 800 i szafka dolna 600. Nad szafkami od 600 do 2800 ciąg szafek wiszących. Na ścianie B okno na 300 od lewej, szerokość 1200, dół okna 900, a pod oknem grzejnik na 400 od lewej, szerokość 1000, wysokość 600. Pion gazowy na ścianie A na 150 od lewej.",
+    "measurements": [],
+    "photos": [],
+    "redFlags": []
+  },
+  "parsed": {
+    "ok": true,
+    "data": [
+      {
+        "id": "kuchnia",
+        "label": "Kuchnia",
+        "dimensions": {
+          "heightMm": 2600,
+          "widthMm": 3400,
+          "depthMm": 600
+        },
+        "valueMm": 2600,
+        "assumedDepth": true
+      },
+      {
+        "id": "s-upek",
+        "label": "Słupek",
+        "dimensions": {
+          "heightMm": 2100,
+          "widthMm": 600,
+          "depthMm": 560
+        },
+        "valueMm": 2100,
+        "assumedDepth": true
+      },
+      {
+        "id": "szafka-dolna",
+        "label": "Szafka dolna",
+        "dimensions": {
+          "heightMm": 820,
+          "widthMm": 800,
+          "depthMm": 560
+        },
+        "valueMm": 820,
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": ["widthMm"]
+      },
+      {
+        "id": "szafka-dolna-2",
+        "label": "Szafka dolna",
+        "dimensions": {
+          "heightMm": 820,
+          "widthMm": 600,
+          "depthMm": 560
+        },
+        "valueMm": 820,
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": ["widthMm"]
+      },
+      {
+        "id": "szafka-pod-zlew",
+        "label": "Szafka pod zlew",
+        "dimensions": {
+          "heightMm": 820,
+          "widthMm": 800,
+          "depthMm": 560
+        },
+        "valueMm": 820,
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": ["widthMm"]
+      },
+      {
+        "id": "szafka-dolna-3",
+        "label": "Szafka dolna",
+        "dimensions": {
+          "heightMm": 820,
+          "widthMm": 600,
+          "depthMm": 560
+        },
+        "valueMm": 820,
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": ["widthMm"]
+      },
+      {
+        "id": "grzejnik",
+        "label": "Grzejnik",
+        "valueMm": 600,
+        "dimensions": {
+          "heightMm": 600,
+          "widthMm": 1000,
+          "depthMm": 400
+        }
+      }
+    ]
+  },
+  "layoutPatch": {
+    "shape": null,
+    "walls": [
+      {
+        "id": "A",
+        "lengthMm": 3400
+      },
+      {
+        "id": "B",
+        "lengthMm": 1800
+      }
+    ],
+    "cornersDeg": [],
+    "heightMm": 2600,
+    "ceilingSlope": null,
+    "openings": [
+      {
+        "kind": "window",
+        "wallId": "B",
+        "alongMm": 300,
+        "widthMm": 1200,
+        "heightMm": null,
+        "bottomMm": 900,
+        "sillTopMm": null,
+        "sillThicknessMm": null,
+        "sillProjectionMm": null,
+        "sillSideOverhangMm": null,
+        "hinge": null,
+        "opensInward": null,
+        "frameMm": null,
+        "centered": null,
+        "fromFloor": null
+      }
+    ],
+    "installations": [
+      {
+        "kind": "radiator",
+        "wallId": "B",
+        "alongMm": 400,
+        "heightMm": null,
+        "floorFromWallMm": null,
+        "protrudeMm": null,
+        "widthMm": 1000,
+        "sizeHeightMm": 600,
+        "diameterMm": null,
+        "toAlongMm": null,
+        "toHeightMm": null,
+        "underWindow": true
+      },
+      {
+        "kind": "riser",
+        "wallId": "A",
+        "alongMm": 150,
+        "heightMm": null,
+        "floorFromWallMm": null,
+        "protrudeMm": null,
+        "widthMm": null,
+        "sizeHeightMm": null,
+        "diameterMm": null,
+        "toAlongMm": null,
+        "toHeightMm": null,
+        "underWindow": null,
+        "gas": true
+      }
+    ],
+    "island": null,
+    "deviations": [],
+    "placements": [
+      {
+        "label": "Słupek",
+        "wallId": "A",
+        "alongMm": null,
+        "side": null,
+        "widthMm": 600,
+        "heightMm": 2100,
+        "depthMm": null
+      },
+      {
+        "label": "Szafka dolna",
+        "wallId": "A",
+        "alongMm": 600,
+        "side": null,
+        "widthMm": 800,
+        "heightMm": null,
+        "depthMm": null
+      },
+      {
+        "label": "Szafka dolna",
+        "wallId": "A",
+        "alongMm": 1200,
+        "side": null,
+        "widthMm": 600,
+        "heightMm": null,
+        "depthMm": null
+      },
+      {
+        "label": "Szafka pod zlew",
+        "wallId": "A",
+        "alongMm": 1800,
+        "side": null,
+        "widthMm": 800,
+        "heightMm": null,
+        "depthMm": null
+      },
+      {
+        "label": "Szafka dolna",
+        "wallId": "A",
+        "alongMm": 2600,
+        "side": null,
+        "widthMm": 600,
+        "heightMm": null,
+        "depthMm": null
+      },
+      {
+        "label": "Ciąg szafek wiszących",
+        "wallId": "A",
+        "alongMm": 600,
+        "side": null,
+        "widthMm": null,
+        "heightMm": null,
+        "depthMm": null
+      }
+    ]
+  }
+}

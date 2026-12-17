@@ -409,7 +409,7 @@ describe("a crooked wall after the run", () => {
     const toMeasure = missingDimensions({ measurements: before }).map(
       (x) => `${x.text} — ${x.where}`,
     );
-    expect(toMeasure).toEqual(["Głębokość (przyjęta domyślna) — Szafka dolna (×2)"]);
+    expect(toMeasure).toEqual(["Głębokość (przyjęta domyślna) — Szafka dolna 01, 02"]);
   });
 });
 

@@ -1,0 +1,177 @@
+{
+  "title": "Łazienka (zdanie 7, po stolarsku): \"ściana A, metr 80\" to 1800 (model dał 800 i pominął ścianę), \"na metr od lewej\" to 1000, woda \"na 90 i 110 od lewej, wysokość 60\" w cm; szafka pod umywalkę w osi odpływu (2026-12-03)",
+  "expect": {
+    "walls": {
+      "A": 1800
+    },
+    "roomHeightMm": null,
+    "ceilingSlope": null,
+    "units": [
+      "A:floor 600+800"
+    ],
+    "widths": {
+      "A:floor": [
+        800
+      ]
+    },
+    "installations": [
+      {
+        "kind": "waste",
+        "wallId": "A",
+        "alongMm": 1000,
+        "heightMm": 550
+      },
+      {
+        "kind": "water",
+        "wallId": "A",
+        "alongMm": 900,
+        "heightMm": 600
+      },
+      {
+        "kind": "water",
+        "wallId": "A",
+        "alongMm": 1100,
+        "heightMm": 600
+      }
+    ],
+    "flags": [
+      "Kanalizacja za szafką — otwór w plecach",
+      "Przyłącze wody za szafką — otwór w plecach"
+    ],
+    "noTodo": [
+      "Położenie od lewej (przyjęto 400)"
+    ]
+  },
+  "at": "2026-12-03T21:49:06.683Z",
+  "screen": "pomiar",
+  "text": "Łazienka, ściana A, metr 80, szafka pod umywalkę 80, głęboka 45, wysoka 65, odpływ na metr od lewej na wysokości 55, woda zimna i ciepła na 90 i 110 od lewej, wysokość 60.",
+  "spoken": "Łazienka, ściana A, metr 80, szafka pod umywalkę 80, głęboka 45, wysoka 65, odpływ na metr od lewej na wysokości 55, woda zimna i ciepła na 90 i 110 od lewej, wysokość 60.",
+  "isAppended": false,
+  "before": {
+    "id": "pomiar-c2987cfd-a93a-4183-8e06-6b26d44a43fc",
+    "measurementMode": "room",
+    "title": "Łazienka",
+    "address": "test",
+    "floorPlanType": "kitchen",
+    "lastEdited": "Ostatnia edycja: przed chwilą",
+    "transcript": "Łazienka, ściana A, metr 80, szafka pod umywalkę 80, głęboka 45, wysoka 65, odpływ na metr od lewej na wysokości 55, woda zimna i ciepła na 90 i 110 od lewej, wysokość 60.",
+    "measurements": [],
+    "photos": [],
+    "redFlags": []
+  },
+  "parsed": {
+    "ok": true,
+    "data": [
+      {
+        "id": "sciana-a",
+        "label": "Ściana A",
+        "valueMm": 800,
+        "room": {
+          "kind": "sciana",
+          "role": "szerokosc",
+          "element": "sciana-A",
+          "wall": null
+        }
+      },
+      {
+        "id": "szafka-pod-umywalke",
+        "label": "Szafka pod umywalkę",
+        "valueMm": 650,
+        "dimensions": {
+          "heightMm": 650,
+          "widthMm": 800,
+          "depthMm": 450
+        }
+      },
+      {
+        "id": "woda-zimna",
+        "label": "Woda zimna",
+        "valueMm": 0,
+        "size": "90",
+        "room": {
+          "kind": "gniazdko",
+          "role": "odleglosc",
+          "element": "woda-zimna",
+          "wall": null
+        }
+      },
+      {
+        "id": "woda-ciep-a",
+        "label": "Woda ciepła",
+        "valueMm": 0,
+        "size": "110",
+        "room": {
+          "kind": "gniazdko",
+          "role": "odleglosc",
+          "element": "woda-ciepla",
+          "wall": null
+        }
+      }
+    ]
+  },
+  "layoutPatch": {
+    "shape": null,
+    "walls": [],
+    "cornersDeg": [],
+    "heightMm": null,
+    "ceilingSlope": null,
+    "openings": [],
+    "installations": [
+      {
+        "kind": "waste",
+        "wallId": "A",
+        "alongMm": null,
+        "heightMm": 55,
+        "floorFromWallMm": null,
+        "protrudeMm": null,
+        "widthMm": null,
+        "sizeHeightMm": null,
+        "diameterMm": null,
+        "toAlongMm": null,
+        "toHeightMm": null,
+        "underWindow": null
+      },
+      {
+        "kind": "water",
+        "wallId": "A",
+        "alongMm": 90,
+        "heightMm": null,
+        "floorFromWallMm": null,
+        "protrudeMm": null,
+        "widthMm": null,
+        "sizeHeightMm": null,
+        "diameterMm": null,
+        "toAlongMm": null,
+        "toHeightMm": null,
+        "underWindow": null
+      },
+      {
+        "kind": "water",
+        "wallId": "A",
+        "alongMm": 110,
+        "heightMm": null,
+        "floorFromWallMm": null,
+        "protrudeMm": null,
+        "widthMm": null,
+        "sizeHeightMm": null,
+        "diameterMm": null,
+        "toAlongMm": null,
+        "toHeightMm": null,
+        "underWindow": null
+      }
+    ],
+    "island": null,
+    "deviations": [],
+    "placements": [
+      {
+        "label": "szafka pod umywalkę",
+        "wallId": "A",
+        "alongMm": null,
+        "side": null,
+        "widthMm": 800,
+        "heightMm": 650,
+        "depthMm": 450
+      }
+    ]
+  }
+}

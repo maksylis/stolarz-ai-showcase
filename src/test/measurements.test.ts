@@ -2,7 +2,6 @@ import { beforeEach, describe, expect, it } from "vitest";
 import {
   analyzeRedFlags,
   createMeasurementProject,
-  DEFAULT_PROJECTS,
   loadProjects,
   parseDictatedMeasurements,
   saveProjects,
@@ -12,23 +11,11 @@ import {
 describe("measurement project state", () => {
   beforeEach(() => {
     window.localStorage.clear();
-    window.localStorage.setItem("stolarz_pomiary_kitchen_restored_v1", "done");
   });
 
-  it("provides distinct kitchen and wardrobe measurements", () => {
-    expect(DEFAULT_PROJECTS[0]?.measurements.map((item) => [item.label, item.valueMm])).toEqual([
-      ["Ściana lewa", 2645],
-      ["Okno", 820],
-      ["Parapet", 860],
-      ["Gniazdko", 420],
-    ]);
-    expect(DEFAULT_PROJECTS[1]?.floorPlanType).toBe("wardrobe");
-    expect(DEFAULT_PROJECTS[1]?.measurements.map((item) => [item.label, item.valueMm])).toEqual([
-      ["Szerokość wnęki", 2400],
-      ["Wysokość", 2650],
-      ["Głębokość", 620],
-      ["Cokół", 100],
-    ]);
+  it("starts with an empty list instead of sample projects", () => {
+    expect(loadProjects()).toEqual([]);
+    expect(window.localStorage.getItem("stolarz_pomiary_projects_v1")).toBeNull();
   });
 
   it("persists and reloads each project's own measurements and photos", () => {
@@ -54,19 +41,19 @@ describe("measurement project state", () => {
     expect(project.photos).toEqual([]);
   });
 
-  it("restores Kuchnia Mokotowska once without resurrecting later deletions", () => {
-    const wardrobe = DEFAULT_PROJECTS[1];
-    if (!wardrobe) throw new Error("Missing wardrobe fixture");
-    window.localStorage.removeItem("stolarz_pomiary_kitchen_restored_v1");
-    saveProjects([wardrobe]);
-
-    const restored = loadProjects();
-    expect(restored[0]?.title).toBe("Kuchnia Mokotowska");
-    expect(restored[0]?.address).toBe("ul. Mokotowska 27");
-    expect(restored[0]?.measurements).toHaveLength(4);
-
-    saveProjects([wardrobe]);
-    expect(loadProjects().some((project) => project.id === "kuchnia-mokotowska")).toBe(false);
+  it("removes the old sample projects from storage and keeps the user's own", () => {
+    const own = createMeasurementProject("Szafa testowa", "ul. Testowa 4", "szafa-test");
+    window.localStorage.setItem(
+      "stolarz_pomiary_projects_v1",
+      JSON.stringify([
+        { id: "kuchnia-mokotowska", title: "Kuchnia Mokotowska", measurements: [] },
+        own,
+        { id: "szafa-wilanow", title: "Szafa Wilanów", icon: "wardrobe", measurements: [] },
+      ]),
+    );
+    expect(loadProjects().map((project) => project.id)).toEqual(["szafa-test"]);
+    const stored = JSON.parse(window.localStorage.getItem("stolarz_pomiary_projects_v1") ?? "[]");
+    expect(stored.map((project: { id: string }) => project.id)).toEqual(["szafa-test"]);
   });
 });
 
@@ -104,7 +91,12 @@ describe("measurement parsing and validation", () => {
 
 describe("dynamic Red Flags audit", () => {
   it("flags a 420 mm outlet, non-modular 2645 mm wall, and 860 mm sill", () => {
-    const warnings = analyzeRedFlags(DEFAULT_PROJECTS[0]?.measurements ?? []);
+    const warnings = analyzeRedFlags([
+      { id: "sciana-lewa", label: "Ściana lewa", valueMm: 2645 },
+      { id: "okno", label: "Okno", valueMm: 820 },
+      { id: "parapet", label: "Parapet", valueMm: 860 },
+      { id: "gniazdko", label: "Gniazdko", valueMm: 420 },
+    ]);
     expect(
       warnings.some(
         // Gniazdko nisko to ostrzeżenie (pod płytę i piekarnik to normalne miejsce), nie błąd.

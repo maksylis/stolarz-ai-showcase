@@ -3,6 +3,9 @@ import {
   COUNTERTOP_MM,
   DEFAULT_DRAWER_MM,
   DEFAULT_SHELF_SPACING_MM,
+  DESK_DRAWER_MM,
+  DESK_DRAWER_WIDTH_MM,
+  DESK_RAIL_MM,
   MIN_HANGING_MM,
   MIN_SECTION_MM,
   MIN_SLOPE_PIECE_MM,
@@ -13,7 +16,7 @@ import {
   UPPER_DEFAULT_BOTTOM_MM,
   UPPER_GAP_MM,
 } from "./construction";
-import { furnitureSpec, type FurnitureType } from "./furniture-type";
+import { furnitureSpec, MIRROR_BOTTOM_MM, type FurnitureType } from "./furniture-type";
 import { explicitCountertop, isKitchenProject } from "./kitchen-context";
 import { freeX, type WallRect } from "./wall-fit";
 
@@ -50,6 +53,10 @@ export interface CabinetUnit {
   blindFrontMm?: number;
   /** Zabudowa otwarta (regał, garderoba bez drzwi): bez frontów. */
   open?: boolean;
+  /** Drzwi przesuwne: skrzydła na prowadnicach, bez zawiasów. */
+  slidingDoors?: boolean;
+  /** Liczba skrzydeł przesuwnych podana głosem lub ręcznie. */
+  slidingPanels?: number;
   /** Nierówności zmierzone na szerokości mebla. */
   deviations?: ItemDeviation[];
   interior: CabinetInterior;
@@ -68,8 +75,18 @@ export interface InteriorRect {
   rod?: { column: number; index: number; fixed: boolean };
   /** Półka lub drążek skrócony pod skosem: pełna szerokość sekcji przed skróceniem. */
   fullWidthMm?: number;
-  /** Tylko drzwi: strona zawiasów. */
+  /** Tylko drzwi: strona zawiasów (drzwi uchylne). */
   hinge?: "left" | "right";
+  /** Tylko drzwi przesuwne: numer prowadnicy (0 — przednia, 1 — tylna). */
+  track?: 0 | 1;
+}
+
+/** Blendy boczne szafy we wnęce ("po bokach blendy po 30"): szerokość jednej, 0 gdy ich nie ma. */
+export function sideBlendaMm(unit: CabinetUnit): number {
+  const size = Number(
+    unit.interior.details?.find((detail) => /blend\p{L}*\s+boczn/iu.test(detail.name))?.size,
+  );
+  return size > 0 ? size : 0;
 }
 
 /** Linia skosu mebla; null dla zwykłego korpusu. */
@@ -111,6 +128,11 @@ function fitUnderTop(
 }
 
 const ROD_DROP_MM = 80;
+/**
+ * Najwyżej, jak aplikacja sama wiesza drążek (oś od podłogi): w szafie do sufitu 80 mm pod wieńcem
+ * to ~2500 — nikt nie sięgnie (test 12). Wyżej tylko z wysokością podaną w zdaniu.
+ */
+const ROD_MAX_AXIS_MM = 1900;
 const MAX_SHELF_GAP_MM = 350;
 
 // CAD geometry is generated from measured dimensions, never from decorative models.
@@ -125,9 +147,74 @@ export function unitKind(label: string): CabinetUnit["kind"] {
   return furnitureSpec(label).kind;
 }
 
+/** Największa rozpiętość półki 18 mm bez przegrody i typowy odstęp półek w regale. */
+const SHELF_SPAN_MM = 900;
+const SHELF_PITCH_MM = 350;
+
+/** Mebel nazwany od szuflad i ich domyślna liczba, gdy nie padła. */
+const DRAWER_LABEL = /szuflad/iu;
+const DEFAULT_DRAWERS = 3;
+
+/** Szafki bez miejsca na półkę: zlew (syfon), sprzęt AGD, cargo, szuflady, okap. */
+const NO_DEFAULT_SHELF =
+  /zlew|zmywar|piekarn|lod[óo]w|cargo|p[łl]yt|indukc|kuchenk|okap|szuflad|^p[óo][łl]k\p{L}*\s+wisz/iu;
+
+/**
+ * Kuchenna szafka dolna lub wisząca bez podanego wnętrza: jedna pozioma półka w połowie
+ * wysokości, jak w typowej kuchni (nie pionowa przegroda).
+ */
+function withDefaultShelf(
+  interior: CabinetInterior,
+  type: FurnitureType,
+  label: string,
+  size?: FurnitureDimensions,
+): CabinetInterior {
+  // Biurko nie ma sekcji z półkami ani drążkami (pod blatem miejsce na nogi): rysunki, trasowanie
+  // i BOM pokazują to samo — bez półek, których bryła nie ma.
+  if (type === "desk")
+    return {
+      ...interior,
+      columns: interior.columns
+        .filter((column) => column.drawers > 0)
+        .map((column) => ({ ...column, shelves: 0, rods: 0 })),
+    };
+  if (!interior.columns.length && type === "shelving" && size) {
+    // Regał bez podanego wnętrza: półki co ok. 350 mm, a przy szerokim regale pionowe przegrody,
+    // żeby półka 18 mm nie miała więcej niż ~900 mm rozpiętości (inaczej się ugina).
+    const columns = Math.max(1, Math.ceil(size.widthMm / SHELF_SPAN_MM));
+    const shelves = Math.max(1, Math.round(size.heightMm / SHELF_PITCH_MM) - 1);
+    return {
+      ...interior,
+      columns: Array.from({ length: columns }, () => ({
+        widthMm: null,
+        shelves,
+        rods: 0,
+        drawers: 0,
+      })),
+    };
+  }
+  // "Szafka z szufladami", "komoda szufladowa" bez podanego wnętrza: szuflady, nie drzwi i pusta
+  // skrzynia (test 13). Szafa, regał i zabudowa mają szuflady tylko wtedy, gdy padły w zdaniu.
+  if (
+    !interior.columns.length &&
+    DRAWER_LABEL.test(label) &&
+    !["upper", "wardrobe", "built-in", "shelving", "desk", "hallway"].includes(type)
+  )
+    return {
+      ...interior,
+      columns: [{ widthMm: null, shelves: 0, rods: 0, drawers: DEFAULT_DRAWERS }],
+    };
+  if (interior.columns.length || (type !== "kitchen-base" && type !== "upper")) return interior;
+  if (NO_DEFAULT_SHELF.test(label)) return interior;
+  return { ...interior, columns: [{ widthMm: null, shelves: 1, rods: 0, drawers: 0 }] };
+}
+
 /** Bryła z pozycji z wymiarami — wspólna dla rysunków, audytu i scalania głosowego. */
 export function toCabinetUnit(
-  item: Pick<MeasurementItem, "id" | "label" | "interior" | "deviations" | "open"> & {
+  item: Pick<
+    MeasurementItem,
+    "id" | "label" | "interior" | "deviations" | "open" | "slidingDoors" | "slidingPanels"
+  > & {
     dimensions: FurnitureDimensions;
   },
   xMm = 0,
@@ -144,10 +231,22 @@ export function toCabinetUnit(
     type: spec.type,
     // Wysoka zabudowa (lodówka, piekarnik w słupku) nie dostaje blatu, nawet z nazwą kuchenną.
     countertop: spec.countertop && item.dimensions.heightMm < TALL_MM,
-    interior: item.interior ?? { plinthMm: null, columns: [] },
+    interior: withDefaultShelf(
+      item.interior ?? { plinthMm: null, columns: [] },
+      spec.type,
+      item.label,
+      item.dimensions,
+    ),
     ...(item.deviations?.length ? { deviations: item.deviations } : {}),
-    ...(item.open === true || (item.open === undefined && spec.type === "shelving")
+    ...(item.open === true ||
+    spec.type === "desk" ||
+    spec.type === "mirror" ||
+    (item.open === undefined && (spec.type === "shelving" || spec.type === "hallway"))
       ? { open: true }
+      : {}),
+    ...(item.slidingDoors === true ? { slidingDoors: true } : {}),
+    ...(item.slidingDoors === true && item.slidingPanels
+      ? { slidingPanels: item.slidingPanels }
       : {}),
   };
 }
@@ -158,6 +257,8 @@ function withCountertop(
   asked: boolean | undefined,
   inKitchen: boolean,
 ): CabinetUnit {
+  // Biurko ma własny blat (część bryły), nie blat kuchenny 38 mm nad korpusem.
+  if (unit.type === "desk") return { ...unit, countertop: false };
   const countertop =
     asked !== undefined
       ? asked && unit.kind !== "upper" && unit.dimensions.heightMm < TALL_MM
@@ -199,7 +300,8 @@ export function getCabinetUnits(project: MeasurementProject): CabinetUnit[] {
     UPPER_DEFAULT_BOTTOM_MM,
     counterHeight ? counterHeight + COUNTERTOP_MM + UPPER_GAP_MM : 0,
   );
-  const mountOf = (item: MeasurementItem) => item.mountHeightMm ?? upperY;
+  const mountOf = (item: MeasurementItem) =>
+    item.mountHeightMm ?? (furnitureSpec(item.label).type === "mirror" ? MIRROR_BOTTOM_MM : upperY);
   // Dolne w rzędzie; wiszące w pierwszym miejscu, gdzie nie nachodzą na słupki ani na siebie.
   const taken: WallRect[] = [];
   const positions = new Map<string, number>();
@@ -270,8 +372,16 @@ function sectionWidths(unit: CabinetUnit): { widths: number[]; scaled: boolean }
   const fits =
     unknown === source.length || (unknown ? rest >= MIN_SECTION_MM : Math.abs(clear - known) <= 1);
   const widths = source.map((column) => column.widthMm ?? (fits ? rest : clear / source.length));
+  // "Dwie sekcje po 131,1" przy szafie 262,3 (zapiski stolarza): sekcje razem to szerokość mebla —
+  // szerokości modułów z bokami, nie w świetle. Skalujemy bez ostrzeżenia.
+  const modules = !unknown && source.length > 1 && Math.abs(known - unit.dimensions.widthMm) <= 10;
   const scale = fits ? 1 : clear / sum(widths);
-  return { widths: widths.map((width) => width * scale), scaled: !fits };
+  return { widths: widths.map((width) => width * scale), scaled: !fits && !modules };
+}
+
+/** Moduły (sekcje) mebla: odległość lewego boku sekcji od lewego boku mebla i szerokość w świetle. */
+export function columnSpans(unit: CabinetUnit): Array<{ xMm: number; widthMm: number }> {
+  return layoutColumns(unit).map(({ xMm, widthMm }) => ({ xMm, widthMm }));
 }
 
 function layoutColumns(unit: CabinetUnit): Column[] {
@@ -422,6 +532,7 @@ function zonedShelfCenters(
  * lub ręcznej wysokości. Bez trybu półki nad drążkiem trzymają się góry.
  */
 export function getInteriorLayout(unit: CabinetUnit): InteriorRect[] {
+  if (unit.type === "desk") return deskDrawerParts(unit).parts;
   const { widthMm, heightMm } = unit.dimensions;
   const plinth = plinthHeight(unit);
   const bottom = plinth + BOARD_MM;
@@ -496,10 +607,21 @@ export function getInteriorLayout(unit: CabinetUnit): InteriorRect[] {
     if (!rods) return;
     const rodHeights = Array.from({ length: rods }, (_, i) => column.rodsHeights?.[i] ?? null);
     const autoRods = rodHeights.filter((height) => height === null).length;
-    // Drążek mieści się pod półkami od góry albo nad półkami od dołu.
+    // Drążek mieści się nad półkami od dołu; w pozostałych układach wisi w największym wolnym
+    // odcinku między półkami (także z podaną wysokością, np. pod półką pawlaczową na 2150).
     const fromBottom = column.shelvesLayout === "from_bottom";
-    const lower = fromBottom ? Math.max(free, ...auto) : free;
-    const upper = fromBottom || !auto.length ? top : Math.min(...auto);
+    let lower = fromBottom ? Math.max(free, ...auto) : free;
+    let upper = top;
+    if (!fromBottom) {
+      const shelfYs = [...manual, ...auto].filter((y) => y > free && y < top).sort((a, b) => a - b);
+      const edges = [free, ...shelfYs, top];
+      for (let i = 1; i < edges.length; i += 1) {
+        if (edges[i]! - edges[i - 1]! > upper - lower || i === 1) {
+          lower = edges[i - 1]!;
+          upper = edges[i]!;
+        }
+      }
+    }
     const rodZone = Math.max(0, upper - lower) / Math.max(1, autoRods);
     let zone = 0;
     rodHeights.forEach((height, i) => {
@@ -511,6 +633,9 @@ export function getInteriorLayout(unit: CabinetUnit): InteriorRect[] {
       } else if (height === null) {
         zone += 1;
         center = lower + rodZone * zone - Math.min(ROD_DROP_MM, rodZone / 4);
+        // Mebel stojący: drążek w zasięgu ręki, ale nie niżej niż dół jego strefy.
+        if (furnitureSpec(unit.label).kind !== "upper")
+          center = Math.max(lower + ROD_HANGER_CLEARANCE_MM, Math.min(center, ROD_MAX_AXIS_MM));
       } else {
         // Ręczna wysokość to oś drążka od poziomu 0; przycinany jest tylko rysunek.
         center = Math.min(Math.max(height, plinth), heightMm - BOARD_MM);
@@ -529,6 +654,49 @@ export function getInteriorLayout(unit: CabinetUnit): InteriorRect[] {
     });
   });
   return result;
+}
+
+/**
+ * Szuflady biurka ("biurko z jedną szufladą"): podwieszone pod blatem przy prawym boku, jedna pod
+ * drugą od blatu w dół, a obok przegroda wisząca pod blatem (na niej i na boku prowadnice). Reszta
+ * pod blatem zostaje wolna na nogi — szuflady zajmują najwyżej połowę wysokości i szerokości.
+ */
+export function deskDrawerParts(unit: CabinetUnit): {
+  parts: InteriorRect[];
+  heights: number[];
+  given: boolean[];
+} {
+  const column = unit.interior.columns.find((item) => item.drawers > 0);
+  if (!column) return { parts: [], heights: [], given: [] };
+  const { widthMm: w, heightMm: h } = unit.dimensions;
+  const under = h - BOARD_MM;
+  const width = Math.min(column.widthMm ?? DESK_DRAWER_WIDTH_MM, (w - 3 * BOARD_MM) / 2);
+  const manual = Array.from(
+    { length: column.drawers },
+    (_, i) => column.drawersHeights?.[i] ?? column.drawerHeightMm ?? null,
+  );
+  const wanted = manual.map((height) => height ?? DESK_DRAWER_MM);
+  const squeeze = Math.min(1, under / 2 / sum(wanted));
+  const heights = wanted.map((height) => height * squeeze);
+  const stack = sum(heights);
+  const x = w - BOARD_MM - width;
+  const divider = Math.min(under, Math.max(stack, Math.min(DESK_RAIL_MM, under / 2)));
+  const parts: InteriorRect[] = [
+    {
+      type: "divider",
+      xMm: x - BOARD_MM,
+      yMm: under - divider,
+      widthMm: BOARD_MM,
+      heightMm: divider,
+    },
+  ];
+  // Od dołu, jak w szafkach: najniższa szuflada pierwsza.
+  let y = under - stack;
+  for (const height of heights) {
+    parts.push({ type: "drawer", xMm: x, yMm: y, widthMm: width, heightMm: height });
+    y += height;
+  }
+  return { parts, heights, given: manual.map((height) => height !== null) };
 }
 
 /** Spód i góra wolnej przestrzeni sekcji (nad szufladami, pod wieńcem). */
@@ -634,6 +802,8 @@ function unitIssues(unit: CabinetUnit): ShelfIssue[] {
 }
 
 export function getShelfIssues(unit: CabinetUnit): ShelfIssue[] {
+  // Biurko nie ma sekcji: szuflady pod blatem układa deskDrawerParts (zawsze się mieszczą).
+  if (unit.type === "desk") return [];
   const plinth = plinthHeight(unit);
   const layout = getInteriorLayout(unit);
   const innerHeight = Math.max(1, unit.dimensions.heightMm - plinth - 2 * BOARD_MM);
@@ -806,8 +976,56 @@ export function pinShelvesAboveRods(
 }
 
 /** Zamknięte fronty: szuflady na dole kolumny, drzwi nad nimi. */
+/** Zakładka sąsiednich skrzydeł przesuwnych (mm). */
+export const SLIDING_OVERLAP_MM = 30;
+/** Najszersze skrzydło przesuwne bez dzielenia (mm). */
+const SLIDING_MAX_MM = 1200;
+
+/** Najwęższe skrzydło przesuwne, które ma sens (mm). */
+const SLIDING_MIN_MM = 500;
+
+/**
+ * Drzwi przesuwne: liczba skrzydeł podana (głosem lub ręcznie); inaczej po jednym skrzydle na
+ * podany moduł (3 moduły po 1000 → 3 skrzydła), gdy skrzydła wychodzą 500–1200 mm; inaczej równe
+ * skrzydła do 1200 mm (szafa 1200 → 2, nie 3 po 420 z domyślnego podziału — test 14).
+ * Sąsiednie skrzydła na przemian na przedniej i tylnej prowadnicy, z zakładką.
+ * Szuflady w sekcjach zostają wewnętrzne — za drzwiami.
+ */
+function slidingDoors(unit: CabinetUnit, plinth: number): InteriorRect[] {
+  const { widthMm, heightMm } = unit.dimensions;
+  const columnCount = unit.interior.columns.length;
+  const byColumns =
+    columnCount >= 2 &&
+    widthMm / columnCount <= SLIDING_MAX_MM &&
+    widthMm / columnCount >= SLIDING_MIN_MM;
+  const count =
+    unit.slidingPanels ??
+    (byColumns ? columnCount : Math.max(2, Math.ceil(widthMm / SLIDING_MAX_MM)));
+  const panel = (widthMm + (count - 1) * SLIDING_OVERLAP_MM) / count;
+  return Array.from({ length: count }, (_, i) => ({
+    type: "door" as const,
+    xMm: i * (panel - SLIDING_OVERLAP_MM),
+    yMm: plinth,
+    widthMm: panel,
+    heightMm: heightMm - plinth,
+    track: (i % 2) as 0 | 1,
+  }));
+}
+
+/**
+ * Okap: kominowy (domyślnie — urządzenie na ścianie, bez szafki) albo w szafce ("okap
+ * podszafkowy", "w szafce", "do zabudowy", "teleskopowy": szafka z wysuwaną listwą okapu).
+ */
+export type HoodStyle = "chimney" | "builtin";
+export function hoodStyle(unit: Pick<CabinetUnit, "label">): HoodStyle | null {
+  if (!/okap/iu.test(unit.label)) return null;
+  return /podszafk|wbudow|w\s+szafc|do\s+zabud|teleskop|wysuw|w\s+zabud/iu.test(unit.label)
+    ? "builtin"
+    : "chimney";
+}
+
 export function getFronts(unit: CabinetUnit): InteriorRect[] {
-  if (unit.open) return [];
+  if (unit.open || hoodStyle(unit) === "chimney") return [];
   const { widthMm, heightMm } = unit.dimensions;
   const plinth = plinthHeight(unit);
   const maxDoor = unit.kind === "wardrobe" ? 800 : 600;
@@ -822,8 +1040,10 @@ export function getFronts(unit: CabinetUnit): InteriorRect[] {
     const middle = count % 2 === 1 && i === (count - 1) / 2;
     return slope?.doorPairs && !middle ? outward : high;
   };
-  const doors = (x: number, width: number, y: number): InteriorRect[] => {
-    const count = Math.max(1, Math.ceil(width / maxDoor));
+  // Liczba skrzydeł z szerokości w świetle (sekcji), nie frontu: front skrajnej sekcji zachodzi
+  // na bok i byłby o grubość płyty szerszy — równe moduły dostawałyby różną liczbę drzwi.
+  const doors = (x: number, width: number, y: number, clearMm = width): InteriorRect[] => {
+    const count = Math.max(1, Math.ceil(clearMm / maxDoor));
     return Array.from({ length: count }, (_, i) => ({
       type: "door" as const,
       xMm: x + (i * width) / count,
@@ -835,9 +1055,13 @@ export function getFronts(unit: CabinetUnit): InteriorRect[] {
   };
 
   const columns = layoutColumns(unit);
+  if (unit.slidingDoors) return slidingDoors(unit, plinth);
   if (unit.blindFrontMm !== undefined && !columns.some((column) => column.drawers > 0))
     return unit.blindFrontMm > 0 ? doors(0, Math.min(widthMm, unit.blindFrontMm), plinth) : [];
-  if (!columns.some((column) => column.drawers > 0)) return doors(0, widthMm, plinth);
+  // Jedna sekcja: drzwi dzielą całą szerokość. Kilka sekcji: drzwi każdej sekcji kończą się na
+  // przegrodzie (3 moduły po 1000 → 3 pary po 500, nie 4 skrzydła po 750 w poprzek przegród).
+  if (columns.length <= 1 && !columns.some((column) => column.drawers > 0))
+    return doors(0, widthMm, plinth);
 
   const innerHeight = Math.max(1, heightMm - plinth - 2 * BOARD_MM);
   return columns.flatMap((column, index) => {
@@ -845,7 +1069,7 @@ export function getFronts(unit: CabinetUnit): InteriorRect[] {
     const left = index === 0 ? 0 : column.xMm - BOARD_MM / 2;
     const right =
       index === columns.length - 1 ? widthMm : column.xMm + column.widthMm + BOARD_MM / 2;
-    if (column.drawers === 0) return doors(left, right - left, plinth);
+    if (column.drawers === 0) return doors(left, right - left, plinth, column.widthMm);
 
     const heights = drawerHeights(unit, column, innerHeight);
     const stackTop = plinth + BOARD_MM + sum(heights);
@@ -858,7 +1082,7 @@ export function getFronts(unit: CabinetUnit): InteriorRect[] {
       const upper = i === heights.length - 1 && full ? heightMm : end;
       return { type: "drawer", xMm: left, yMm: y, widthMm: right - left, heightMm: upper - y };
     });
-    return full ? fronts : [...fronts, ...doors(left, right - left, stackTop)];
+    return full ? fronts : [...fronts, ...doors(left, right - left, stackTop, column.widthMm)];
   });
 }
 
@@ -881,6 +1105,31 @@ export interface DrawerGroup {
 }
 
 export function getDrawerGroups(unit: CabinetUnit): DrawerGroup[] {
+  if (unit.type === "desk") {
+    const { parts, heights, given } = deskDrawerParts(unit);
+    const drawers = parts.filter((part) => part.type === "drawer");
+    if (!drawers.length) return [];
+    const rounded = heights.map(Math.round);
+    const autos = given.filter((isGiven) => !isGiven).length;
+    return [
+      {
+        column: 0,
+        xMm: drawers[0]!.xMm,
+        topMm: unit.dimensions.heightMm - BOARD_MM,
+        count: drawers.length,
+        heightMm: rounded[0]!,
+        heightsMm: rounded,
+        heightText: [...new Set(rounded)].join("/"),
+        widthMm: Math.round(drawers[0]!.widthMm),
+        estimated: autos > 0,
+        note: !autos
+          ? "pod blatem"
+          : autos === rounded.length
+            ? "pod blatem, auto"
+            : "pod blatem, część auto",
+      },
+    ];
+  }
   const innerHeight = Math.max(1, unit.dimensions.heightMm - plinthHeight(unit) - 2 * BOARD_MM);
   return layoutColumns(unit).flatMap((column, index) => {
     if (!column.drawers) return [];

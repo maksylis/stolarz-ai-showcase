@@ -25,11 +25,17 @@ export interface LayoutWall {
   lengthMm: number;
 }
 
-/** Skos sufitu opadający ku ścianie: przy niej wysokość niska, skos na szerokości od ściany. */
+/**
+ * Skos sufitu opadający ku ścianie: przy niej wysokość niska, skos na szerokości od ściany.
+ * Z `side`: skos wzdłuż ściany `wallId` — sufit opada ku jej lewemu albo prawemu końcowi na
+ * ostatnich `widthMm` (ścianka kolankowa poza pomiarem: "skos od prawej, zaczyna się 1,20 m od
+ * prawego rogu").
+ */
 export interface CeilingSlope {
   wallId: string;
   lowHeightMm: number;
   widthMm: number;
+  side?: "left" | "right";
 }
 
 export interface RoomLayout {
@@ -211,7 +217,14 @@ export function normalizeLayout(value: unknown): RoomLayout | null {
     heightMm: mm(raw["heightMm"]),
     ceilingSlope:
       slopeWall && low !== null && width !== null
-        ? { wallId: slopeWall.id, lowHeightMm: low, widthMm: width }
+        ? {
+            wallId: slopeWall.id,
+            lowHeightMm: low,
+            widthMm: width,
+            ...(slope?.["side"] === "left" || slope?.["side"] === "right"
+              ? { side: slope["side"] as "left" | "right" }
+              : {}),
+          }
         : null,
     openings: normalizeOpenings(raw["openings"], ids),
     installations: normalizeInstallations(raw["installations"], ids),

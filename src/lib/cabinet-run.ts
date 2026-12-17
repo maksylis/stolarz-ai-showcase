@@ -124,6 +124,8 @@ export function detectRuns(text: string): RunRequest[] {
     if ((!whole && !range) || !RUN_WORDS.test(sentence)) continue;
     // "Cokół na całą szerokość szafek dolnych" to listwa pod szafkami, nie ciąg nowych szafek.
     if (isPlinthSentence(sentence)) continue;
+    // "Szafa do sufitu na całą ścianę" to jeden mebel na szerokość ściany, nie ciąg szafek.
+    if (/szaf(?:a|ę|ą|y)(?!\p{L})/iu.test(sentence) && !/szafk|ci[ąa]g/iu.test(sentence)) continue;
     // Odcinek bez słowa "ciąg" to nie ciąg ("szafka od 600 do 1200" to jedna szafka).
     if (!whole && !/ci[ąa]g/iu.test(sentence)) continue;
     // Opis ciągu: od słowa "ciąg" (wcześniej mogą paść inne szafki — "nad szafkami dolnymi").

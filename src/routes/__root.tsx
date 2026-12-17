@@ -13,6 +13,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "../components/ui/sonner";
+import { AccessGate } from "../components/AccessGate";
 
 function NotFoundComponent() {
   return (
@@ -135,6 +136,7 @@ function RootComponent() {
           <Outlet />
         </div>
       </div>
+      <AccessGate />
       <Toaster position="top-center" richColors />
     </QueryClientProvider>
   );

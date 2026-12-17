@@ -66,7 +66,7 @@ function PlanDrawing({ plan }: { plan: RoomPlan }) {
               fontSize="11"
               fontWeight="700"
               fill="currentColor"
-              transform={f.ay ? `rotate(-90 ${midX} ${midY})` : undefined}
+              transform={f.ay ? `rotate(-89.9 ${midX} ${midY})` : undefined}
             >
               {prefix}
               {lengthMm} mm

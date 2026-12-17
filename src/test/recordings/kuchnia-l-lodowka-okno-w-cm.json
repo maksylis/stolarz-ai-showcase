@@ -1,0 +1,176 @@
+{
+  "title": "Kuchnia L (test 12.12): \"okno 120 szerokości\" (cm) było 120 mm bez flagi, \"lodówka w zabudowie\" miała 820 mm, górne \"nad płytą i szufladami 300 od blatu\" - jedna szafka 600 nad samą płytą",
+  "expect": {
+    "walls": {
+      "A": 3600,
+      "B": 2700
+    },
+    "roomHeightMm": 2550,
+    "unassigned": 0,
+    "sizes": [
+      "Lodówka w zabudowie 2100x600x560"
+    ],
+    "openings": [
+      {
+        "kind": "window",
+        "wallId": "B",
+        "alongMm": 1500,
+        "widthMm": 1200
+      }
+    ],
+    "units": [
+      "A:floor 0+600",
+      "A:floor 600+450",
+      "A:floor 1050+600",
+      "A:floor 1650+800",
+      "A:upper 1050+600",
+      "A:upper 1650+800",
+      "B:floor 0+800",
+      "B:floor 800+600"
+    ],
+    "uppers": [
+      "A 1050+600 na 1158",
+      "A 1650+800 na 1158"
+    ]
+  },
+  "at": "2026-12-12T10:04:23.064Z",
+  "screen": "pomiar",
+  "text": "Ściana A 3600, ściana B 2700, wysokość 2550, na ścianie A od lewej lodówka w zabudowie 600, szafka 450, płyta 600, szafka z szufladami 800, na ścianie B od rogu zlew 800, zmwarka 600, okno na ścianie B 120 szerokości, od rogu 1500, parapet 900, górne szafki na ścianie A nad płytą i szufladami 300 od blatu, wysokość 700.",
+  "spoken": "Ściana A 3600, ściana B 2700, wysokość 2550, na ścianie A od lewej lodówka w zabudowie 600, szafka 450, płyta 600, szafka z szufladami 800, na ścianie B od rogu zlew 800, zmwarka 600, okno na ścianie B 120 szerokości, od rogu 1500, parapet 900, górne szafki na ścianie A nad płytą i szufladami 300 od blatu, wysokość 700.",
+  "isAppended": false,
+  "before": {
+    "id": "pomiar-0f39fd7e-109b-4a23-a9a5-f9251c9225c6",
+    "measurementMode": "room",
+    "title": "kuchnia 2",
+    "address": "test 2",
+    "floorPlanType": "kitchen",
+    "lastEdited": "Ostatnia edycja: przed chwilą",
+    "transcript": "",
+    "measurements": [],
+    "photos": [],
+    "redFlags": []
+  },
+  "parsed": {
+    "ok": true,
+    "data": [
+      {
+        "id": "gorne-szafki",
+        "label": "Górne szafki",
+        "dimensions": {
+          "heightMm": 700,
+          "widthMm": 600,
+          "depthMm": 320
+        },
+        "valueMm": 700,
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": [
+          "heightMm"
+        ]
+      }
+    ]
+  },
+  "layoutPatch": {
+    "shape": null,
+    "walls": [
+      {
+        "id": "A",
+        "lengthMm": 3600
+      },
+      {
+        "id": "B",
+        "lengthMm": 2700
+      }
+    ],
+    "cornersDeg": [],
+    "heightMm": 2550,
+    "ceilingSlope": null,
+    "openings": [
+      {
+        "kind": "window",
+        "wallId": "B",
+        "alongMm": 1500,
+        "widthMm": 120,
+        "heightMm": null,
+        "bottomMm": null,
+        "sillTopMm": 900,
+        "sillThicknessMm": null,
+        "sillProjectionMm": null,
+        "sillSideOverhangMm": null,
+        "hinge": null,
+        "opensInward": null,
+        "frameMm": null,
+        "centered": null,
+        "fromFloor": null
+      }
+    ],
+    "installations": [],
+    "island": null,
+    "deviations": [],
+    "placements": [
+      {
+        "label": "Lodówka w zabudowie",
+        "wallId": "A",
+        "alongMm": null,
+        "side": "kitchen",
+        "widthMm": 600,
+        "heightMm": null,
+        "depthMm": null
+      },
+      {
+        "label": "Szafka",
+        "wallId": "A",
+        "alongMm": null,
+        "side": "kitchen",
+        "widthMm": 450,
+        "heightMm": null,
+        "depthMm": null
+      },
+      {
+        "label": "Płyta",
+        "wallId": "A",
+        "alongMm": null,
+        "side": "kitchen",
+        "widthMm": 600,
+        "heightMm": null,
+        "depthMm": null
+      },
+      {
+        "label": "Szafka z szufladami",
+        "wallId": "A",
+        "alongMm": null,
+        "side": "kitchen",
+        "widthMm": 800,
+        "heightMm": null,
+        "depthMm": null
+      },
+      {
+        "label": "Zlew",
+        "wallId": "B",
+        "alongMm": null,
+        "side": "kitchen",
+        "widthMm": 800,
+        "heightMm": null,
+        "depthMm": null
+      },
+      {
+        "label": "Zmywarka",
+        "wallId": "B",
+        "alongMm": null,
+        "side": "kitchen",
+        "widthMm": 600,
+        "heightMm": null,
+        "depthMm": null
+      },
+      {
+        "label": "Górne szafki",
+        "wallId": "A",
+        "alongMm": null,
+        "side": "kitchen",
+        "widthMm": null,
+        "heightMm": 700,
+        "depthMm": null
+      }
+    ]
+  }
+}

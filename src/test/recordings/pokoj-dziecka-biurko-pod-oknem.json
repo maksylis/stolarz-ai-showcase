@@ -1,0 +1,229 @@
+{
+  "title": "Pokój dziecka, drugie nagranie: model nie dał położenia biurka „pod oknem” (stanęło od 0 zamiast w osi okna 900–2100)",
+  "expect": {
+    "walls": {
+      "A": 3200,
+      "B": 2900
+    },
+    "roomHeightMm": 2600,
+    "labels": ["Szafa", "Regał", "Biurko"],
+    "unassigned": 0,
+    "drawers": 1,
+    "sizes": ["Szafa 2600x1000x550", "Regał 1800x800x300", "Biurko 760x1200x600"],
+    "installations": [
+      {
+        "kind": "switch",
+        "wallId": "B",
+        "alongMm": 2700,
+        "heightMm": 1100
+      }
+    ],
+    "openings": [
+      {
+        "kind": "window",
+        "wallId": "A",
+        "alongMm": 900,
+        "widthMm": 1200
+      }
+    ],
+    "units": ["A:floor 900+1200", "B:floor 0+1000", "B:floor 1000+800"]
+  },
+  "at": "2026-12-07T00:10:15.846Z",
+  "screen": "pomiar",
+  "text": "Pokój dziecka, ściana A 3200, ściana B 2900, wysokość 2600. Na A okno 1200, 900 od lewej, parapet na 900. Na B od lewej szafa 1000 do sufitu, głębokość 550, obok regał 800, wysokość 1800, głębokość 300. Na A pod oknem biurko 1200, wysokość 760, głębokość 600, z jedną szufladą. Włącznik na B 2700 od lewej na 1100.",
+  "spoken": "Pokój dziecka, ściana A 3200, ściana B 2900, wysokość 2600. Na A okno 1200, 900 od lewej, parapet na 900. Na B od lewej szafa 1000 do sufitu, głębokość 550, obok regał 800, wysokość 1800, głębokość 300. Na A pod oknem biurko 1200, wysokość 760, głębokość 600, z jedną szufladą. Włącznik na B 2700 od lewej na 1100.",
+  "isAppended": false,
+  "before": {
+    "id": "pomiar-431d2eb3-edaf-4a3e-8461-ad8b8d7e6f80",
+    "measurementMode": "room",
+    "title": "Pokój",
+    "address": "test 2",
+    "floorPlanType": "kitchen",
+    "lastEdited": "Ostatnia edycja: przed chwilą",
+    "transcript": "Pokój dziecka, ściana A 3200, ściana B 2900, wysokość 2600. Na A okno 1200, 900 od lewej, parapet na 900. Na B od lewej szafa 1000 do sufitu, głębokość 550, obok regał 800, wysokość 1800, głębokość 300. Na A pod oknem biurko 1200, wysokość 760, głębokość 600, z jedną szufladą. Włącznik na B 2700 od lewej na 1100.",
+    "measurements": [],
+    "photos": [],
+    "redFlags": []
+  },
+  "parsed": {
+    "ok": true,
+    "data": [
+      {
+        "id": "sciana-a",
+        "label": "Ściana A",
+        "valueMm": 3200,
+        "room": {
+          "kind": "sciana",
+          "role": "szerokosc",
+          "element": "sciana-A",
+          "wall": null
+        }
+      },
+      {
+        "id": "sciana-b",
+        "label": "Ściana B",
+        "valueMm": 2900,
+        "room": {
+          "kind": "sciana",
+          "role": "szerokosc",
+          "element": "sciana-B",
+          "wall": null
+        }
+      },
+      {
+        "id": "wysokosc-pomieszczenia",
+        "label": "Wysokość pomieszczenia",
+        "valueMm": 2600
+      },
+      {
+        "id": "okno",
+        "label": "Okno",
+        "valueMm": 1200,
+        "room": {
+          "kind": "okno",
+          "role": "szerokosc",
+          "element": "okno-1",
+          "wall": "lewa"
+        }
+      },
+      {
+        "id": "parapet",
+        "label": "Parapet",
+        "valueMm": 900,
+        "room": {
+          "kind": "okno",
+          "role": "wysokosc",
+          "element": "okno-1",
+          "wall": "lewa"
+        }
+      },
+      {
+        "id": "szafa",
+        "label": "Szafa",
+        "valueMm": 1000,
+        "room": {
+          "kind": "wneka",
+          "role": "szerokosc",
+          "element": "wneka-1",
+          "wall": "prawa"
+        }
+      },
+      {
+        "id": "rega",
+        "label": "Regał",
+        "valueMm": 800,
+        "room": {
+          "kind": "wneka",
+          "role": "szerokosc",
+          "element": "wneka-2",
+          "wall": "prawa"
+        }
+      },
+      {
+        "id": "biurko",
+        "label": "Biurko",
+        "valueMm": 1200,
+        "room": {
+          "kind": "wneka",
+          "role": "szerokosc",
+          "element": "wneka-3",
+          "wall": "lewa"
+        }
+      },
+      {
+        "id": "w-acznik",
+        "label": "Włącznik",
+        "valueMm": 0,
+        "size": "2700 na 1100",
+        "room": {
+          "kind": "gniazdko",
+          "role": "odleglosc",
+          "element": "gniazdko-1",
+          "wall": "prawa"
+        }
+      }
+    ]
+  },
+  "layoutPatch": {
+    "shape": null,
+    "walls": [
+      {
+        "id": "A",
+        "lengthMm": 3200
+      },
+      {
+        "id": "B",
+        "lengthMm": 2900
+      }
+    ],
+    "cornersDeg": [],
+    "heightMm": 2600,
+    "ceilingSlope": null,
+    "openings": [
+      {
+        "kind": "window",
+        "wallId": "A",
+        "alongMm": 900,
+        "widthMm": 1200,
+        "heightMm": null,
+        "bottomMm": 900,
+        "sillTopMm": null,
+        "sillThicknessMm": null,
+        "sillProjectionMm": null,
+        "sillSideOverhangMm": null,
+        "hinge": null,
+        "opensInward": null,
+        "frameMm": null,
+        "centered": null,
+        "fromFloor": null
+      }
+    ],
+    "installations": [
+      {
+        "kind": "switch",
+        "wallId": "B",
+        "alongMm": 2700,
+        "heightMm": 1100,
+        "floorFromWallMm": null,
+        "protrudeMm": null,
+        "widthMm": null,
+        "sizeHeightMm": null,
+        "diameterMm": null,
+        "toAlongMm": null,
+        "toHeightMm": null,
+        "underWindow": null
+      }
+    ],
+    "island": null,
+    "deviations": [],
+    "placements": [
+      {
+        "label": "Szafa",
+        "wallId": "B",
+        "alongMm": null,
+        "side": null,
+        "widthMm": 1000,
+        "heightMm": 2600,
+        "depthMm": 550
+      },
+      {
+        "label": "Regał",
+        "wallId": "B",
+        "alongMm": null,
+        "side": null,
+        "widthMm": 800,
+        "heightMm": 1800,
+        "depthMm": 300
+      },
+      {
+        "label": "Biurko",
+        "wallId": "A",
+        "alongMm": null,
+        "side": null,
+        "widthMm": 1200,
+        "heightMm": 760,
+        "depthMm": 600
+      }
+    ]
+  }
+}

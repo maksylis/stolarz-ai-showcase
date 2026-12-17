@@ -1,0 +1,59 @@
+{
+  "title": "Sypialnia: szafa 2000 do sufitu z drzwiami przesuwnymi i komoda 1000 obok na B, okno 1500 na środku A, gniazdko nad komodą na 1100 (model nie dał szafy na liście; 'z drzwiami przesuwnymi' nie było rozpoznane i audyt ostrzegał o zawiasach; gniazdko nad komodą 800 zgłaszane jako za komodą)",
+  "expect": {
+    "walls": { "A": 3600, "B": 4000 },
+    "roomHeightMm": 2650,
+    "labels": ["Szafa", "Komoda"],
+    "unassigned": 0,
+    "sizes": ["Szafa 2650x2000x600", "Komoda 800x1000x450"],
+    "widths": { "B:floor": [2000, 1000] },
+    "installations": [{ "kind": "socket", "wallId": "B", "alongMm": 2500, "heightMm": 1100 }],
+    "noFlags": ["Gniazdko za meblem", "Skrzydło z zawiasami przy ścianie"]
+  },
+  "at": "2026-12-07T16:48:39.840Z",
+  "screen": "pomiar",
+  "text": "Sypialnia, ściana A 3600, ściana B 4000, wysokość 2650. Na ścianie B szafa 2000 do sufitu z drzwiami przesuwnymi, głębokość 600. Obok szafy komoda 1000, wysokość 800. Na ścianie A okno 1500 na środku. Gniazdko na ścianie B nad komodą na wysokości 1100.",
+  "spoken": "Sypialnia, ściana A 3600, ściana B 4000, wysokość 2650. Na ścianie B szafa 2000 do sufitu z drzwiami przesuwnymi, głębokość 600. Obok szafy komoda 1000, wysokość 800. Na ścianie A okno 1500 na środku. Gniazdko na ścianie B nad komodą na wysokości 1100.",
+  "isAppended": false,
+  "before": {
+    "id": "pomiar-0002e520-972a-4822-bbca-f18f4c57062b",
+    "measurementMode": "room",
+    "title": "Sypialnia",
+    "address": "test 1",
+    "floorPlanType": "kitchen",
+    "lastEdited": "Ostatnia edycja: przed chwilą",
+    "transcript": "",
+    "measurements": [],
+    "photos": [],
+    "redFlags": []
+  },
+  "parsed": {
+    "ok": true,
+    "data": [
+      { "id": "sciana-a", "label": "Ściana A", "valueMm": 3600, "room": { "kind": "sciana", "role": "szerokosc", "element": "sciana-A", "wall": "przednia" } },
+      { "id": "sciana-b", "label": "Ściana B", "valueMm": 4000, "room": { "kind": "sciana", "role": "szerokosc", "element": "sciana-B", "wall": "tylna" } },
+      { "id": "wysokosc-pomieszczenia", "label": "Wysokość pomieszczenia", "valueMm": 2650 },
+      { "id": "komoda", "label": "Komoda", "valueMm": 800, "dimensions": { "heightMm": 800, "widthMm": 1000, "depthMm": 450 }, "assumedDepth": true },
+      { "id": "okno", "label": "Okno", "valueMm": 1500, "room": { "kind": "okno", "role": "szerokosc", "element": "okno-1", "wall": "przednia" } }
+    ]
+  },
+  "layoutPatch": {
+    "shape": null,
+    "walls": [{ "id": "A", "lengthMm": 3600 }, { "id": "B", "lengthMm": 4000 }],
+    "cornersDeg": [],
+    "heightMm": 2650,
+    "ceilingSlope": null,
+    "openings": [
+      { "kind": "window", "wallId": "A", "alongMm": null, "widthMm": 1500, "heightMm": null, "bottomMm": null, "sillTopMm": null, "sillThicknessMm": null, "sillProjectionMm": null, "sillSideOverhangMm": null, "hinge": null, "opensInward": null, "frameMm": null, "centered": true, "fromFloor": null }
+    ],
+    "installations": [
+      { "kind": "socket", "wallId": "B", "alongMm": null, "heightMm": 1100, "floorFromWallMm": null, "protrudeMm": null, "widthMm": null, "sizeHeightMm": null, "diameterMm": null, "toAlongMm": null, "toHeightMm": null, "underWindow": null }
+    ],
+    "island": null,
+    "deviations": [],
+    "placements": [
+      { "label": "Szafa", "wallId": "B", "alongMm": null, "side": null, "widthMm": 2000, "heightMm": 2650, "depthMm": 600 },
+      { "label": "Komoda", "wallId": "B", "alongMm": null, "side": null, "widthMm": 1000, "heightMm": 800, "depthMm": null }
+    ]
+  }
+}

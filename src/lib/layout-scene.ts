@@ -1,4 +1,4 @@
-import { getCabinetSolids, solidOutline, type SolidType } from "./cabinet-geometry";
+import { getCabinetSolids, getHandles, solidOutline, type SolidType } from "./cabinet-geometry";
 import { COUNTERTOP_MM, FRONT_MM, PLINTH_SETBACK_MM } from "./construction";
 import type { RoomLayout } from "./layout";
 import {
@@ -27,7 +27,19 @@ export type V3 = [number, number, number];
 
 /** "plinth": cokół — ciemniejszy, żeby cofnięta listwa nie zlewała się z frontami. */
 export type SceneMaterial =
-  "wall" | "carcass" | "front" | "counter" | "install" | "accent" | "plinth";
+  | "wall"
+  | "carcass"
+  | "front"
+  | "counter"
+  | "install"
+  | "accent"
+  | "plinth"
+  | "mirror"
+  /** Uchwyty frontów, płyta grzewcza i komora zlewu — tylko wygląd. */
+  | "handle"
+  | "steel"
+  | "hob"
+  | "sink";
 
 /** Lokalny układ elementu: świat = o + x·lx + y·ly + z·lz (lx, ly, lz w mm). */
 export interface Frame {
@@ -65,18 +77,27 @@ export interface LayoutScene {
   doorSwings: Array<{ id: string; hinge: V3; arc: V3[] }>;
   /** Podłoga i granice chodzenia (metry, płaszczyzna x–z). */
   floor: { minX: number; maxX: number; minZ: number; maxZ: number };
-  walls: Array<{ id: string; center: V3; inward: V3 }>;
+  /** Ściany: środek, kierunek do wnętrza i połowa długości (m) — do kadru całej ściany. */
+  walls: Array<{ id: string; center: V3; inward: V3; halfWidthM: number }>;
   /** Cele szybkiego obrotu kamery: ściany i wyspa. */
   targets: Array<{ id: string; label: string; point: V3 }>;
   /** Punkt stania na starcie (oczy 1,7 m). */
   eye: V3;
   /** Środki mebli (etykieta zaznaczonego). */
   units: Map<string, V3>;
+  /**
+   * Bryły mebli przy ścianach (m): oko w środku szafy (szafa na całą wnękę) przycina widok;
+   * meble innej ściany zasłaniające narożniki kadrowanej ściany przesuwają oko.
+   */
+  unitBoxes: Array<{ min: V3; max: V3; wallId: string }>;
   heightMm: number;
 }
 
 /** Łuk drzwi tuż nad podłogą (nie migocze z płaszczyzną podłogi). */
 const DOOR_SWING_LIFT_MM = 3;
+
+/** Układ otwarty: tyle podłogi (mm) przed każdą ścianą, żeby było gdzie stanąć przed zabudową. */
+const OPEN_FLOOR_MM = 1600;
 
 /** Wysokość oczu w trybie "ze środka pokoju". */
 export const EYE_HEIGHT_MM = 1700;
@@ -190,6 +211,10 @@ const OUTSIDE: Partial<Record<SolidType, SceneMaterial>> = {
   door: "front",
   "drawer-front": "front",
   countertop: "counter",
+  rail: "carcass",
+  panel: "carcass",
+  mirror: "mirror",
+  hood: "steel",
 };
 
 /** Zabudowa otwarta nie ma frontów: od zewnątrz widać też półki, drążki, przegrody i dno. */
@@ -201,13 +226,65 @@ const OPEN_INSIDE: Partial<Record<SolidType, SceneMaterial>> = {
   drawer: "carcass",
 };
 
+/** Płyta grzewcza i zlew widoczne na blacie (jak na zdjęciu kuchni), nie tylko nazwa szafki. */
+const HOB = /p[łl]yt|indukc|kuchenk|gazow/iu;
+const SINK = /zlew/iu;
+
+function countertopFittings(unit: PlacedUnit, frame: Frame): ScenePrism[] {
+  // Szafka pod blatem (blat rysuje ciąg, nie sama szafka): dolna, niższa niż słupek.
+  if (unit.level !== "floor" || unit.unit.dimensions.heightMm >= 1000) return [];
+  const { widthMm: w, heightMm: h, depthMm: d } = unit.unit.dimensions;
+  const top = h + COUNTERTOP_MM;
+  const plate = (
+    material: SceneMaterial,
+    x0: number,
+    x1: number,
+    z0: number,
+    z1: number,
+  ): ScenePrism => ({
+    material,
+    profile: [
+      [x0, top],
+      [x1, top],
+      [x1, top + 2],
+      [x0, top + 2],
+    ],
+    z: [z0, z1],
+    frame,
+    group: unit.unit.id,
+  });
+  if (HOB.test(unit.unit.label) && w >= 300)
+    return [
+      plate(
+        "hob",
+        Math.max(20, (w - 580) / 2),
+        Math.min(w - 20, (w + 580) / 2),
+        50,
+        Math.min(d - 30, 560),
+      ),
+    ];
+  if (SINK.test(unit.unit.label) && w >= 300) {
+    const bowl = Math.min(w - 140, 500);
+    return [plate("sink", (w - bowl) / 2, (w + bowl) / 2, 90, Math.min(d - 60, 480))];
+  }
+  return [];
+}
+
 function unitPrisms(unit: PlacedUnit, frame: Frame): ScenePrism[] {
-  return getCabinetSolids(unit.unit).flatMap((solid) => {
+  const solids = getCabinetSolids(unit.unit).flatMap((solid) => {
     const material = OUTSIDE[solid.type] ?? (unit.unit.open ? OPEN_INSIDE[solid.type] : undefined);
     return material
       ? [{ material, profile: solidOutline(solid), z: solid.z, frame, group: unit.unit.id }]
       : [];
   });
+  const handles = getHandles(unit.unit).map((solid): ScenePrism => ({
+    material: "handle",
+    profile: solidOutline(solid),
+    z: solid.z,
+    frame,
+    group: unit.unit.id,
+  }));
+  return [...solids, ...handles, ...countertopFittings(unit, frame)];
 }
 
 const center = (frame: Frame, unit: PlacedUnit): V3 =>
@@ -226,6 +303,7 @@ export function buildLayoutScene(
   const prisms: ScenePrism[] = [];
   const cylinders: SceneCylinder[] = [];
   const units = new Map<string, V3>();
+  const unitBoxes: LayoutScene["unitBoxes"] = [];
   const height = layout.heightMm ?? DEFAULT_ROOM_HEIGHT_MM;
 
   for (const wall of walls) {
@@ -262,6 +340,16 @@ export function buildLayoutScene(
     };
     prisms.push(...unitPrisms({ ...unit, unit: { ...unit.unit, countertop: false } }, frame));
     units.set(unit.unit.id, center(frame, unit));
+    const corners = [0, unit.widthMm].flatMap((x) =>
+      [0, unit.topMm - unit.bottomMm].flatMap((y) =>
+        [0, unit.depthMm].map((z) => toWorld(frame, x, y, z)),
+      ),
+    );
+    unitBoxes.push({
+      min: [0, 1, 2].map((i) => Math.min(...corners.map((c) => c[i]!))) as V3,
+      max: [0, 1, 2].map((i) => Math.max(...corners.map((c) => c[i]!))) as V3,
+      wallId: unit.wallId,
+    });
   }
   for (const piece of placement.counters) {
     const frame = wallFrame(wallOf(piece.wallId), true);
@@ -461,6 +549,11 @@ export function buildLayoutScene(
     island && iframe
       ? [islandPoint(iframe, 0, 0), islandPoint(iframe, island.lengthMm, island.layers.counterEnd)]
       : [];
+  // Układ otwarty (jedna ściana, przedpokój, aneks): przed każdą ścianą co najmniej pas podłogi,
+  // na którym się stoi — inaczej podłoga kończy się tuż za frontami szafy.
+  if (!layout.closed)
+    for (const wall of walls)
+      extent.push(wallPoint(wall, 0, OPEN_FLOOR_MM), wallPoint(wall, wall.lengthMm, OPEN_FLOOR_MM));
   const bounds = layoutBounds(walls, extent);
   const margin = 400;
   const floor = {
@@ -519,10 +612,12 @@ export function buildLayoutScene(
       id: wall.id,
       center: P(wallPoint(wall, wall.lengthMm / 2, 0), height / 2),
       inward: V(wall.normal).map((v) => v / M) as V3,
+      halfWidthM: (wall.lengthMm / 2) * M,
     })),
     targets,
     eye: P(eyePlan, EYE_HEIGHT_MM),
     units,
+    unitBoxes,
     heightMm: height,
   };
 }
@@ -541,6 +636,8 @@ export function clampEye(scene: LayoutScene, x: number, z: number): V3 {
 export const EYE_FOV_MIN_DEG = 80;
 export const EYE_FOV_MAX_DEG = 105;
 const EYE_FOV_MARGIN_DEG = 8;
+/** Pasek przycisków (Ze środka, Makieta, A, B, Całość) zasłania górę kadru: tyle zapasu u góry. */
+const TOP_BAR_RAD = (7 * Math.PI) / 180;
 
 /**
  * Kadr ściany z miejsca stania: pochylenie kamery tak, by podłoga i sufit mieściły się
@@ -551,6 +648,7 @@ export function wallFraming(
   eye: V3,
   wallId: string,
   clearanceM = 0,
+  aspect?: number,
 ): { pitch: number; neededFovDeg: number } | null {
   const wall = scene.walls.find((item) => item.id === wallId);
   if (!wall) return null;
@@ -561,11 +659,24 @@ export function wallFraming(
       (eye[2] - wall.center[2]) * wall.inward[2] -
       clearanceM,
   );
-  const up = Math.atan2(Math.max(0.1, scene.heightMm * M - eye[1]), distance);
+  const up = Math.atan2(Math.max(0.1, scene.heightMm * M - eye[1]), distance) + TOP_BAR_RAD;
   const down = Math.atan2(eye[1], distance);
+  // Z proporcją kadru: ściana ma się zmieścić też w szerokości (długa ściana na wąskim ekranie
+  // telefonu traciła oba narożniki). Kamera patrzy na środek ściany.
+  let fromWidth = 0;
+  if (aspect !== undefined) {
+    const along: V3 = [-wall.inward[2], 0, wall.inward[0]];
+    const lateral = (eye[0] - wall.center[0]) * along[0] + (eye[2] - wall.center[2]) * along[2];
+    const toCenter = Math.atan2(-lateral, distance);
+    const half = Math.max(
+      Math.abs(Math.atan2(-wall.halfWidthM - lateral, distance) - toCenter),
+      Math.abs(Math.atan2(wall.halfWidthM - lateral, distance) - toCenter),
+    );
+    fromWidth = 2 * Math.atan(Math.tan(Math.min(half, 1.5)) / Math.max(0.2, aspect));
+  }
   return {
     pitch: (up - down) / 2,
-    neededFovDeg: ((up + down) * 180) / Math.PI + EYE_FOV_MARGIN_DEG,
+    neededFovDeg: (Math.max(up + down, fromWidth) * 180) / Math.PI + EYE_FOV_MARGIN_DEG,
   };
 }
 
@@ -588,35 +699,343 @@ export function eyeViewForWall(
   eye: V3,
   wallId: string,
   clearanceM = 0,
+  aspect?: number,
+): { eye: V3; pitch: number; fovDeg: number; nearM?: number } | null {
+  const framed = frameWall(scene, eye, wallId, clearanceM, aspect);
+  const wall = scene.walls.find((item) => item.id === wallId);
+  if (!framed || !wall) return framed;
+  const view = unblockedView(scene, framed, wall, clearanceM, aspect);
+  // Oko w środku szafy (szafa wypełnia całą wnękę, ściana boczna jest za jej bokiem): bez
+  // przycięcia kamera pokazywałaby wnętrze korpusu od środka. Rysujemy dopiero tuż przed ścianą,
+  // więc widać bok szafy na całej ścianie i ślady półek na nim.
+  const inside = scene.unitBoxes.some((box) =>
+    [0, 1, 2].every(
+      (i) => view.eye[i]! > box.min[i]! + 0.001 && view.eye[i]! < box.max[i]! - 0.001,
+    ),
+  );
+  if (!inside) return view;
+  // Kamera patrzy na ścianę z pochyleniem: płaszczyzna przycięcia przed najbliższym narożnikiem.
+  const forward: V3 = [
+    -wall.inward[0] * Math.cos(view.pitch),
+    Math.sin(view.pitch),
+    -wall.inward[2] * Math.cos(view.pitch),
+  ];
+  const along: V3 = [-wall.inward[2], 0, wall.inward[0]];
+  const depths = [-1, 1].flatMap((side) =>
+    [0, scene.heightMm * M].map((y) => {
+      const corner: V3 = [
+        wall.center[0] + along[0] * wall.halfWidthM * side,
+        y,
+        wall.center[2] + along[2] * wall.halfWidthM * side,
+      ];
+      return [0, 1, 2].reduce((sum, i) => sum + (corner[i]! - view.eye[i]!) * forward[i]!, 0);
+    }),
+  );
+  return { ...view, nearM: Math.max(0.05, Math.min(...depths) - EYE_NEAR_BEFORE_WALL_M) };
+}
+
+const dist2 = (a: V3, b: V3) => Math.hypot(a[0] - b[0], a[2] - b[2]);
+
+const insideBox = (point: V3, box: { min: V3; max: V3 }, pad = 0.001) =>
+  [0, 1, 2].every((i) => point[i]! > box.min[i]! + pad && point[i]! < box.max[i]! - pad);
+
+/** Odcinek od a do b przechodzi przez bryłę (metoda płyt). */
+function segmentHitsBox(a: V3, b: V3, box: { min: V3; max: V3 }): boolean {
+  let t0 = 0;
+  let t1 = 1;
+  for (let i = 0; i < 3; i++) {
+    const d = b[i]! - a[i]!;
+    const lo = box.min[i]! + 0.002;
+    const hi = box.max[i]! - 0.002;
+    if (Math.abs(d) < 1e-9) {
+      if (a[i]! <= lo || a[i]! >= hi) return false;
+      continue;
+    }
+    const ta = (lo - a[i]!) / d;
+    const tb = (hi - a[i]!) / d;
+    t0 = Math.max(t0, Math.min(ta, tb));
+    t1 = Math.min(t1, Math.max(ta, tb));
+    if (t0 >= t1) return false;
+  }
+  return true;
+}
+
+/**
+ * Meble innej ściany (szafa wystająca obok oka w wąskim przedpokoju) zasłaniają narożniki
+ * kadrowanej ściany: oko przesuwa się wzdłuż niej (w tej samej odległości), aż widać jej oba
+ * końce od podłogi do sufitu — najmniej, jak trzeba, najchętniej bez wychodzenia z podłogi.
+ * Narożnik schowany w meblu (szafka w samym narożniku) nie wymaga przesunięcia.
+ */
+function unblockedView(
+  scene: LayoutScene,
+  view: { eye: V3; pitch: number; fovDeg: number },
+  wall: LayoutScene["walls"][number],
+  clearanceM: number,
+  aspect: number | undefined,
+): { eye: V3; pitch: number; fovDeg: number } {
+  const others = scene.unitBoxes.filter((box) => box.wallId !== wall.id);
+  if (!others.length || others.some((box) => insideBox(view.eye, box))) return view;
+  const along: V3 = [-wall.inward[2], 0, wall.inward[0]];
+  const inset = 0.01;
+  const targets = [-1, 1].flatMap((side) =>
+    [inset, scene.heightMm * M - inset].map((y): V3 => [
+      wall.center[0] + along[0] * (wall.halfWidthM - inset) * side + wall.inward[0] * inset,
+      y,
+      wall.center[2] + along[2] * (wall.halfWidthM - inset) * side + wall.inward[2] * inset,
+    ]),
+  );
+  const blocked = (eye: V3) =>
+    others.some((box) => insideBox(eye, box, -0.05)) ||
+    targets.some((target) =>
+      others.some((box) => !insideBox(target, box, 0) && segmentHitsBox(eye, target, box)),
+    );
+  if (!blocked(view.eye)) return view;
+  const onFloor = (eye: V3) =>
+    eye[0] >= scene.floor.minX + 0.2 &&
+    eye[0] <= scene.floor.maxX - 0.2 &&
+    eye[2] >= scene.floor.minZ + 0.2 &&
+    eye[2] <= scene.floor.maxZ - 0.2;
+  const candidates: V3[] = [];
+  for (let step = 1; step <= 60; step++)
+    for (const side of [-1, 1]) {
+      const shift = step * 0.05 * side;
+      candidates.push([
+        view.eye[0] + along[0] * shift,
+        view.eye[1],
+        view.eye[2] + along[2] * shift,
+      ]);
+    }
+  const clear = candidates.filter((eye) => !blocked(eye));
+  const first = clear.find(onFloor) ?? clear[0];
+  if (!first) return view;
+  // Nie na styk z krawędzią mebla: jeszcze 0,25 m dalej w tę samą stronę, jeśli tam też czysto.
+  const extra: V3 = [
+    first[0] + (first[0] - view.eye[0]) * (0.25 / Math.max(0.05, dist2(first, view.eye))),
+    first[1],
+    first[2] + (first[2] - view.eye[2]) * (0.25 / Math.max(0.05, dist2(first, view.eye))),
+  ];
+  const best = !blocked(extra) && (onFloor(extra) || !onFloor(first)) ? extra : first;
+  const framing = wallFraming(scene, best, wall.id, clearanceM, aspect)!;
+  return {
+    eye: best,
+    pitch: framing.pitch,
+    fovDeg: Math.min(
+      EYE_FOV_MAX_DEG,
+      Math.max(eyeFovDeg(scene, best), Math.ceil(framing.neededFovDeg)),
+    ),
+  };
+}
+
+/** Przycięcie widoku z wnętrza szafy: płaszczyzna tuż przed ścianą (za bokiem 18 mm). */
+const EYE_NEAR_BEFORE_WALL_M = 0.03;
+
+function frameWall(
+  scene: LayoutScene,
+  eye: V3,
+  wallId: string,
+  clearanceM: number,
+  aspect: number | undefined,
 ): { eye: V3; pitch: number; fovDeg: number } | null {
-  const here = wallFraming(scene, eye, wallId, clearanceM);
+  const here = wallFraming(scene, eye, wallId, clearanceM, aspect);
   const wall = scene.walls.find((item) => item.id === wallId);
   if (!here || !wall) return null;
-  if (here.neededFovDeg <= EYE_FOV_MAX_DEG) {
-    return {
-      eye,
-      pitch: here.pitch,
-      fovDeg: Math.max(eyeFovDeg(scene, eye), Math.ceil(here.neededFovDeg)),
-    };
-  }
-  // Najbliższa odległość, z której ściana mieści się w największym kącie (z zapasem).
+  const stay = () => ({
+    eye,
+    pitch: here.pitch,
+    fovDeg: Math.max(eyeFovDeg(scene, eye), Math.ceil(here.neededFovDeg)),
+  });
+  if (here.neededFovDeg <= EYE_FOV_MIN_DEG) return stay();
+  // Najbliższa odległość, z której ściana mieści się w danym kącie (z zapasem).
   const e = eye[1];
   const rest = Math.max(0.1, scene.heightMm * M - e);
-  const budget = ((EYE_FOV_MAX_DEG - EYE_FOV_MARGIN_DEG) * Math.PI) / 180;
-  let near = 0.3;
-  let far = 12;
-  for (let i = 0; i < 40; i++) {
-    const mid = (near + far) / 2;
-    if (Math.atan2(e, mid) + Math.atan2(rest, mid) > budget) near = mid;
-    else far = mid;
-  }
-  const moved: V3 = [
-    wall.center[0] + wall.inward[0] * (far + clearanceM),
+  const distanceFor = (fovDeg: number) => {
+    const budget = ((fovDeg - EYE_FOV_MARGIN_DEG) * Math.PI) / 180;
+    let near = 0.3;
+    let far = 12;
+    for (let i = 0; i < 40; i++) {
+      const mid = (near + far) / 2;
+      const wide =
+        aspect !== undefined &&
+        2 * Math.atan(wall.halfWidthM / (mid * Math.max(0.2, aspect))) > budget;
+      if (wide || Math.atan2(e, mid) + Math.atan2(rest, mid) + TOP_BAR_RAD > budget) near = mid;
+      else far = mid;
+    }
+    return far;
+  };
+  const at = (t: number): V3 => [
+    wall.center[0] + wall.inward[0] * (t + clearanceM),
     e,
-    wall.center[2] + wall.inward[2] * (far + clearanceM),
+    wall.center[2] + wall.inward[2] * (t + clearanceM),
   ];
-  const framing = wallFraming(scene, moved, wallId, clearanceM)!;
-  return { eye: moved, pitch: framing.pitch, fovDeg: EYE_FOV_MAX_DEG };
+  // Ściana potrzebuje kąta szerszego niż zwykły (80°): oko cofa się na wprost niej do zwykłego
+  // kąta, jeśli za plecami jest miejsce (np. otwarta strona pokoju) — przy 105° z bliska długa
+  // ściana i meble na niej są mocno wykrzywione. Oko zostaje na podłodze, nie przechodzi przez
+  // inną ścianę i nie podchodzi bliżej, niż stało; bez miejsca — jak dotąd.
+  // Z zapasem: ściana potrzebuje ~70°, a kadr ma zwykłe 80° — narożniki nie dotykają krawędzi.
+  const comfortable = distanceFor(EYE_FOV_MIN_DEG - 10);
+  const free = (t: number) => {
+    const point = at(t);
+    return (
+      point[0] >= scene.floor.minX + 0.2 &&
+      point[0] <= scene.floor.maxX - 0.2 &&
+      point[2] >= scene.floor.minZ + 0.2 &&
+      point[2] <= scene.floor.maxZ - 0.2 &&
+      scene.walls.every(
+        (other) => other.id === wall.id || !crossesWall(wall.center, point, other),
+      ) &&
+      !scene.unitBoxes.some((box) => insideBox(point, box, -0.1))
+    );
+  };
+  const view = (t: number, fovDeg?: number) => {
+    const point = at(t);
+    const framing = wallFraming(scene, point, wallId, clearanceM, aspect)!;
+    return {
+      eye: point,
+      pitch: framing.pitch,
+      fovDeg:
+        fovDeg ??
+        Math.min(EYE_FOV_MAX_DEG, Math.max(EYE_FOV_MIN_DEG, Math.ceil(framing.neededFovDeg))),
+    };
+  };
+  if (here.neededFovDeg <= EYE_FOV_MAX_DEG) {
+    const standing =
+      (eye[0] - wall.center[0]) * wall.inward[0] +
+      (eye[2] - wall.center[2]) * wall.inward[2] -
+      clearanceM;
+    for (let t = comfortable; t > standing + 0.05; t -= 0.05) if (free(t)) return view(t);
+    return stay();
+  }
+  const tightest = distanceFor(EYE_FOV_MAX_DEG);
+  let chosen = tightest;
+  if (free(tightest))
+    for (let t = comfortable; t > tightest; t -= 0.05)
+      if (free(t)) {
+        chosen = t;
+        break;
+      }
+  return chosen === tightest ? view(chosen, EYE_FOV_MAX_DEG) : view(chosen);
+}
+
+/** Odcinek od a do b (na podłodze) przecina ścianę. */
+function crossesWall(a: V3, b: V3, wall: LayoutScene["walls"][number]): boolean {
+  const along: V3 = [-wall.inward[2], 0, wall.inward[0]];
+  const p: [number, number] = [
+    wall.center[0] - along[0] * wall.halfWidthM,
+    wall.center[2] - along[2] * wall.halfWidthM,
+  ];
+  const q: [number, number] = [
+    wall.center[0] + along[0] * wall.halfWidthM,
+    wall.center[2] + along[2] * wall.halfWidthM,
+  ];
+  const side = (o: [number, number], x: [number, number], y: [number, number]) =>
+    (x[0] - o[0]) * (y[1] - o[1]) - (x[1] - o[1]) * (y[0] - o[0]);
+  const a2: [number, number] = [a[0], a[2]];
+  const b2: [number, number] = [b[0], b[2]];
+  return side(a2, b2, p) * side(a2, b2, q) < 0 && side(p, q, a2) * side(p, q, b2) < 0;
+}
+
+const FURNITURE_MATERIALS = new Set<SceneMaterial>(["carcass", "front", "counter", "plinth"]);
+
+/** Narożniki brył zabudowy (korpusy, fronty, blaty, cokoły) — do kadru całej zabudowy. */
+export function furniturePoints(scene: LayoutScene): V3[] {
+  const points: V3[] = [];
+  for (const prism of scene.prisms) {
+    if (!FURNITURE_MATERIALS.has(prism.material)) continue;
+    for (const [x, y] of prism.profile)
+      for (const z of prism.z) points.push(toWorld(prism.frame, x, y, z));
+  }
+  return points;
+}
+
+const wrap = (angle: number) => Math.atan2(Math.sin(angle), Math.cos(angle));
+
+/**
+ * Kierunek i kąt, w jakim z miejsca stania widać wszystkie punkty: obrót (yaw) i pochylenie
+ * (pitch) na środek zakresu, pionowy kąt widzenia (stopnie) z uwzględnieniem proporcji kadru.
+ */
+function framePoints(
+  eye: V3,
+  points: V3[],
+  aspect: number,
+): { yaw: number; pitch: number; neededFovDeg: number } | null {
+  const cx = points.reduce((sum, p) => sum + p[0], 0) / points.length;
+  const cz = points.reduce((sum, p) => sum + p[2], 0) / points.length;
+  let yaw = yawTowards(eye, [cx, eye[1], cz]);
+  let spanH = 0;
+  for (let i = 0; i < 3; i++) {
+    const angles = points.map((p) => wrap(yawTowards(eye, p) - yaw));
+    const lo = Math.min(...angles);
+    const hi = Math.max(...angles);
+    yaw = wrap(yaw + (lo + hi) / 2);
+    spanH = hi - lo;
+  }
+  // Zabudowa wokół oka (np. środek kuchni U): jednym ujęciem się nie da.
+  if (spanH > (150 * Math.PI) / 180) return null;
+  const elevations = points.map((p) => {
+    const ahead = (p[0] - eye[0]) * -Math.sin(yaw) + (p[2] - eye[2]) * -Math.cos(yaw);
+    return Math.atan2(p[1] - eye[1], Math.max(0.05, ahead));
+  });
+  const lo = Math.min(...elevations);
+  const hi = Math.max(...elevations) + TOP_BAR_RAD;
+  const fromWidth = 2 * Math.atan(Math.tan(spanH / 2) / Math.max(0.2, aspect));
+  return {
+    yaw,
+    pitch: (lo + hi) / 2,
+    neededFovDeg: (Math.max(hi - lo, fromWidth) * 180) / Math.PI + EYE_FOV_MARGIN_DEG,
+  };
+}
+
+/**
+ * Widok całej zabudowy (przycisk "Całość"). Z miejsca stania, jeśli się mieści; inaczej oko
+ * cofa się od środka zabudowy w kierunku, z którego całość mieści się najbliżej (zwykle przez
+ * otwartą stronę pokoju) — także za ścianę, którą wtedy ukrywamy jak przy przyciskach ścian.
+ */
+export function eyeViewOfFurniture(
+  scene: LayoutScene,
+  eye: V3,
+  aspect: number,
+  /** Ściany z meblami: oko zostaje przed nimi, żeby widać było fronty, a nie plecy szafek. */
+  frontWalls: string[] = [],
+): { eye: V3; yaw: number; pitch: number; fovDeg: number } | null {
+  const points = furniturePoints(scene);
+  if (!points.length) return null;
+  const view = (at: V3, framed: NonNullable<ReturnType<typeof framePoints>>) => ({
+    eye: at,
+    yaw: framed.yaw,
+    pitch: framed.pitch,
+    fovDeg: Math.round(
+      Math.min(EYE_FOV_MAX_DEG, Math.max(eyeFovDeg(scene, at), framed.neededFovDeg)),
+    ),
+  });
+  const fitsAt = (at: V3) => {
+    const framed = framePoints(at, points, aspect);
+    return framed !== null && framed.neededFovDeg <= EYE_FOV_MAX_DEG ? framed : null;
+  };
+  const fronts = scene.walls.filter((wall) => frontWalls.includes(wall.id));
+  const inFront = (at: V3) => fronts.every((wall) => !wallHidesView(wall, at));
+  const here = fitsAt(eye);
+  if (here) return view(eye, here);
+  const cx = points.reduce((sum, p) => sum + p[0], 0) / points.length;
+  const cz = points.reduce((sum, p) => sum + p[2], 0) / points.length;
+  const toEye = Math.atan2(eye[2] - cz, eye[0] - cx);
+  let best: { at: V3; distance: number; turn: number } | null = null;
+  for (let k = 0; k < 36; k++) {
+    const angle = (k * Math.PI) / 18;
+    const at = (t: number): V3 => [cx + Math.cos(angle) * t, eye[1], cz + Math.sin(angle) * t];
+    let near = 0.3;
+    let far = 12;
+    if (!fitsAt(at(far)) || !inFront(at(far))) continue;
+    for (let i = 0; i < 25; i++) {
+      const mid = (near + far) / 2;
+      if (fitsAt(at(mid)) && inFront(at(mid))) far = mid;
+      else near = mid;
+    }
+    // Najbliższe ujęcie; przy podobnej odległości to od strony, gdzie stoi oko.
+    const turn = Math.abs(wrap(angle - toEye));
+    if (!best || far < best.distance - 0.1 || (far < best.distance + 0.1 && turn < best.turn))
+      best = { at: at(far), distance: far, turn };
+  }
+  return best ? view(best.at, fitsAt(best.at)!) : null;
 }
 
 /** Ściana zasłania makietę, gdy kamera stoi po jej zewnętrznej stronie. */

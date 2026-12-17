@@ -40,9 +40,16 @@ describe("countertop on a single cabinet", () => {
     }
   });
 
-  it("is added when asked for, and to tables, desks and islands", () => {
+  it("is added when asked for, and to tables and islands; a desk has its own top", () => {
     expect(tops(project("Łazienka", [item("Szafka dolna z blatem")]))).toEqual([true]);
-    expect(tops(project("Biuro", [item("Biurko")]))).toEqual([true]);
+    // Biurko: blat jest częścią bryły (na dwóch bokach, pod nim pusto), nie blatem kuchennym.
+    const desk = getCabinetUnits(project("Biuro", [item("Biurko")]))[0]!;
+    expect(desk.countertop).toBe(false);
+    const solids = getCabinetSolids(desk);
+    expect(solids.map((solid) => solid.type).sort()).toEqual(["rail", "side", "side", "top"]);
+    const top = solids.find((solid) => solid.type === "top")!;
+    expect([top.x, top.y[1]]).toEqual([[0, desk.dimensions.widthMm], desk.dimensions.heightMm]);
+    expect(buildBom(project("Biuro", [item("Biurko")])).counter.lengthMm).toBe(0);
     expect(tops(project("Jadalnia", [item("Stół")]))).toEqual([true]);
     expect(tops(project("Stolarnia", [item("Szafka stolarska")]))).toEqual([false]);
 
@@ -118,7 +125,7 @@ describe("furniture icons", () => {
       expect(container.querySelector("path, rect"), kind).toBeTruthy();
       cleanup();
     }
-    expect(Object.keys(ICONS)).toHaveLength(7);
+    expect(Object.keys(ICONS)).toHaveLength(8);
     // Styl blueprint: pomarańczowe detale i siatka tylko na większym kafelku.
     const { container } = render(<ProjectTile title="Biurko" />);
     const tile = container.querySelector("[data-icon='table']")!;

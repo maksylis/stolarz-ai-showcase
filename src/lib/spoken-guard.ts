@@ -22,6 +22,8 @@ const ZONES = [
   ["below_rod", /pod\s+(?:nim(?!\p{L})|dr[ąa][żzg]\p{L}*|wiesza\p{L}*|rurk\p{L}*|pr[ęe]tem)/iu],
   ["above_drawers", /nad\s+(?:szuflad\p{L}*)/iu],
 ] as const;
+/** "od góry", "od dołu", "co 300": układ półek wypowiedziany wprost. */
+export const SPOKEN_SHELF_LAYOUT = /od\s+(?:g[óo]r|do[łl])\p{L}*|(?<!\p{L})co\s+\d/iu;
 /** "drążek na (wysokości) 1000" — ta liczba to oś drążka. */
 const ROD_HEIGHT = /(?:dr[ąa][żzg]|wiesza)\p{L}*\s+(?:na\s+)?(?:wysoko\p{L}*\s+)?(\d{2,4})(?!\d)/iu;
 
@@ -247,6 +249,12 @@ function guardColumn(
     }
   }
 
+  // Układ "od góry co 300", o którym nikt nie mówił, model nie dodaje (półka nad drążkiem
+  // trafiałaby pod wieniec zamiast w połowę miejsca nad drążkiem).
+  if (next.shelvesLayout && !old?.shelvesLayout && !SPOKEN_SHELF_LAYOUT.test(transcript)) {
+    delete next.shelvesLayout;
+    delete next.shelvesSpacingMm;
+  }
   // Bez cyfr w tekście (liczby słownie) nie da się zweryfikować wartości.
   if (!numbers.length) return next;
   const known = [

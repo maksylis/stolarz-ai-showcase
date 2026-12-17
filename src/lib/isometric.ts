@@ -56,6 +56,7 @@ const MARGIN = { left: 78, right: 34, top: 12, bottom: 34 };
 /** Kolejność rysowania w obrębie mebla: dalsze elementy wcześniej, zasłaniane przez bliższe. */
 const LAYER: Partial<Record<SolidType, number>> = {
   back: 0,
+  rail: 0,
   plinth: 1,
   side: 2,
   bottom: 3,
@@ -87,8 +88,14 @@ const OPACITY: Partial<Record<SolidType, number>> = { top: 0.25, countertop: 0.2
  * Izometryczny szkic 3/4 (widok od frontu z prawej i z góry) z tych samych brył co 2D i 3D.
  * X = szerokość, Y = wysokość, Z = głębokość od lica do ściany. Bez frontów — widać wnętrze.
  */
-export function getIsometricShapes(units: CabinetUnit[]): IsoShape[] {
-  if (!units.length) return [];
+export function getIsometricShapes(placedUnits: CabinetUnit[]): IsoShape[] {
+  if (!placedUnits.length) return [];
+  // Ciąg ściany ma położenia od lewego końca ściany (szafka od 600): rysunek i wymiary zaczynają
+  // się od pierwszej szafki, nie od rogu (inaczej "S 1400" dla szafki 800 i "W" daleko z boku).
+  const startMm = Math.min(...placedUnits.map((unit) => unit.xMm));
+  const units = startMm
+    ? placedUnits.map((unit) => ({ ...unit, xMm: unit.xMm - startMm }))
+    : placedUnits;
   const bounds = cabinetBounds(units);
   const total = { w: bounds.widthMm, h: bounds.heightMm, d: bounds.depthMm };
   const spanU = (total.w + total.d) * COS;
@@ -197,7 +204,14 @@ export function getIsometricShapes(units: CabinetUnit[]): IsoShape[] {
     }
   }
 
-  const dimension = (a: Point, b: Point, shift: Point, label: string, angle: number) => {
+  const dimension = (
+    a: Point,
+    b: Point,
+    shift: Point,
+    label: string | string[],
+    angle: number,
+    textSize = 10,
+  ) => {
     const from: Point = [a[0] + shift[0], a[1] + shift[1]];
     const to: Point = [b[0] + shift[0], b[1] + shift[1]];
     shapes.push({ type: "line", from, to, color: ACCENT, width: 0.8 });
@@ -207,26 +221,161 @@ export function getIsometricShapes(units: CabinetUnit[]): IsoShape[] {
     ] as const) {
       shapes.push({ type: "line", from: start, to: end, color: ACCENT, width: 0.4 });
     }
-    // Napis po zewnętrznej stronie linii wymiarowej.
-    shapes.push({
-      type: "text",
-      at: [(from[0] + to[0]) / 2 + shift[0] * 0.7, (from[1] + to[1]) / 2 + shift[1] * 0.7],
-      text: label,
-      angle,
-      size: 10,
-      color: ACCENT,
-      anchor: "middle",
+    // Napis po zewnętrznej stronie linii wymiarowej; kolejne linijki dalej od niej.
+    const out = Math.hypot(shift[0], shift[1]) || 1;
+    (Array.isArray(label) ? label : [label]).forEach((text, line) => {
+      const away = 0.7 + (line * (textSize + 1)) / out;
+      shapes.push({
+        type: "text",
+        at: [(from[0] + to[0]) / 2 + shift[0] * away, (from[1] + to[1]) / 2 + shift[1] * away],
+        text,
+        angle,
+        size: textSize,
+        color: ACCENT,
+        anchor: "middle",
+      });
     });
   };
-  dimension(project(0, 0, 0), project(total.w, 0, 0), [-6, 10.4], `S ${total.w} mm`, 30);
+  // Wymiary mebli, nie ściany: szerokość każdej szafki (dolne pod spodem, wiszące nad sobą).
+  // Sąsiednie szafki o tych samych wymiarach mają jeden opis ("3 × S 600"); W i G całości są raz,
+  // a przy grupie tylko wtedy, gdy się od nich różnią (słupek, wisząca).
+  const size = (unit: CabinetUnit) => unit.dimensions;
+  const floor = units.filter((unit) => unit.yMm < 300);
+  const upper = units.filter((unit) => unit.yMm >= 300);
+  // W całości: wysokość najczęstsza w dolnym ciągu (słupek ma swoją w opisie), wymiarowana przy
+  // skrajnej szafce o tej wysokości — z lewej, a gdy tam stoi słupek, z prawej.
+  const row = (floor.length ? floor : upper).slice().sort((a, b) => a.xMm - b.xMm);
+  const heights = row.map((unit) => size(unit).heightMm);
+  const common = heights.reduce(
+    (best, h) =>
+      heights.filter((x) => x === h).length > heights.filter((x) => x === best).length ? h : best,
+    heights[0]!,
+  );
+  const atRight = size(row[0]!).heightMm !== common && size(row.at(-1)!).heightMm === common;
+  const main = atRight ? row.at(-1)! : row[0]!;
+  const mainH = size(main).heightMm;
+  // G całości wymiarowane na prawym końcu — głębokością mebla, który tam stoi (szafka na buty 350
+  // obok szafy 600 to 350, nie 600 przez puste miejsce). Meble o innej głębokości mają G w opisie.
+  const endUnit = (floor.length ? floor : upper).reduce((a, b) =>
+    b.xMm + size(b).widthMm > a.xMm + size(a).widthMm ? b : a,
+  );
+  const mainD = size(endUnit).depthMm;
+  const groupsOf = (level: CabinetUnit[]) => {
+    const groups: CabinetUnit[][] = [];
+    for (const unit of [...level].sort((a, b) => a.xMm - b.xMm)) {
+      const last = groups.at(-1)?.at(-1);
+      const same =
+        last &&
+        Math.abs(last.xMm + size(last).widthMm - unit.xMm) <= 1 &&
+        size(last).widthMm === size(unit).widthMm &&
+        size(last).heightMm === size(unit).heightMm &&
+        size(last).depthMm === size(unit).depthMm &&
+        !unitSlope(last) &&
+        !unitSlope(unit);
+      if (same) groups.at(-1)!.push(unit);
+      else groups.push([unit]);
+    }
+    return groups;
+  };
+  const single = units.length === 1;
+  // Jednakowe wiszące jedna nad drugą (dwie półki nad biurkiem): jeden opis nad najwyższą
+  // ("2 × S 800 · W 250 · G 250") — dwa opisy w tym samym miejscu nachodziłyby na siebie.
+  const stackOf = new Map<CabinetUnit, number>();
+  const unstacked = (level: CabinetUnit[]) => {
+    const kept: CabinetUnit[] = [];
+    for (const unit of [...level].sort((a, b) => b.yMm - a.yMm)) {
+      const above = kept.find(
+        (other) =>
+          other.xMm === unit.xMm &&
+          size(other).widthMm === size(unit).widthMm &&
+          size(other).heightMm === size(unit).heightMm &&
+          size(other).depthMm === size(unit).depthMm,
+      );
+      if (above) stackOf.set(above, (stackOf.get(above) ?? 1) + 1);
+      else kept.push(unit);
+    }
+    return kept;
+  };
+  for (const [level, top] of [
+    [floor, false],
+    [upper, true],
+  ] as const) {
+    // Ostatni opis przy szafce (nieodsunięty): środek na ekranie i połowa długości napisu.
+    let flat: { at: Point; half: number } | null = null;
+    for (const group of groupsOf(top ? unstacked(level) : level)) {
+      const first = group[0]!;
+      const stacked = group.length === 1 ? (stackOf.get(first) ?? 1) : 1;
+      const { widthMm, heightMm, depthMm } = size(first);
+      const x0 = first.xMm;
+      const x1 = group.at(-1)!.xMm + widthMm;
+      // Każdy mebel na rysunku ma wszystkie trzy wymiary (decyzja użytkownika 2026-12-06) — nie
+      // trzeba ich zgadywać z wymiarów całości.
+      // Pojedynczy mebel ma W i G na liniach wymiarowych obok — bez powtarzania w opisie.
+      const extra = single ? [] : [`W ${heightMm}`, `G ${depthMm}`];
+      // Grupa: szerokość jednej szafki i długość całego ciągu ("4 × S 550 = 2200").
+      const width =
+        group.length > 1
+          ? `${group.length} × S ${widthMm} = ${Math.round(x1 - x0)}`
+          : stacked > 1
+            ? `${stacked} × S ${widthMm}`
+            : `S ${widthMm}${single ? " mm" : ""}`;
+      const label = [width, ...extra].join(" · ");
+      // Wiszące: opis nad tylną górną krawędzią (przy ścianie, gdzie nic nie zasłania); dolne: pod spodem.
+      const y = top ? first.yMm + heightMm : first.yMm;
+      // Płytszy mebel stoi przy ścianie: dolny wymiar na jego własnym froncie, nie przed nim.
+      // Ściana jest na z = total.d: tylna krawędź wiszącej leży tam (z = depth to powietrze przed
+      // płytką półką, gdy obok stoi głębsze biurko).
+      const z = top ? total.d : total.d - depthMm;
+      const a = project(x0, y, z);
+      const b = project(x1, y, z);
+      // Napis, który wszedłby na poprzedni opis przy szafce, łamiemy na dwie linijki (szerokość
+      // przy linii, W i G pod nią) — wymiar zostaje przy szafce. Odsuwamy go dopiero, gdy i to nie
+      // wystarczy (dłuższy od odcinka napis bez sąsiada nie musi odstawać).
+      const fontSize = single ? 10 : 8;
+      const halfOf = (lines: string[]) =>
+        (Math.max(...lines.map((line) => line.length)) * fontSize * 0.55) / 2;
+      const mid: Point = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+      const length = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+      const along = (p: Point) => (p[0] * (b[0] - a[0]) + p[1] * (b[1] - a[1])) / length;
+      // Na prawym końcu dolnego ciągu stoi opis G całości: napis nie może wyjść poza odcinek.
+      const atEnd = !top && group.includes(endUnit);
+      const clear = (half: number) =>
+        (flat === null || Math.abs(along(mid) - along(flat.at)) >= flat.half + half + 4) &&
+        (!atEnd || half <= length / 2 + 2) &&
+        // Przy kilku meblach napis nie szerszy niż jego mebel (inaczej wchodzi na sąsiada).
+        (single || half <= length / 2 + 6);
+      // Wąski mebel (słupek 600 obok słupka): S, W, G w jednej, dwóch albo trzech linijkach —
+      // najkrócej, jak się mieści przy szafce.
+      const options = [[label], [width, extra.join(" · ")], [width, ...extra]];
+      const lines =
+        options.find((option, i) => (i === 0 || extra.length) && clear(halfOf(option))) ?? null;
+      if (lines) flat = { at: mid, half: halfOf(lines) };
+      const k = lines ? 1 : 2.2;
+      const shift: Point = top ? [6 * k, -10.4 * k] : [-6 * k, 10.4 * k];
+      // Nad wiszącymi linijki idą w górę: od góry ma się czytać S, potem W i G.
+      const ordered = lines && top ? [...lines].reverse() : lines;
+      dimension(a, b, shift, ordered ?? label, 30, fontSize);
+    }
+  }
+  // Na końcu tego mebla (wiszące wychodzące dalej niż dolne nie odsuwają G w powietrze).
+  const endX = endUnit.xMm + size(endUnit).widthMm;
   dimension(
-    project(total.w, 0, 0),
-    project(total.w, 0, total.d),
+    project(endX, endUnit.yMm < 300 ? 0 : endUnit.yMm, total.d - mainD),
+    project(endX, endUnit.yMm < 300 ? 0 : endUnit.yMm, total.d),
     [6, 10.4],
-    `G ${total.d} mm`,
+    `G ${mainD} mm`,
     -30,
   );
-  dimension(project(0, 0, 0), project(0, total.h, 0), [-12, 0], `W ${total.h} mm`, -90);
+  const edgeX = atRight ? main.xMm + size(main).widthMm : main.xMm;
+  // Z prawej przy tylnej krawędzi — przy przedniej napis wszedłby na bok szafki.
+  const edgeZ = atRight ? size(main).depthMm : 0;
+  dimension(
+    project(edgeX, main.yMm, edgeZ),
+    project(edgeX, main.yMm + mainH, edgeZ),
+    atRight ? [12, 0] : [-12, 0],
+    `W ${mainH} mm`,
+    -90,
+  );
 
   // Skos: kąt, W_min i długość skośnego odcinka nad linią skosu, równolegle do niej.
   for (const unit of units) {

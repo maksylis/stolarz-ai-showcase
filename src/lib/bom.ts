@@ -1,7 +1,8 @@
 import { getCabinetSolids, solidOutline, type Solid } from "./cabinet-geometry";
 import { BACK_MM, BOARD_MM, COUNTERTOP_OVERHANG_MM, FRONT_MM } from "./construction";
-import { getCabinetUnits, plinthHeight, type CabinetUnit } from "./furniture";
+import { getCabinetUnits, getInteriorLayout, hoodStyle, plinthHeight, type CabinetUnit } from "./furniture";
 import { getRoomLayout } from "./layout";
+import { islandFillers, type IslandFiller } from "./layout-island";
 import { placeFurniture, plinthRuns, wallRowUnits } from "./layout-placement";
 import type { MeasurementProject } from "./measurements";
 
@@ -33,6 +34,9 @@ export interface Bom {
     plinthMm: number;
     rods: number;
     rodLengthMm: number;
+    /** Drzwi przesuwne: liczba skrzydeł i długość kompletu prowadnic (górna + dolna, na szerokość szafy). */
+    slidingPanels: number;
+    slidingTrackMm: number;
   };
   /** Listwy cokołowe ścian (z układu): ściana, wysokość × długość. */
   plinths: Array<{ wallId: string; heightMm: number; lengthMm: number }>;
@@ -61,6 +65,8 @@ function projectUnits(project: MeasurementProject) {
           depthMm: unit.dimensions.depthMm + FRONT_MM + COUNTERTOP_OVERHANG_MM,
         })),
       plinths: [],
+      fillers: [] as IslandFiller[],
+      islandPlinths: [] as Array<{ heightMm: number; lengthMm: number }>,
     };
   }
   const placement = placeFurniture(project, layout);
@@ -83,12 +89,29 @@ function projectUnits(project: MeasurementProject) {
       heightMm: run.heightMm,
       lengthMm: round(run.toMm - run.fromMm),
     })),
+    fillers: island ? islandFillers(island) : [],
+    islandPlinths:
+      island && island.plinthMm > 0
+        ? (island.island.twoSided ? [0, 1] : [0]).map(() => ({
+            heightMm: round(island.plinthMm),
+            lengthMm: round(island.lengthMm),
+          }))
+        : [],
   };
 }
 
 const span = ([a, b]: [number, number]) => round(b - a);
 
-function boardOf(solid: Solid): Omit<BomPanel, "count"> | null {
+/** Pole wielokąta (wzór Gaussa), mm². */
+const polygonArea = (points: Array<[number, number]>) =>
+  Math.abs(
+    points.reduce((sum, [x1, y1], i) => {
+      const [x2, y2] = points[(i + 1) % points.length]!;
+      return sum + x1 * y2 - x2 * y1;
+    }, 0),
+  ) / 2;
+
+function boardOf(solid: Solid, desk = false): Omit<BomPanel, "count"> | null {
   const panel = (name: string, lengthMm: number, widthMm: number, note?: string) => ({
     name,
     lengthMm,
@@ -104,9 +127,15 @@ function boardOf(solid: Solid): Omit<BomPanel, "count"> | null {
       return panel("Przegroda", span(solid.y), span(solid.z), cut);
     case "shelf":
       return panel("Półka", span(solid.x), span(solid.z), cut);
+    case "rail":
+      return panel("Blenda tylna biurka", span(solid.x), span(solid.y));
+    // Lustro: płyta pod lustro; samo szkło zamawia się u szklarza (wymiar ten sam).
+    case "panel":
+      return panel("Płyta pod lustro", span(solid.y), span(solid.x), "lustro zamówić osobno");
     case "bottom":
       return panel("Wieniec dolny", span(solid.x), span(solid.z));
     case "top": {
+      if (desk) return panel("Blat biurka", span(solid.x), span(solid.z));
       if (!solid.sloped) return panel("Wieniec górny", span(solid.x), span(solid.z));
       const [, , c, d] = solidOutline(solid);
       return panel(
@@ -136,13 +165,25 @@ function add(list: BomPanel[], panel: Omit<BomPanel, "count">) {
 
 /** Wstępne zestawienie płyt, frontów, blatu i okuć z tych samych brył co rysunki. */
 export function buildBom(project: MeasurementProject): Bom {
-  const { units, counters, plinths } = projectUnits(project);
+  const { units, counters, plinths, fillers, islandPlinths } = projectUnits(project);
   const boards: BomPanel[] = [];
   const backs: BomPanel[] = [];
   const fronts: BomPanel[] = [];
-  const hardware = { hinges: 0, drawerSlides: 0, legs: 0, plinthMm: 0, rods: 0, rodLengthMm: 0 };
+  const hardware = {
+    hinges: 0,
+    drawerSlides: 0,
+    legs: 0,
+    plinthMm: 0,
+    rods: 0,
+    rodLengthMm: 0,
+    slidingPanels: 0,
+    slidingTrackMm: 0,
+  };
   let doors = 0;
+  // Fronty docięte pod skos: pole prostokąta do cięcia minus rzeczywiste pole skrzydła.
+  let slopeOffcutM2 = 0;
   let drawerFronts = 0;
+  let innerDrawers = 0;
   let dishwashers = 0;
   let noPlinth = 0;
 
@@ -154,6 +195,8 @@ export function buildBom(project: MeasurementProject): Bom {
       plinthHeight(unit) > 0);
 
   for (const unit of units) {
+    // Okap kominowy to sprzęt AGD: bez płyt, frontów i okuć.
+    if (hoodStyle(unit) === "chimney") continue;
     const { widthMm, heightMm } = unit.dimensions;
     const floor = standsOnFloor(unit);
     if (floor) hardware.plinthMm += widthMm;
@@ -187,8 +230,10 @@ export function buildBom(project: MeasurementProject): Bom {
         });
       }
     }
+    if (unit.slidingDoors && !unit.open) hardware.slidingTrackMm += widthMm;
+    const frontsBefore = drawerFronts;
     for (const solid of getCabinetSolids(unit)) {
-      const board = boardOf(solid);
+      const board = boardOf(solid, unit.type === "desk");
       if (board) add(boards, board);
       else if (solid.type === "back") {
         const visible = Boolean(unit.finishedBack);
@@ -201,8 +246,17 @@ export function buildBom(project: MeasurementProject): Bom {
         });
       } else if (solid.type === "door" || solid.type === "drawer-front") {
         const drawer = solid.type === "drawer-front";
+        if (solid.profile)
+          slopeOffcutM2 +=
+            (span(solid.x) * span(solid.y) -
+              polygonArea(solidOutline(solid) as Array<[number, number]>)) /
+            1e6;
         add(fronts, {
-          name: drawer ? "Czoło szuflady" : "Skrzydło",
+          name: drawer
+            ? "Czoło szuflady"
+            : solid.part?.track !== undefined
+              ? "Skrzydło przesuwne"
+              : "Skrzydło",
           lengthMm: span(solid.x),
           widthMm: span(solid.y),
           thicknessMm: FRONT_MM,
@@ -211,6 +265,10 @@ export function buildBom(project: MeasurementProject): Bom {
         if (drawer) {
           drawerFronts += 1;
           hardware.drawerSlides += 1;
+        } else if (solid.part?.track !== undefined) {
+          // Drzwi przesuwne: bez zawiasów; prowadnice liczone na szerokość szafy (niżej).
+          doors += 1;
+          hardware.slidingPanels += 1;
         } else {
           doors += 1;
           hardware.hinges += hingesFor(span(solid.y));
@@ -220,7 +278,52 @@ export function buildBom(project: MeasurementProject): Bom {
         hardware.rodLengthMm += span(solid.x);
       }
     }
+    // Szuflady bez własnego czoła (za drzwiami przesuwnymi, w zabudowie otwartej): też na prowadnicach.
+    const drawers = getInteriorLayout(unit).filter((part) => part.type === "drawer").length;
+    const inner = drawers - (drawerFronts - frontsBefore);
+    if (inner > 0) {
+      innerDrawers += inner;
+      hardware.drawerSlides += inner;
+    }
   }
+
+  // Korpus wyspy poza szafkami (przyjęta konstrukcja): boki, wieńce, fronty i plecy dopełnień.
+  const NOTE = "korpus wyspy (przyjęty)";
+  for (const f of fillers) {
+    const length = round(f.l1 - f.l0);
+    const depth = round(f.k1 - f.k0);
+    const height = round(f.y1 - f.y0);
+    if (f.part === "carcass") {
+      const inner = Math.max(0, length - 2 * BOARD_MM);
+      for (let i = 0; i < 2; i += 1)
+        add(boards, {
+          name: "Bok",
+          lengthMm: height,
+          widthMm: depth,
+          thicknessMm: BOARD_MM,
+          note: NOTE,
+        });
+      for (const name of ["Wieniec dolny", "Wieniec górny"])
+        add(boards, { name, lengthMm: inner, widthMm: depth, thicknessMm: BOARD_MM, note: NOTE });
+    } else if (f.part === "front") {
+      add(fronts, {
+        name: "Front wyspy",
+        lengthMm: length,
+        widthMm: height,
+        thicknessMm: FRONT_MM,
+        note: NOTE,
+      });
+    } else {
+      add(boards, {
+        name: "Plecy widoczne (płyta)",
+        lengthMm: length,
+        widthMm: height,
+        thicknessMm: BOARD_MM,
+        note: NOTE,
+      });
+    }
+  }
+  const islandPlinthList = islandPlinths.map((p) => ({ wallId: "wyspa", ...p }));
 
   const area = (list: Array<{ lengthMm: number; widthMm: number; count: number }>) =>
     list.reduce((sum, p) => sum + (p.lengthMm * p.widthMm * p.count) / 1e6, 0);
@@ -240,30 +343,35 @@ export function buildBom(project: MeasurementProject): Bom {
         (unit) =>
           `${unit.label}: front tylko na części dostępnej (${unit.blindFrontMm} mm) — reszta chowa się za ciągiem sąsiedniej ściany i nie ma drzwi.`,
       ),
-    ...(drawerFronts ? ["Skrzynki szuflad nie są wliczone (zależą od systemu prowadnic)."] : []),
+    ...(innerDrawers
+      ? [`Szuflady wewnętrzne (bez czoła frontowego): ${innerDrawers} — prowadnice są w okuciach.`]
+      : []),
+    ...(drawerFronts || innerDrawers
+      ? ["Skrzynki szuflad nie są wliczone (zależą od systemu prowadnic)."]
+      : []),
     ...(dishwashers ? ["Zmywarka: tylko front i cokół, bez korpusu."] : []),
     "Fronty w wymiarach nominalnych — odejmij szczeliny według okuć.",
-    "Bez blend narożnych i przyściennych, dopełnień wyspy, oklein i naddatków na cięcie (blendy boczne szafy są w zestawieniu).",
+    "Bez blend narożnych i przyściennych, oklein i naddatków na cięcie (blendy boczne szafy są w zestawieniu).",
   ];
   const lengthMm = counters.reduce((sum, piece) => sum + piece.lengthMm, 0);
   return {
     boards,
     backs,
-    fronts: { panels: fronts, doors, drawerFronts, areaM2: area(fronts) },
+    fronts: { panels: fronts, doors, drawerFronts, areaM2: area(fronts) - slopeOffcutM2 },
     counter: {
       pieces: counters,
       lengthMm,
       areaM2: counters.reduce((sum, p) => sum + (p.lengthMm * p.depthMm) / 1e6, 0),
     },
     hardware,
-    plinths,
+    plinths: [...plinths, ...islandPlinthList],
     notes,
   };
 }
 
 /** "Cokół · ściana A · 100 × 2900 mm". */
 export const plinthLine = (p: Bom["plinths"][number]) =>
-  `Cokół · ściana ${p.wallId} · ${p.heightMm} × ${p.lengthMm} mm`;
+  `Cokół · ${p.wallId === "wyspa" ? "wyspa" : `ściana ${p.wallId}`} · ${p.heightMm} × ${p.lengthMm} mm`;
 
 const decimal = (value: number) => value.toFixed(2).replace(".", ",");
 const panelLine = (p: BomPanel) =>
@@ -297,6 +405,11 @@ export function bomSections(bom: Bom): Array<{ heading: string; lines: string[] 
             ? [`Cokół — ${decimal(h.plinthMm / 1000)} mb`]
             : []),
         ...(h.rods ? [`Drążki — ${h.rods} szt., razem ${h.rodLengthMm} mm`] : []),
+        ...(h.slidingPanels
+          ? [
+              `System drzwi przesuwnych — ${h.slidingPanels} skrzydła, prowadnice górna i dolna po ${decimal(h.slidingTrackMm / 1000)} mb`,
+            ]
+          : []),
       ],
     },
   ].filter((section) => section.lines.length);
@@ -339,11 +452,20 @@ export function bomToCsv(bom: Bom): string {
     ...bom.counter.pieces.map((p) => ["Blat", "Blat", p.lengthMm, p.depthMm, 38, 1, ""]),
     ...(h.hinges ? [other("Zawias puszkowy", h.hinges, "szt.")] : []),
     ...(h.drawerSlides ? [other("Prowadnice", h.drawerSlides, "kpl.")] : []),
+    ...(h.slidingPanels
+      ? [
+          other(
+            "System drzwi przesuwnych",
+            h.slidingPanels,
+            `skrzydła; prowadnice górna i dolna po ${decimal(h.slidingTrackMm / 1000)} mb`,
+          ),
+        ]
+      : []),
     ...(h.legs ? [other("Nóżka regulowana", h.legs, "szt.")] : []),
     ...(bom.plinths.length
       ? bom.plinths.map((p) => [
           "Cokół",
-          `Cokół · ściana ${p.wallId}`,
+          p.wallId === "wyspa" ? "Cokół · wyspa" : `Cokół · ściana ${p.wallId}`,
           p.lengthMm,
           p.heightMm,
           BOARD_MM,

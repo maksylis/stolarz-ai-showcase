@@ -100,7 +100,6 @@ describe("legacy room measurements", () => {
     expect(getRoomLayout(project)?.walls).toEqual([{ id: "A", lengthMm: 2645 }]);
     const saved = withUpdatedLayout(project, layoutOf([2645, 3200], { heightMm: 2600 }));
     expect(saved.measurements.map((item) => item.label)).toEqual(["Okno"]);
-    window.localStorage.setItem("stolarz_pomiary_kitchen_restored_v1", "done");
     saveProjects([saved]);
     expect(loadProjects()[0]?.layout).toEqual(saved.layout);
   });

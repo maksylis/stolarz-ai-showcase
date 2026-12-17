@@ -1,0 +1,180 @@
+{
+  "title": "Sypialnia: okno 1400 z parapetem na 850, komoda pod oknem, szafa 2000 z trzema modułami na B (model: parapet tylko jako dół okna)",
+  "expect": {
+    "walls": {
+      "A": 3500,
+      "B": 3000
+    },
+    "roomHeightMm": 2550,
+    "units": [
+      "A:floor 1100+1200",
+      "B:floor 0+2000"
+    ],
+    "labels": [
+      "Komoda",
+      "Szafa"
+    ],
+    "unassigned": 0,
+    "sizes": [
+      "Komoda 800x1200x450",
+      "Szafa 2550x2000x600"
+    ],
+    "flags": [
+      "Drzwi mebla uderzą w inny mebel"
+    ],
+    "noFlags": [
+      "Gniazdko poniżej 450 mm",
+      "Niski parapet względem blatu roboczego"
+    ],
+    "installations": [
+      {
+        "kind": "socket",
+        "wallId": "A",
+        "alongMm": 400,
+        "heightMm": 300
+      }
+    ],
+    "openings": [
+      {
+        "kind": "window",
+        "wallId": "A",
+        "alongMm": 1000,
+        "widthMm": 1400,
+        "bottomMm": 850
+      }
+    ]
+  },
+  "at": "2026-12-06T22:11:21.581Z",
+  "screen": "pomiar",
+  "text": "Sypialnia, ściana A 3500, ściana B 3000, wysokość 2550. Na A okno 1400, 1000 od lewej, parapet na 850. Pod oknem komoda 1200, wysokość 800, głębokość 450, 1100 od lewej. Na B od lewej szafa 2000 do sufitu, głębokość 600, z trzema modułami. Gniazdko na A 400 od lewej na 300.",
+  "spoken": "Sypialnia, ściana A 3500, ściana B 3000, wysokość 2550. Na A okno 1400, 1000 od lewej, parapet na 850. Pod oknem komoda 1200, wysokość 800, głębokość 450, 1100 od lewej. Na B od lewej szafa 2000 do sufitu, głębokość 600, z trzema modułami. Gniazdko na A 400 od lewej na 300.",
+  "isAppended": false,
+  "before": {
+    "id": "pomiar-f5d3c37f-757f-45de-a940-df57a8d716c8",
+    "measurementMode": "room",
+    "title": "Sypialnia",
+    "address": "test",
+    "floorPlanType": "kitchen",
+    "lastEdited": "Ostatnia edycja: przed chwilą",
+    "transcript": "Sypialnia, ściana A 3500, ściana B 3000, wysokość 2550. Na A okno 1400, 1000 od lewej, parapet na 850. Pod oknem komoda 1200, wysokość 800, głębokość 450, 1100 od lewej. Na B od lewej szafa 2000 do sufitu, głębokość 600, z trzema modułami. Gniazdko na A 400 od lewej na 300.",
+    "measurements": [],
+    "photos": [],
+    "redFlags": []
+  },
+  "parsed": {
+    "ok": true,
+    "data": [
+      {
+        "id": "sciana-a",
+        "label": "Ściana A",
+        "valueMm": 3500,
+        "room": {
+          "kind": "sciana",
+          "role": "szerokosc",
+          "element": "sciana-A",
+          "wall": null
+        }
+      },
+      {
+        "id": "sciana-b",
+        "label": "Ściana B",
+        "valueMm": 3000,
+        "room": {
+          "kind": "sciana",
+          "role": "szerokosc",
+          "element": "sciana-B",
+          "wall": null
+        }
+      },
+      {
+        "id": "okno",
+        "label": "Okno",
+        "valueMm": 1400,
+        "room": {
+          "kind": "okno",
+          "role": "szerokosc",
+          "element": "okno-1",
+          "wall": "lewa"
+        }
+      },
+      {
+        "id": "komoda",
+        "label": "Komoda",
+        "valueMm": 1200
+      }
+    ]
+  },
+  "layoutPatch": {
+    "shape": null,
+    "walls": [
+      {
+        "id": "A",
+        "lengthMm": 3500
+      },
+      {
+        "id": "B",
+        "lengthMm": 3000
+      }
+    ],
+    "cornersDeg": [],
+    "heightMm": 2550,
+    "ceilingSlope": null,
+    "openings": [
+      {
+        "kind": "window",
+        "wallId": "A",
+        "alongMm": 1000,
+        "widthMm": 1400,
+        "heightMm": null,
+        "bottomMm": 850,
+        "sillTopMm": null,
+        "sillThicknessMm": null,
+        "sillProjectionMm": null,
+        "sillSideOverhangMm": null,
+        "hinge": null,
+        "opensInward": null,
+        "frameMm": null,
+        "centered": null,
+        "fromFloor": null
+      }
+    ],
+    "installations": [
+      {
+        "kind": "socket",
+        "wallId": "A",
+        "alongMm": 400,
+        "heightMm": 300,
+        "floorFromWallMm": null,
+        "protrudeMm": null,
+        "widthMm": null,
+        "sizeHeightMm": null,
+        "diameterMm": null,
+        "toAlongMm": null,
+        "toHeightMm": null,
+        "underWindow": null
+      }
+    ],
+    "island": null,
+    "deviations": [],
+    "placements": [
+      {
+        "label": "Komoda",
+        "wallId": "A",
+        "alongMm": 1100,
+        "side": null,
+        "widthMm": 1200,
+        "heightMm": 800,
+        "depthMm": 450
+      },
+      {
+        "label": "Szafa",
+        "wallId": "B",
+        "alongMm": null,
+        "side": null,
+        "widthMm": 2000,
+        "heightMm": 2550,
+        "depthMm": 600
+      }
+    ]
+  }
+}

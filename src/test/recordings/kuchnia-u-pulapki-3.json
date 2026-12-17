@@ -1,0 +1,437 @@
+{
+  "title": "Kuchnia U z pułapkami, trzecie nagranie: dwie górne szafki z tym samym id od modelu, szafka „z trzema szufladami” bez szuflad",
+  "expect": {
+    "walls": {
+      "A": 2800,
+      "B": 3200,
+      "C": 2400
+    },
+    "roomHeightMm": 2650,
+    "units": [
+      "A:floor 0+600",
+      "A:floor 600+600",
+      "A:floor 1200+800",
+      "A:upper 1200+600",
+      "A:upper 1800+600",
+      "B:floor 700+800",
+      "B:floor 1500+600",
+      "B:floor 2100+1100",
+      "C:floor 578+600",
+      "C:floor 1178+600",
+      "C:floor 1778+600",
+      "C:upper 578+600",
+      "C:upper 1178+600",
+      "C:upper 1778+600"
+    ],
+    "unassigned": 1,
+    "flags": [
+      "Zabudowa dłuższa niż ściana A",
+      "Przyłącze poza szafką zlewową"
+    ],
+    "openings": [
+      {
+        "kind": "window",
+        "wallId": "B",
+        "alongMm": 900,
+        "widthMm": 1200
+      }
+    ],
+    "installations": [
+      {
+        "kind": "waste",
+        "wallId": "B",
+        "alongMm": 400
+      }
+    ],
+    "todo": [
+      "Wysokość przyjęta domyślnie (2100) — potwierdź"
+    ],
+    "drawers": 3
+  },
+  "at": "2026-12-05T21:17:00.434Z",
+  "screen": "pomiar",
+  "text": "Kuchnia w U, ściana A 2800, ściana B 3200, ściana C 2400, wysokość 2650. Na B okno 1200, 900 od lewej, parapet na 950. Na A od lewej słupek na lodówkę 600 do sufitu, słupek z piekarnikiem 600, szafka dolna 800 z trzema szufladami i narożna 900. Na B pod oknem zlew 800, obok zmywarka 600, na końcu narożna ślepa 1100. Na C płyta indukcyjna 600 między dwiema szafkami po 600, nad płytą okap, po bokach górne 600. Na A dwie górne po 600 nad szafką z szufladami i narożną. Odpływ na B 400 od lewej, gniazdko na C na 1100.",
+  "spoken": "Kuchnia w U, ściana A 2800, ściana B 3200, ściana C 2400, wysokość 2650. Na B okno 1200, 900 od lewej, parapet na 950. Na A od lewej słupek na lodówkę 600 do sufitu, słupek z piekarnikiem 600, szafka dolna 800 z trzema szufladami i narożna 900. Na B pod oknem zlew 800, obok zmywarka 600, na końcu narożna ślepa 1100. Na C płyta indukcyjna 600 między dwiema szafkami po 600, nad płytą okap, po bokach górne 600. Na A dwie górne po 600 nad szafką z szufladami i narożną. Odpływ na B 400 od lewej, gniazdko na C na 1100.",
+  "isAppended": false,
+  "before": {
+    "id": "pomiar-ca55f915-dc14-465f-8a31-1a165c5459c8",
+    "measurementMode": "room",
+    "title": "Kuchnia U",
+    "address": "test 3",
+    "floorPlanType": "kitchen",
+    "lastEdited": "Ostatnia edycja: przed chwilą",
+    "transcript": "Kuchnia w U, ściana A 2800, ściana B 3200, ściana C 2400, wysokość 2650. Na B okno 1200, 900 od lewej, parapet na 950. Na A od lewej słupek na lodówkę 600 do sufitu, słupek z piekarnikiem 600, szafka dolna 800 z trzema szufladami i narożna 900. Na B pod oknem zlew 800, obok zmywarka 600, na końcu narożna ślepa 1100. Na C płyta indukcyjna 600 między dwiema szafkami po 600, nad płytą okap, po bokach górne 600. Na A dwie górne po 600 nad szafką z szufladami i narożną. Odpływ na B 400 od lewej, gniazdko na C na 1100.",
+    "measurements": [],
+    "photos": [],
+    "redFlags": []
+  },
+  "parsed": {
+    "ok": true,
+    "data": [
+      {
+        "id": "sciana-a",
+        "label": "Ściana A",
+        "valueMm": 2800,
+        "room": {
+          "kind": "sciana",
+          "role": "szerokosc",
+          "element": "sciana-A",
+          "wall": null
+        }
+      },
+      {
+        "id": "sciana-b",
+        "label": "Ściana B",
+        "valueMm": 3200,
+        "room": {
+          "kind": "sciana",
+          "role": "szerokosc",
+          "element": "sciana-B",
+          "wall": null
+        }
+      },
+      {
+        "id": "sciana-c",
+        "label": "Ściana C",
+        "valueMm": 2400,
+        "room": {
+          "kind": "sciana",
+          "role": "szerokosc",
+          "element": "sciana-C",
+          "wall": null
+        }
+      },
+      {
+        "id": "okno",
+        "label": "Okno",
+        "valueMm": 1200,
+        "room": {
+          "kind": "okno",
+          "role": "szerokosc",
+          "element": "okno-1",
+          "wall": "prawa"
+        }
+      },
+      {
+        "id": "s-upek-na-lodowke",
+        "label": "Słupek na lodówkę",
+        "dimensions": {
+          "heightMm": 2650,
+          "widthMm": 600,
+          "depthMm": 560
+        },
+        "valueMm": 2650,
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": [
+          "heightMm"
+        ]
+      },
+      {
+        "id": "s-upek-z-piekarnikiem",
+        "label": "Słupek z piekarnikiem",
+        "dimensions": {
+          "heightMm": 2650,
+          "widthMm": 600,
+          "depthMm": 560
+        },
+        "valueMm": 2650,
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": [
+          "heightMm"
+        ]
+      },
+      {
+        "id": "szafka-dolna-z-szufladami",
+        "label": "Szafka dolna z szufladami",
+        "dimensions": {
+          "heightMm": 820,
+          "widthMm": 800,
+          "depthMm": 560
+        },
+        "valueMm": 820,
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": [
+          "widthMm"
+        ]
+      },
+      {
+        "id": "narozna",
+        "label": "Narożna",
+        "valueMm": 900,
+        "room": {
+          "kind": "wneka",
+          "role": "szerokosc",
+          "element": "wneka-4",
+          "wall": "lewa"
+        }
+      },
+      {
+        "id": "zlew",
+        "label": "Zlew",
+        "valueMm": 800,
+        "room": {
+          "kind": "wneka",
+          "role": "szerokosc",
+          "element": "wneka-5",
+          "wall": "prawa"
+        }
+      },
+      {
+        "id": "zmywarka",
+        "label": "Zmywarka",
+        "valueMm": 600,
+        "room": {
+          "kind": "wneka",
+          "role": "szerokosc",
+          "element": "wneka-6",
+          "wall": "prawa"
+        }
+      },
+      {
+        "id": "narozna-slepa",
+        "label": "Narożna ślepa",
+        "valueMm": 1100,
+        "room": {
+          "kind": "wneka",
+          "role": "szerokosc",
+          "element": "wneka-7",
+          "wall": "prawa"
+        }
+      },
+      {
+        "id": "p-yta-indukcyjna",
+        "label": "Płyta indukcyjna",
+        "valueMm": 600,
+        "room": {
+          "kind": "wneka",
+          "role": "szerokosc",
+          "element": "wneka-8",
+          "wall": "prawa"
+        }
+      },
+      {
+        "id": "gorna-szafka-2",
+        "label": "Górna szafka",
+        "dimensions": {
+          "heightMm": 720,
+          "widthMm": 600,
+          "depthMm": 320
+        },
+        "valueMm": 720,
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": [
+          "widthMm"
+        ]
+      },
+      {
+        "id": "gorna-szafka-2",
+        "label": "Górna szafka",
+        "dimensions": {
+          "heightMm": 720,
+          "widthMm": 600,
+          "depthMm": 320
+        },
+        "valueMm": 720,
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": [
+          "widthMm"
+        ]
+      }
+    ]
+  },
+  "layoutPatch": {
+    "shape": "U",
+    "walls": [
+      {
+        "id": "A",
+        "lengthMm": 2800
+      },
+      {
+        "id": "B",
+        "lengthMm": 3200
+      },
+      {
+        "id": "C",
+        "lengthMm": 2400
+      }
+    ],
+    "cornersDeg": [],
+    "heightMm": 2650,
+    "ceilingSlope": null,
+    "openings": [
+      {
+        "kind": "window",
+        "wallId": "B",
+        "alongMm": 900,
+        "widthMm": 1200,
+        "heightMm": null,
+        "bottomMm": 900,
+        "sillTopMm": 950,
+        "sillThicknessMm": null,
+        "sillProjectionMm": null,
+        "sillSideOverhangMm": null,
+        "hinge": null,
+        "opensInward": null,
+        "frameMm": null,
+        "centered": null,
+        "fromFloor": null
+      }
+    ],
+    "installations": [
+      {
+        "kind": "waste",
+        "wallId": "B",
+        "alongMm": 400,
+        "heightMm": null,
+        "floorFromWallMm": null,
+        "protrudeMm": null,
+        "widthMm": null,
+        "sizeHeightMm": null,
+        "diameterMm": null,
+        "toAlongMm": null,
+        "toHeightMm": null,
+        "underWindow": null
+      },
+      {
+        "kind": "socket",
+        "wallId": "C",
+        "alongMm": null,
+        "heightMm": 1100,
+        "floorFromWallMm": null,
+        "protrudeMm": null,
+        "widthMm": null,
+        "sizeHeightMm": null,
+        "diameterMm": null,
+        "toAlongMm": null,
+        "toHeightMm": null,
+        "underWindow": null
+      }
+    ],
+    "island": null,
+    "deviations": [],
+    "placements": [
+      {
+        "label": "Słupek na lodówkę",
+        "wallId": "A",
+        "alongMm": null,
+        "side": null,
+        "widthMm": 600,
+        "heightMm": null,
+        "depthMm": null
+      },
+      {
+        "label": "Słupek z piekarnikiem",
+        "wallId": "A",
+        "alongMm": null,
+        "side": null,
+        "widthMm": 600,
+        "heightMm": null,
+        "depthMm": null
+      },
+      {
+        "label": "Szafka dolna",
+        "wallId": "A",
+        "alongMm": null,
+        "side": null,
+        "widthMm": 800,
+        "heightMm": null,
+        "depthMm": null
+      },
+      {
+        "label": "Narożna",
+        "wallId": "A",
+        "alongMm": null,
+        "side": null,
+        "widthMm": 900,
+        "heightMm": null,
+        "depthMm": null
+      },
+      {
+        "label": "Zlew",
+        "wallId": "B",
+        "alongMm": null,
+        "side": null,
+        "widthMm": 800,
+        "heightMm": null,
+        "depthMm": null
+      },
+      {
+        "label": "Zmywarka",
+        "wallId": "B",
+        "alongMm": null,
+        "side": null,
+        "widthMm": 600,
+        "heightMm": null,
+        "depthMm": null
+      },
+      {
+        "label": "Narożna ślepa",
+        "wallId": "B",
+        "alongMm": null,
+        "side": null,
+        "widthMm": 1100,
+        "heightMm": null,
+        "depthMm": null
+      },
+      {
+        "label": "Płyta indukcyjna",
+        "wallId": "C",
+        "alongMm": null,
+        "side": null,
+        "widthMm": 600,
+        "heightMm": null,
+        "depthMm": null
+      },
+      {
+        "label": "Okap",
+        "wallId": "C",
+        "alongMm": null,
+        "side": null,
+        "widthMm": null,
+        "heightMm": null,
+        "depthMm": null
+      },
+      {
+        "label": "Górna szafka",
+        "wallId": "C",
+        "alongMm": null,
+        "side": null,
+        "widthMm": 600,
+        "heightMm": null,
+        "depthMm": null
+      },
+      {
+        "label": "Górna szafka",
+        "wallId": "C",
+        "alongMm": null,
+        "side": null,
+        "widthMm": 600,
+        "heightMm": null,
+        "depthMm": null
+      },
+      {
+        "label": "Górna szafka",
+        "wallId": "A",
+        "alongMm": null,
+        "side": null,
+        "widthMm": 600,
+        "heightMm": null,
+        "depthMm": null
+      },
+      {
+        "label": "Górna szafka",
+        "wallId": "A",
+        "alongMm": null,
+        "side": null,
+        "widthMm": 600,
+        "heightMm": null,
+        "depthMm": null
+      }
+    ]
+  }
+}

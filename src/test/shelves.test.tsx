@@ -100,11 +100,33 @@ describe("shelf placement", () => {
     expect(titles({ shelvesHeights: [1800] })).toEqual([]);
     expect(titles({ shelvesHeights: [2400] })).toEqual(["Półka poza wysokością mebla"]);
     expect(titles({ drawers: 2, shelvesHeights: [200] })).toEqual(["Półka koliduje z szufladami"]);
-    // Drążek sam w sekcji leży 80 mm pod wieńcem.
-    expect(titles({ rods: 1, shelvesHeights: [2295] })).toEqual(["Półka koliduje z drążkiem"]);
+    // Drążek z podaną wysokością zostaje tam, gdzie go podano; auto omija półki (test niżej).
+    expect(titles({ rods: 1, rodsHeights: [2300], shelvesHeights: [2295] })).toEqual([
+      "Drążek koliduje z półką",
+    ]);
+    expect(titles({ rods: 1, shelvesHeights: [2295] })).toEqual([]);
     expect(titles({ shelves: 12, shelvesLayout: "from_top" })).toEqual([
       "Odstęp półek zmniejszony",
     ]);
+  });
+
+  it("two rods without heights hang under a top shelf with a given height (pawlacz)", () => {
+    // Garderoba (nagranie 2026-12-03): "półka pawlaczowa na 2150 i dwa drążki".
+    const parts = getInteriorLayout(
+      unitOf({
+        ...itemWith({ shelves: 1, rods: 2, shelvesLayout: "from_top", shelvesHeights: [2150] }),
+        valueMm: 2650,
+        dimensions: { heightMm: 2650, widthMm: 700, depthMm: 550 },
+      }),
+    );
+    const shelf = parts.find((part) => part.type === "shelf")!;
+    const rods = parts.filter((part) => part.type === "rod").map((part) => part.yMm);
+    expect(shelf.yMm).toBe(2150);
+    expect(rods).toHaveLength(2);
+    expect(rods.every((y) => y < 2150 - 50)).toBe(true);
+    // Dwa poziomy wieszania: jeden w dolnej, drugi w górnej połowie przestrzeni pod półką.
+    expect(Math.min(...rods)).toBeLessThan(1150);
+    expect(Math.max(...rods)).toBeGreaterThan(1700);
   });
 
   it("describes placement in the table and in the voice diff", () => {

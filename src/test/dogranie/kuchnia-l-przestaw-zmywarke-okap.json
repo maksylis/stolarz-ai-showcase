@@ -1,0 +1,447 @@
+{
+  "source": "dziennik testu 2026-12-16 (test 13.1)",
+  "spoken": "Zmywarkę przestaw na lewo od zlewu. Nad płytą okap 600. Szafka z szufladami ma 800 szerokości.",
+  "before": {
+    "id": "pomiar-21208aa8-ab11-4ae1-b7b6-0f7b574a32c7",
+    "measurementMode": "room",
+    "title": "Kuchnia",
+    "address": "test 13.1",
+    "floorPlanType": "kitchen",
+    "lastEdited": "Ostatnia edycja: przed chwilą",
+    "transcript": "Kuchnia w kształcie L, ściana A 3000, ściana B 2400, wysokość 2500. Na A okno 1000, 1200 od lewej, dół okna 950. Na A od lewej słupek z lodówką 600, szafka dolna 400, zlew 800, zmywarka 600. Na B od lewej szafka narożna 900, płyta indukcyjna 600, szafka z szufladami 600. Górne szafki nad płytą i szufladami, 500 od blatu.",
+    "parsedTranscript": "Kuchnia w kształcie L, ściana A 3000, ściana B 2400, wysokość 2500. Na A okno 1000, 1200 od lewej, dół okna 950. Na A od lewej słupek z lodówką 600, szafka dolna 400, zlew 800, zmywarka 600. Na B od lewej szafka narożna 900, płyta indukcyjna 600, szafka z szufladami 600. Górne szafki nad płytą i szufladami, 500 od blatu.",
+    "measurements": [
+      {
+        "placement": {
+          "wallId": "A",
+          "alongMm": null
+        },
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": [
+          "widthMm"
+        ],
+        "id": "s-upek-z-lodowka",
+        "label": "Słupek z lodówką",
+        "valueMm": 2100,
+        "dimensions": {
+          "heightMm": 2100,
+          "widthMm": 600,
+          "depthMm": 560
+        }
+      },
+      {
+        "placement": {
+          "wallId": "A",
+          "alongMm": null
+        },
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": [
+          "widthMm"
+        ],
+        "id": "szafka-dolna",
+        "label": "Szafka dolna",
+        "valueMm": 820,
+        "dimensions": {
+          "heightMm": 820,
+          "widthMm": 400,
+          "depthMm": 560
+        }
+      },
+      {
+        "placement": {
+          "wallId": "A",
+          "alongMm": null
+        },
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": [
+          "widthMm"
+        ],
+        "id": "zlew-glos-mxqc1qsu-2",
+        "label": "Zlew",
+        "valueMm": 820,
+        "dimensions": {
+          "heightMm": 820,
+          "widthMm": 800,
+          "depthMm": 560
+        }
+      },
+      {
+        "placement": {
+          "wallId": "A",
+          "alongMm": null
+        },
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": [
+          "widthMm"
+        ],
+        "id": "zmywarka-glos-mxqc1qsu-3",
+        "label": "Zmywarka",
+        "valueMm": 820,
+        "dimensions": {
+          "heightMm": 820,
+          "widthMm": 600,
+          "depthMm": 560
+        }
+      },
+      {
+        "placement": {
+          "wallId": "B",
+          "alongMm": null
+        },
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": [
+          "widthMm"
+        ],
+        "id": "szafka-narozna-glos-mxqc1qsv-4",
+        "label": "Szafka narożna",
+        "valueMm": 820,
+        "dimensions": {
+          "heightMm": 820,
+          "widthMm": 900,
+          "depthMm": 560
+        }
+      },
+      {
+        "placement": {
+          "wallId": "B",
+          "alongMm": null
+        },
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": [
+          "widthMm"
+        ],
+        "id": "p-yta-indukcyjna-glos-mxqc1qsv-5",
+        "label": "Płyta indukcyjna",
+        "valueMm": 820,
+        "dimensions": {
+          "heightMm": 820,
+          "widthMm": 600,
+          "depthMm": 560
+        }
+      },
+      {
+        "placement": {
+          "wallId": "B",
+          "alongMm": null
+        },
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": [
+          "widthMm"
+        ],
+        "id": "szafka-z-szufladami-glos-mxqc1qsv-6",
+        "label": "Szafka z szufladami",
+        "valueMm": 820,
+        "dimensions": {
+          "heightMm": 820,
+          "widthMm": 600,
+          "depthMm": 560
+        }
+      },
+      {
+        "placement": {
+          "wallId": "B",
+          "alongMm": 900
+        },
+        "assumedDepth": true,
+        "assumedSize": true,
+        "mountHeightMm": 1358,
+        "confirmedSize": [
+          "heightMm"
+        ],
+        "id": "szafka-gorna-glos-mxqc1qsv-7",
+        "label": "Szafka górna",
+        "valueMm": 720,
+        "dimensions": {
+          "heightMm": 720,
+          "widthMm": 600,
+          "depthMm": 320
+        }
+      },
+      {
+        "placement": {
+          "wallId": "B",
+          "alongMm": 1500
+        },
+        "assumedDepth": true,
+        "assumedSize": true,
+        "mountHeightMm": 1358,
+        "confirmedSize": [
+          "heightMm"
+        ],
+        "id": "szafka-gorna-glos-mxqc1qsv-8",
+        "label": "Szafka górna",
+        "valueMm": 720,
+        "dimensions": {
+          "heightMm": 720,
+          "widthMm": 600,
+          "depthMm": 320
+        }
+      }
+    ],
+    "layout": {
+      "walls": [
+        {
+          "id": "A",
+          "lengthMm": 3000
+        },
+        {
+          "id": "B",
+          "lengthMm": 2400
+        }
+      ],
+      "cornersDeg": [
+        90
+      ],
+      "closed": false,
+      "firstWall": "lewa",
+      "heightMm": 2500,
+      "ceilingSlope": null,
+      "openings": [
+        {
+          "id": "window-mxqc1qsu-0",
+          "kind": "window",
+          "wallId": "A",
+          "alongMm": 1200,
+          "widthMm": 1000,
+          "heightMm": 1300,
+          "bottomMm": 950,
+          "hinge": "left",
+          "opensInward": true,
+          "frameMm": 0,
+          "sill": null,
+          "revealMm": null,
+          "counterInNiche": false,
+          "assumedHeights": true,
+          "assumedHeight": true
+        }
+      ],
+      "installations": [],
+      "island": null,
+      "deviations": []
+    },
+    "photos": [],
+    "redFlags": []
+  },
+  "parsed": {
+    "ok": true,
+    "data": [
+      {
+        "placement": {
+          "wallId": "A",
+          "alongMm": null
+        },
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": [
+          "widthMm"
+        ],
+        "id": "s-upek-z-lodowka",
+        "label": "Słupek z lodówką",
+        "valueMm": 2100,
+        "dimensions": {
+          "heightMm": 2100,
+          "widthMm": 600,
+          "depthMm": 560
+        }
+      },
+      {
+        "placement": {
+          "wallId": "A",
+          "alongMm": null
+        },
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": [
+          "widthMm"
+        ],
+        "id": "szafka-dolna",
+        "label": "Szafka dolna",
+        "valueMm": 820,
+        "dimensions": {
+          "heightMm": 820,
+          "widthMm": 400,
+          "depthMm": 560
+        }
+      },
+      {
+        "placement": {
+          "wallId": "A",
+          "alongMm": null
+        },
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": [
+          "widthMm"
+        ],
+        "id": "zlew-glos-mxqc1qsu-2",
+        "label": "Zlew",
+        "valueMm": 820,
+        "dimensions": {
+          "heightMm": 820,
+          "widthMm": 800,
+          "depthMm": 560
+        }
+      },
+      {
+        "placement": {
+          "wallId": "A",
+          "alongMm": null
+        },
+        "assumedSize": true,
+        "confirmedSize": [
+          "widthMm"
+        ],
+        "id": "zmywarka-glos-mxqc1qsu-3",
+        "label": "Zmywarka",
+        "valueMm": 820,
+        "dimensions": {
+          "heightMm": 820,
+          "widthMm": 600,
+          "depthMm": 560
+        }
+      },
+      {
+        "placement": {
+          "wallId": "B",
+          "alongMm": null
+        },
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": [
+          "widthMm"
+        ],
+        "id": "szafka-narozna-glos-mxqc1qsv-4",
+        "label": "Szafka narożna",
+        "valueMm": 820,
+        "dimensions": {
+          "heightMm": 820,
+          "widthMm": 900,
+          "depthMm": 560
+        }
+      },
+      {
+        "placement": {
+          "wallId": "B",
+          "alongMm": null
+        },
+        "assumedSize": true,
+        "confirmedSize": [
+          "widthMm"
+        ],
+        "id": "p-yta-indukcyjna-glos-mxqc1qsv-5",
+        "label": "Płyta indukcyjna",
+        "valueMm": 820,
+        "dimensions": {
+          "heightMm": 820,
+          "widthMm": 600,
+          "depthMm": 560
+        }
+      },
+      {
+        "placement": {
+          "wallId": "B",
+          "alongMm": null
+        },
+        "assumedSize": true,
+        "confirmedSize": [
+          "widthMm"
+        ],
+        "id": "szafka-z-szufladami-glos-mxqc1qsv-6",
+        "label": "Szafka z szufladami",
+        "valueMm": 820,
+        "dimensions": {
+          "heightMm": 820,
+          "widthMm": 800,
+          "depthMm": 560
+        }
+      },
+      {
+        "placement": {
+          "wallId": "B",
+          "alongMm": 900
+        },
+        "assumedDepth": true,
+        "assumedSize": true,
+        "mountHeightMm": 1358,
+        "confirmedSize": [
+          "heightMm"
+        ],
+        "id": "szafka-gorna-glos-mxqc1qsv-7",
+        "label": "Szafka górna",
+        "valueMm": 720,
+        "dimensions": {
+          "heightMm": 720,
+          "widthMm": 600,
+          "depthMm": 320
+        }
+      },
+      {
+        "placement": {
+          "wallId": "B",
+          "alongMm": 1500
+        },
+        "assumedDepth": true,
+        "assumedSize": true,
+        "mountHeightMm": 1358,
+        "confirmedSize": [
+          "heightMm"
+        ],
+        "id": "szafka-gorna-glos-mxqc1qsv-8",
+        "label": "Szafka górna",
+        "valueMm": 720,
+        "dimensions": {
+          "heightMm": 720,
+          "widthMm": 600,
+          "depthMm": 320
+        }
+      }
+    ]
+  },
+  "layoutPatch": {
+    "shape": null,
+    "walls": [],
+    "cornersDeg": [],
+    "heightMm": null,
+    "ceilingSlope": null,
+    "openings": [],
+    "installations": [],
+    "island": null,
+    "deviations": [],
+    "placements": [
+      {
+        "label": "Zmywarka",
+        "wallId": "A",
+        "alongMm": null,
+        "side": "kitchen",
+        "widthMm": null,
+        "heightMm": null,
+        "depthMm": null
+      },
+      {
+        "label": "Okap",
+        "wallId": "B",
+        "alongMm": null,
+        "side": "kitchen",
+        "widthMm": 600,
+        "heightMm": null,
+        "depthMm": null
+      },
+      {
+        "label": "Szafka z szufladami",
+        "wallId": "B",
+        "alongMm": null,
+        "side": "kitchen",
+        "widthMm": 800,
+        "heightMm": null,
+        "depthMm": null
+      }
+    ]
+  }
+}

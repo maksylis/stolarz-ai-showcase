@@ -1,0 +1,162 @@
+{
+  "source": "dziennik testu 2026-12-16 (test 12.1)",
+  "spoken": "W szafie dwie sekcje, w lewej drążek, w prawej pięć półek. Komoda ma trzy szuflady. Półka wisząca nad komodą, 300 nad nią.",
+  "before": {
+    "id": "pomiar-523b7a84-1e74-4ee3-b6c2-c43a68e6a4fe",
+    "measurementMode": "room",
+    "title": "Sypialnia",
+    "address": "test 12.1",
+    "floorPlanType": "kitchen",
+    "lastEdited": "Ostatnia edycja: przed chwilą",
+    "transcript": "Sypialnia, ściana A 3600, ściana B 3000, wysokość 2600. Na A od lewej szafa 2000 do sufitu, komoda 1000. Na B okno 1200 na środku.",
+    "parsedTranscript": "Sypialnia, ściana A 3600, ściana B 3000, wysokość 2600. Na A od lewej szafa 2000 do sufitu, komoda 1000. Na B okno 1200 na środku.",
+    "measurements": [
+      {
+        "placement": {
+          "wallId": "A",
+          "alongMm": null
+        },
+        "assumedDepth": true,
+        "id": "szafa",
+        "label": "Szafa",
+        "valueMm": 2600,
+        "dimensions": {
+          "heightMm": 2600,
+          "widthMm": 2000,
+          "depthMm": 600
+        }
+      },
+      {
+        "placement": {
+          "wallId": "A",
+          "alongMm": null
+        },
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": [
+          "widthMm"
+        ],
+        "id": "komoda-glos-mxqbq10b-1",
+        "label": "Komoda",
+        "valueMm": 850,
+        "dimensions": {
+          "heightMm": 850,
+          "widthMm": 1000,
+          "depthMm": 450
+        }
+      }
+    ],
+    "layout": {
+      "walls": [
+        {
+          "id": "A",
+          "lengthMm": 3600
+        },
+        {
+          "id": "B",
+          "lengthMm": 3000
+        }
+      ],
+      "cornersDeg": [
+        90
+      ],
+      "closed": false,
+      "firstWall": "lewa",
+      "heightMm": 2600,
+      "ceilingSlope": null,
+      "openings": [
+        {
+          "id": "window-mxqbq10b-0",
+          "kind": "window",
+          "wallId": "B",
+          "alongMm": 900,
+          "widthMm": 1200,
+          "heightMm": 1400,
+          "bottomMm": 900,
+          "hinge": "left",
+          "opensInward": true,
+          "frameMm": 0,
+          "sill": null,
+          "revealMm": null,
+          "counterInNiche": false,
+          "assumedHeights": true,
+          "assumedBottom": true,
+          "assumedHeight": true
+        }
+      ],
+      "installations": [],
+      "island": null,
+      "deviations": []
+    },
+    "photos": [],
+    "redFlags": []
+  },
+  "parsed": {
+    "ok": true,
+    "data": [
+      {
+        "placement": {
+          "wallId": "A",
+          "alongMm": null
+        },
+        "assumedDepth": true,
+        "id": "szafa",
+        "label": "Szafa",
+        "valueMm": 2600,
+        "dimensions": {
+          "heightMm": 2600,
+          "widthMm": 2000,
+          "depthMm": 600
+        },
+        "interior": {
+          "plinthMm": null,
+          "columns": [
+            {
+              "widthMm": null,
+              "shelves": 0,
+              "rods": 1,
+              "drawers": 0
+            },
+            {
+              "widthMm": null,
+              "shelves": 5,
+              "rods": 0,
+              "drawers": 0
+            }
+          ]
+        }
+      },
+      {
+        "placement": {
+          "wallId": "A",
+          "alongMm": null
+        },
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": [
+          "widthMm"
+        ],
+        "id": "komoda-glos-mxqbq10b-1",
+        "label": "Komoda",
+        "valueMm": 850,
+        "dimensions": {
+          "heightMm": 850,
+          "widthMm": 1000,
+          "depthMm": 450
+        },
+        "interior": {
+          "plinthMm": null,
+          "columns": [
+            {
+              "widthMm": null,
+              "shelves": 0,
+              "rods": 0,
+              "drawers": 3
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "layoutPatch": null
+}

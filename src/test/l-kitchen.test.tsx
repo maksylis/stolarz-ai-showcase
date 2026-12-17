@@ -1,6 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { LayoutItemsEditor } from "@/components/layout/LayoutItemsEditor";
+import { layoutData, WallView } from "@/components/layout/LayoutViews";
 import { WallElevation } from "@/components/layout/WallElevation";
 import { detectRuns, splitRun } from "@/lib/cabinet-run";
 import { spokenInstallations } from "@/lib/installation-speech";
@@ -202,6 +203,29 @@ describe("L kitchen dictated in one go", () => {
       Number(document.querySelector(`[data-installation="${kind}"] text`)!.getAttribute("y"));
     // Tekst 7 px: odstęp linii bazowych co najmniej 12 px — etykiety się nie stykają.
     expect(Math.abs(label("water") - label("waste"))).toBeGreaterThanOrEqual(12);
+    cleanup();
+  });
+
+  it("draws the window and radiator on wall B behind the cabinets, with the hidden part dashed", () => {
+    const { project } = dictateLKitchen();
+    const data = layoutData(project)!;
+    render(<WallView data={data} wallId="B" />);
+    const furniture = document.querySelector("[data-wall-furniture]")!;
+    for (const body of document.querySelectorAll(
+      '[data-opening-body="window"], [data-installation-body="radiator"]',
+    )) {
+      // Kształt przed meblami w dokumencie = mebel jest narysowany na nim.
+      expect(
+        body.compareDocumentPosition(furniture) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    }
+    const hidden = document.querySelector("[data-hidden-outline]")!;
+    expect(
+      furniture.compareDocumentPosition(hidden) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(hidden.querySelectorAll("g rect").length).toBeGreaterThanOrEqual(2);
+    // Opisy zostają na wierzchu.
+    expect(document.querySelector('[data-opening="window"]')!.textContent).toContain("Okno");
     cleanup();
   });
 

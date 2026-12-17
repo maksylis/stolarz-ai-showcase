@@ -1,0 +1,197 @@
+{
+  "title": "Kuchnia z wyspą: okno dograne mową do gotowego planu staje nad zlewem (odtworzenie, 2026-12-03)",
+  "expect": {
+    "walls": {
+      "A": 3600
+    },
+    "roomHeightMm": null,
+    "ceilingSlope": null,
+    "units": [
+      "A:floor 0+600",
+      "A:floor 600+800",
+      "A:floor 1400+800",
+      "A:floor 2200+800"
+    ],
+    "widths": {
+      "A:floor": [
+        600,
+        800,
+        800,
+        800
+      ]
+    },
+    "openings": [
+      {
+        "kind": "window",
+        "wallId": "A",
+        "alongMm": 1200,
+        "widthMm": 1200
+      }
+    ],
+    "noFlags": [
+      "Parapet blokuje dosunięcie szafki"
+    ]
+  },
+  "at": "2026-12-03T20:30:00.000Z",
+  "screen": "pomiar",
+  "text": "Kuchnia jednorzędowa, ściana A 3600, wyspa równolegle, 2000 długości, przejście 1200, na A słupek 600, dolne 3 po 800, zlew pod oknem. Okno 1200 nad zlewem.",
+  "spoken": "Okno 1200 nad zlewem.",
+  "isAppended": true,
+  "before": {
+    "id": "pomiar-95bc6674-93fa-44f3-b816-6edf23579105",
+    "measurementMode": "room",
+    "title": "Kuchnia z wyspą",
+    "address": "test",
+    "floorPlanType": "kitchen",
+    "lastEdited": "Ostatnia edycja: przed chwilą",
+    "transcript": "Kuchnia jednorzędowa, ściana A 3600, wyspa równolegle, 2000 długości, przejście 1200, na A słupek 600, dolne 3 po 800, zlew pod oknem.",
+    "measurements": [
+      {
+        "id": "s-upek",
+        "label": "Słupek",
+        "dimensions": {
+          "heightMm": 2100,
+          "widthMm": 600,
+          "depthMm": 560
+        },
+        "valueMm": 2100,
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": [
+          "widthMm"
+        ],
+        "placement": {
+          "wallId": "A",
+          "alongMm": null
+        }
+      },
+      {
+        "id": "szafka-dolna-glos-mx7z7m81-1",
+        "label": "Szafka dolna",
+        "valueMm": 820,
+        "dimensions": {
+          "heightMm": 820,
+          "widthMm": 800,
+          "depthMm": 560
+        },
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": [
+          "widthMm"
+        ],
+        "placement": {
+          "wallId": "A",
+          "alongMm": null
+        }
+      },
+      {
+        "id": "szafka-dolna-pod-zlew-glos-mx7z7m82-2",
+        "label": "Szafka dolna pod zlew",
+        "valueMm": 820,
+        "dimensions": {
+          "heightMm": 820,
+          "widthMm": 800,
+          "depthMm": 560
+        },
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": [
+          "widthMm"
+        ],
+        "placement": {
+          "wallId": "A",
+          "alongMm": null
+        }
+      },
+      {
+        "id": "szafka-dolna-glos-mx7z7m82-3",
+        "label": "Szafka dolna",
+        "valueMm": 820,
+        "dimensions": {
+          "heightMm": 820,
+          "widthMm": 800,
+          "depthMm": 560
+        },
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": [
+          "widthMm"
+        ],
+        "placement": {
+          "wallId": "A",
+          "alongMm": null
+        }
+      }
+    ],
+    "photos": [],
+    "redFlags": [],
+    "parsedTranscript": "Kuchnia jednorzędowa, ściana A 3600, wyspa równolegle, 2000 długości, przejście 1200, na A słupek 600, dolne 3 po 800, zlew pod oknem.",
+    "layout": {
+      "walls": [
+        {
+          "id": "A",
+          "lengthMm": 3600
+        }
+      ],
+      "cornersDeg": [],
+      "closed": false,
+      "firstWall": "tylna",
+      "heightMm": null,
+      "ceilingSlope": null,
+      "openings": [],
+      "island": {
+        "gapMm": 1200,
+        "rotationDeg": 0,
+        "lengthMm": 2000,
+        "twoSided": false,
+        "kitchenDepthMm": 560,
+        "salonDepthMm": 300,
+        "overhangMm": 20,
+        "heightMm": 820,
+        "plinthMm": 100,
+        "wallId": "A",
+        "alongMm": 800,
+        "toConfirm": [
+          "build",
+          "gap"
+        ]
+      },
+      "deviations": [],
+      "installations": []
+    }
+  },
+  "parsed": {
+    "ok": true,
+    "data": []
+  },
+  "layoutPatch": {
+    "shape": null,
+    "walls": [],
+    "cornersDeg": [],
+    "heightMm": null,
+    "ceilingSlope": null,
+    "openings": [
+      {
+        "kind": "window",
+        "wallId": "A",
+        "alongMm": null,
+        "widthMm": 1200,
+        "heightMm": null,
+        "bottomMm": null,
+        "sillTopMm": null,
+        "sillThicknessMm": null,
+        "sillProjectionMm": null,
+        "sillSideOverhangMm": null,
+        "hinge": null,
+        "opensInward": null,
+        "frameMm": null,
+        "centered": null,
+        "fromFloor": null
+      }
+    ],
+    "installations": [],
+    "island": null,
+    "deviations": [],
+    "placements": []
+  }
+}

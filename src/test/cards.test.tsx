@@ -132,4 +132,17 @@ describe("piece cards", () => {
     expect([...marks].map((mark) => mark.textContent)).toEqual(["H 1100"]);
     expect(container.querySelectorAll('[data-label="clearance"]').length).toBeGreaterThan(1);
   });
+
+  it("meble bez przypisania mają numer z listy mebli (04), nie kolejny w wycinku (01)", () => {
+    const unit = unitOf();
+    const texts = (numbers?: Map<string, string>) =>
+      [
+        ...render(<FurniturePlan units={[unit]} numbers={numbers} />).container.querySelectorAll(
+          "text",
+        ),
+      ].map((text) => text.textContent);
+    expect(texts(new Map([[unit.id, "04"]]))).toContain("04");
+    expect(texts(new Map([[unit.id, "04"]]))).not.toContain("01");
+    expect(texts()).toContain("01");
+  });
 });

@@ -1,0 +1,337 @@
+{
+  "title": "Kuchnia, dogranie 14.12 (trzeci przebieg): model zmienil na 700 mm i Szafke dolna, i Zmywarke (stoi tuz przy liczbie: \"nad plyta i zmywarka 300 od blatu, wysokosc 700\")",
+  "spoken": "Gniazdko na A 1500 od lewej na wysokości 300. Górne szafki nad płytą i zmywarką 300 od blatu, wysokość 700.",
+  "before": {
+    "id": "pomiar-test-2",
+    "measurementMode": "room",
+    "title": "kuchnia",
+    "address": "test 2",
+    "floorPlanType": "kitchen",
+    "lastEdited": "Ostatnia edycja: przed chwilą",
+    "transcript": "Kuchnia, ściana A 3600, wysokość 2550. Na A od lewej lodówka w zabudowie 600, szafka dolna 600, zlew 800, zmywarka 600, płyta indukcyjna 600. Okno 1400, 1300 od lewej, dół okna 950.",
+    "parsedTranscript": "Kuchnia, ściana A 3600, wysokość 2550. Na A od lewej lodówka w zabudowie 600, szafka dolna 600, zlew 800, zmywarka 600, płyta indukcyjna 600. Okno 1400, 1300 od lewej, dół okna 950.",
+    "measurements": [
+      {
+        "placement": {
+          "wallId": "A",
+          "alongMm": null
+        },
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": [
+          "widthMm"
+        ],
+        "id": "lodowka-w-zabudowie-glos-mxn8c8v4-1",
+        "label": "Lodówka w zabudowie",
+        "valueMm": 2100,
+        "dimensions": {
+          "heightMm": 2100,
+          "widthMm": 600,
+          "depthMm": 560
+        }
+      },
+      {
+        "placement": {
+          "wallId": "A",
+          "alongMm": null
+        },
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": [
+          "widthMm"
+        ],
+        "id": "szafka-dolna",
+        "label": "Szafka dolna",
+        "valueMm": 820,
+        "dimensions": {
+          "heightMm": 820,
+          "widthMm": 600,
+          "depthMm": 560
+        }
+      },
+      {
+        "placement": {
+          "wallId": "A",
+          "alongMm": null
+        },
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": [
+          "widthMm"
+        ],
+        "id": "zlew-glos-mxn8c8v4-2",
+        "label": "Zlew",
+        "valueMm": 820,
+        "dimensions": {
+          "heightMm": 820,
+          "widthMm": 800,
+          "depthMm": 560
+        }
+      },
+      {
+        "placement": {
+          "wallId": "A",
+          "alongMm": null
+        },
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": [
+          "widthMm"
+        ],
+        "id": "zmywarka-glos-mxn8c8v4-3",
+        "label": "Zmywarka",
+        "valueMm": 820,
+        "dimensions": {
+          "heightMm": 820,
+          "widthMm": 600,
+          "depthMm": 560
+        }
+      },
+      {
+        "placement": {
+          "wallId": "A",
+          "alongMm": null
+        },
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": [
+          "widthMm"
+        ],
+        "id": "p-yta-indukcyjna-glos-mxn8c8v4-4",
+        "label": "Płyta indukcyjna",
+        "valueMm": 820,
+        "dimensions": {
+          "heightMm": 820,
+          "widthMm": 600,
+          "depthMm": 560
+        }
+      }
+    ],
+    "layout": {
+      "walls": [
+        {
+          "id": "A",
+          "lengthMm": 3600
+        }
+      ],
+      "cornersDeg": [],
+      "closed": false,
+      "firstWall": "tylna",
+      "heightMm": 2550,
+      "ceilingSlope": null,
+      "openings": [
+        {
+          "id": "window-mxn8c8v4-0",
+          "kind": "window",
+          "wallId": "A",
+          "alongMm": 1300,
+          "widthMm": 1400,
+          "heightMm": 1350,
+          "bottomMm": 950,
+          "hinge": "left",
+          "opensInward": true,
+          "frameMm": 0,
+          "sill": null,
+          "revealMm": null,
+          "counterInNiche": false,
+          "assumedHeights": true,
+          "assumedHeight": true
+        }
+      ],
+      "installations": [],
+      "island": null,
+      "deviations": []
+    },
+    "photos": [],
+    "redFlags": []
+  },
+  "parsed": {
+    "ok": true,
+    "data": [
+      {
+        "placement": {
+          "wallId": "A",
+          "alongMm": null
+        },
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": [
+          "widthMm"
+        ],
+        "id": "lodowka-w-zabudowie-glos-mxn8c8v4-1",
+        "label": "Lodówka w zabudowie",
+        "valueMm": 2100,
+        "dimensions": {
+          "heightMm": 2100,
+          "widthMm": 600,
+          "depthMm": 560
+        }
+      },
+      {
+        "placement": {
+          "wallId": "A",
+          "alongMm": null
+        },
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": [
+          "widthMm"
+        ],
+        "id": "szafka-dolna",
+        "label": "Szafka dolna",
+        "valueMm": 700,
+        "dimensions": {
+          "heightMm": 700,
+          "widthMm": 600,
+          "depthMm": 560
+        },
+        "interior": {
+          "plinthMm": null,
+          "columns": [
+            {
+              "widthMm": null,
+              "shelves": 0,
+              "rods": 0,
+              "drawers": 0
+            },
+            {
+              "widthMm": null,
+              "shelves": 0,
+              "rods": 0,
+              "drawers": 0
+            }
+          ]
+        }
+      },
+      {
+        "placement": {
+          "wallId": "A",
+          "alongMm": null
+        },
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": [
+          "widthMm"
+        ],
+        "id": "zlew-glos-mxn8c8v4-2",
+        "label": "Zlew",
+        "valueMm": 820,
+        "dimensions": {
+          "heightMm": 820,
+          "widthMm": 800,
+          "depthMm": 560
+        }
+      },
+      {
+        "placement": {
+          "wallId": "A",
+          "alongMm": null
+        },
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": [
+          "widthMm"
+        ],
+        "id": "zmywarka-glos-mxn8c8v4-3",
+        "label": "Zmywarka",
+        "valueMm": 700,
+        "dimensions": {
+          "heightMm": 700,
+          "widthMm": 600,
+          "depthMm": 560
+        },
+        "interior": {
+          "plinthMm": null,
+          "columns": [
+            {
+              "widthMm": null,
+              "shelves": 0,
+              "rods": 0,
+              "drawers": 0
+            },
+            {
+              "widthMm": null,
+              "shelves": 0,
+              "rods": 0,
+              "drawers": 0
+            }
+          ]
+        }
+      },
+      {
+        "placement": {
+          "wallId": "A",
+          "alongMm": null
+        },
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": [
+          "widthMm"
+        ],
+        "id": "p-yta-indukcyjna-glos-mxn8c8v4-4",
+        "label": "Płyta indukcyjna",
+        "valueMm": 820,
+        "dimensions": {
+          "heightMm": 820,
+          "widthMm": 600,
+          "depthMm": 560
+        }
+      }
+    ]
+  },
+  "layoutPatch": {
+    "shape": null,
+    "walls": [],
+    "cornersDeg": [],
+    "heightMm": null,
+    "ceilingSlope": null,
+    "openings": [],
+    "installations": [
+      {
+        "kind": "socket",
+        "wallId": "A",
+        "alongMm": 1500,
+        "heightMm": 300,
+        "floorFromWallMm": null,
+        "protrudeMm": null,
+        "widthMm": null,
+        "sizeHeightMm": null,
+        "diameterMm": null,
+        "toAlongMm": null,
+        "toHeightMm": null,
+        "underWindow": null
+      }
+    ],
+    "island": null,
+    "deviations": [],
+    "placements": [
+      {
+        "label": "Górne szafki",
+        "wallId": "A",
+        "alongMm": null,
+        "side": null,
+        "widthMm": null,
+        "heightMm": 700,
+        "depthMm": 300
+      },
+      {
+        "label": "Płyta indukcyjna",
+        "wallId": "A",
+        "alongMm": null,
+        "side": null,
+        "widthMm": null,
+        "heightMm": null,
+        "depthMm": null
+      },
+      {
+        "label": "Zmywarka",
+        "wallId": "A",
+        "alongMm": null,
+        "side": null,
+        "widthMm": null,
+        "heightMm": null,
+        "depthMm": null
+      }
+    ]
+  }
+}

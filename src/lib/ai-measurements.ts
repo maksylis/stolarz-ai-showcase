@@ -194,6 +194,9 @@ wysokością i szerokością:
 - Kilka parametrów jednej sztuki połącz w jeden tekst i żadnego nie pomijaj:
   "rurka fi 18 o długości 640" = "Ø 18, dł. 640".
 - size samej pozycji: tylko parametr, który nie jest liczbowym wymiarem tej pozycji.
+- Mebel opisany samą szerokością ("komoda 178,9 cm szerokości, dwie sekcje, w każdej trzy
+  szuflady"): zwróć JEDEN mebel z widthMm, heightMm=null, depthMm=null i jego wnętrzem —
+  nigdy pustej listy.
 - Dopiero gdy brakuje wysokości lub szerokości, zwróć każdy podany wymiar osobno,
   np. "Szafka dolna — szerokość". Wyjątek: szafa pod skosem z kątem (niżej).
 
@@ -205,6 +208,9 @@ SZAFA POD SKOSEM ("ze skosem", "pod skosem", "na poddaszu", "ścianka kolankowa"
 - slopeAngleDeg = kąt skosu w stopniach ("kąt 35 stopni") — tylko gdy padł.
 - slopeSide = strona, w którą opada skos (gdzie jest niska ścianka): "opada w prawo",
   "niska strona po lewej" → "right" / "left". Gdy nie padło: null (nie zgaduj).
+- "Wysokość od lewej 2600, od prawej 2200" (wysokości przy obu bokach): wyższa to heightMm,
+  niższa to slopeLowHeightMm, slopeSide = strona niższej ("right"). To skos, nawet gdy nie
+  padło słowo "skos".
 - slopeFlatWidthMm = odcinek prosty sufitu po wysokiej stronie ("odcinek prosty N",
   "płaski sufit N"), inaczej null.
 - Podano jedną wysokość i kąt: drugą wysokość zostaw null (aplikacja ją wyliczy), także
@@ -223,6 +229,12 @@ Dla elementów pomieszczenia wypełnij room, dla innych (front, płyta, blenda) 
   Nie dopisuj ścian, drzwi, okien ani przeszkód, których nie wymieniono.
 - Wnęka NIE jest meblem: jej szerokość, głębokość i wysokość to trzy osobne pozycje
   z kind=wneka i element="wneka-1": "Szerokość wnęki", "Głębokość wnęki", "Wysokość wnęki".
+  Wyjątek — SZAFA WE WNĘCE: gdy w tym samym nagraniu pada szafa (zabudowa) do tej wnęki,
+  a jej własnych wymiarów nie podano ("Wnęka 2460, wysokość 2600. Szafa z trzech modułów
+  po 800"), zwróć JEDNĄ pozycję mebla "Szafa wnękowa" o wymiarach wnęki (widthMm = szerokość
+  wnęki, heightMm = wysokość, depthMm = głębokość albo null; skos wnęki to pola slope*)
+  i nie zwracaj osobnych pozycji wnęki. Moduły to columns (widthMm = podana szerokość
+  modułu), blendy to details. Nigdy nie zwracaj wtedy pustej listy.
 
 ETYKIETY: po polsku, od wielkiej litery, bez liczb. Zachowaj słowa mówiącego, zwłaszcza
 "wisząca", "górna", "dolna", "szafa", "garderoba". Ściany nazywaj "Ściana lewa" itd.

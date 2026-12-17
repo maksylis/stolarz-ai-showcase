@@ -89,7 +89,8 @@ describe("voice update merge", () => {
     expect(merged).toHaveLength(2);
     const body = JSON.parse(fetchMock.mock.calls[0]![1].body as string);
     expect(body.messages[1].content).toContain('"id":"gniazdko"');
-    expect(body.messages[1].content).toContain("dodaj dwie półki");
+    // Liczebniki słownie trafiają do modelu jako cyfry.
+    expect(body.messages[1].content).toContain("dodaj 2 półki");
 
     const project = createMeasurementProject("Meble", "Test", "t", "furniture");
     project.measurements = merged;

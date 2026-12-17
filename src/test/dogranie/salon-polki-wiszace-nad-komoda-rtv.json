@@ -1,0 +1,235 @@
+{
+  "source": "dziennik testu 2026-12-16 (test 11)",
+  "spoken": "Półki wiszące nad komodą i szafką RTV, 400 nad nimi. Regał ma 1000 szerokości.",
+  "before": {
+    "id": "pomiar-6dcefb65-494a-4c77-9ad9-b33f5abef753",
+    "measurementMode": "room",
+    "title": "Salon",
+    "address": "test 11",
+    "floorPlanType": "kitchen",
+    "lastEdited": "Ostatnia edycja: przed chwilą",
+    "transcript": "Salon, ściana A 4000, ściana B 3500, wysokość 2700. Na A okno 1500 na środku, dół okna 850. Na B od lewej komoda 1200, szafka RTV 1800. Na A od lewej regał 800.",
+    "parsedTranscript": "Salon, ściana A 4000, ściana B 3500, wysokość 2700. Na A okno 1500 na środku, dół okna 850. Na B od lewej komoda 1200, szafka RTV 1800. Na A od lewej regał 800.",
+    "measurements": [
+      {
+        "placement": {
+          "wallId": "B",
+          "alongMm": null
+        },
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": [
+          "widthMm"
+        ],
+        "id": "komoda-glos-mxq7fjnp-0",
+        "label": "Komoda",
+        "valueMm": 850,
+        "dimensions": {
+          "heightMm": 850,
+          "widthMm": 1200,
+          "depthMm": 450
+        }
+      },
+      {
+        "placement": {
+          "wallId": "B",
+          "alongMm": null
+        },
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": [
+          "widthMm"
+        ],
+        "id": "szafka-rtv-glos-mxq7fjnp-1",
+        "label": "Szafka RTV",
+        "valueMm": 500,
+        "dimensions": {
+          "heightMm": 500,
+          "widthMm": 1800,
+          "depthMm": 450
+        }
+      },
+      {
+        "placement": {
+          "wallId": "A",
+          "alongMm": null
+        },
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": [
+          "widthMm"
+        ],
+        "id": "rega-glos-mxq7fjnp-2",
+        "label": "Regał",
+        "valueMm": 2700,
+        "dimensions": {
+          "heightMm": 2700,
+          "widthMm": 800,
+          "depthMm": 560
+        }
+      }
+    ],
+    "layout": {
+      "walls": [
+        {
+          "id": "A",
+          "lengthMm": 4000
+        },
+        {
+          "id": "B",
+          "lengthMm": 3500
+        }
+      ],
+      "cornersDeg": [
+        90
+      ],
+      "closed": false,
+      "firstWall": "lewa",
+      "heightMm": 2700,
+      "ceilingSlope": null,
+      "openings": [
+        {
+          "id": "window-mxq7fjnp-0",
+          "kind": "window",
+          "wallId": "A",
+          "alongMm": 1250,
+          "widthMm": 1500,
+          "heightMm": 1400,
+          "bottomMm": 850,
+          "hinge": "left",
+          "opensInward": true,
+          "frameMm": 0,
+          "sill": null,
+          "revealMm": null,
+          "counterInNiche": false,
+          "assumedHeights": true,
+          "assumedHeight": true
+        }
+      ],
+      "installations": [],
+      "island": null,
+      "deviations": []
+    },
+    "photos": [],
+    "redFlags": []
+  },
+  "parsed": {
+    "ok": true,
+    "data": [
+      {
+        "placement": {
+          "wallId": "B",
+          "alongMm": null
+        },
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": [
+          "widthMm"
+        ],
+        "id": "komoda-glos-mxq7fjnp-0",
+        "label": "Komoda",
+        "valueMm": 850,
+        "dimensions": {
+          "heightMm": 850,
+          "widthMm": 1200,
+          "depthMm": 450
+        },
+        "interior": {
+          "plinthMm": null,
+          "columns": [
+            {
+              "widthMm": null,
+              "shelves": 2,
+              "rods": 0,
+              "drawers": 0
+            },
+            {
+              "widthMm": null,
+              "shelves": 0,
+              "rods": 0,
+              "drawers": 0
+            }
+          ]
+        }
+      },
+      {
+        "placement": {
+          "wallId": "B",
+          "alongMm": null
+        },
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": [
+          "widthMm"
+        ],
+        "id": "szafka-rtv-glos-mxq7fjnp-1",
+        "label": "Szafka RTV",
+        "valueMm": 500,
+        "dimensions": {
+          "heightMm": 500,
+          "widthMm": 1800,
+          "depthMm": 450
+        },
+        "interior": {
+          "plinthMm": null,
+          "columns": [
+            {
+              "widthMm": null,
+              "shelves": 2,
+              "rods": 0,
+              "drawers": 0
+            },
+            {
+              "widthMm": null,
+              "shelves": 0,
+              "rods": 0,
+              "drawers": 0
+            }
+          ]
+        }
+      },
+      {
+        "placement": {
+          "wallId": "A",
+          "alongMm": null
+        },
+        "assumedSize": true,
+        "confirmedSize": [
+          "widthMm"
+        ],
+        "id": "rega-glos-mxq7fjnp-2",
+        "label": "Regał",
+        "valueMm": 2700,
+        "dimensions": {
+          "heightMm": 2700,
+          "widthMm": 1000,
+          "depthMm": 560
+        },
+        "interior": {
+          "plinthMm": null,
+          "columns": [
+            {
+              "widthMm": null,
+              "shelves": 0,
+              "rods": 0,
+              "drawers": 0
+            },
+            {
+              "widthMm": null,
+              "shelves": 0,
+              "rods": 0,
+              "drawers": 0
+            },
+            {
+              "widthMm": null,
+              "shelves": 0,
+              "rods": 0,
+              "drawers": 0
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "layoutPatch": null
+}

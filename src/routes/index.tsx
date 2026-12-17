@@ -6,6 +6,7 @@ import {
   Pencil,
   Plus,
   Search,
+  Send,
   Trash2,
   UserRound,
   X,
@@ -14,6 +15,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { AuditBadge } from "@/components/AuditBadge";
 import { ModuleList } from "@/components/ModuleList";
+import { TestLogDialog } from "@/components/TestLogDialog";
 import { missingDimensions } from "@/lib/layout-checklist";
 import { ProjectTile } from "@/components/icons/FurnitureIcons";
 import { Button } from "@/components/ui/button";
@@ -34,7 +36,6 @@ import {
 import { Input } from "@/components/ui/input";
 import {
   createMeasurementProject,
-  DEFAULT_PROJECTS,
   knownProjects,
   loadProjects,
   saveProjects,
@@ -66,9 +67,10 @@ export const Route = createFileRoute("/")({
 function DashboardPage() {
   const navigate = useNavigate();
   const router = useRouter();
-  const [projects, setProjects] = useState<MeasurementProject[]>(
-    () => knownProjects() ?? DEFAULT_PROJECTS,
-  );
+  // null: zapis z przeglądarki jeszcze nie odczytany (pierwsze wejście) — lista jest wtedy pusta,
+  // bez komunikatu "brak projektów".
+  const [stored, setProjects] = useState<MeasurementProject[] | null>(() => knownProjects());
+  const projects = stored ?? [];
   const [query, setQuery] = useState("");
   const [editing, setEditing] = useState<MeasurementProject | null>(null);
   const [editName, setEditName] = useState("");
@@ -77,6 +79,7 @@ function DashboardPage() {
   const [newName, setNewName] = useState("");
   const [newAddress, setNewAddress] = useState("");
   const [newMode, setNewMode] = useState<MeasurementMode>("room");
+  const [logOpen, setLogOpen] = useState(false);
 
   useEffect(() => {
     setProjects(loadProjects());
@@ -208,6 +211,10 @@ function DashboardPage() {
             <p className="px-2 pb-2 text-xs text-muted-foreground">
               Pomiary są zapisane w tej przeglądarce. Konto i ustawienia nie są jeszcze dostępne.
             </p>
+            <DropdownMenuItem onSelect={() => setLogOpen(true)}>
+              <Send className="mr-2 h-4 w-4" />
+              Wyślij dziennik testu
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </header>
@@ -235,11 +242,15 @@ function DashboardPage() {
           )}
         </div>
 
-        {filtered.length === 0 ? (
+        {stored === null ? null : filtered.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-border bg-card p-6 text-center">
-            <p className="text-sm font-semibold text-foreground">Brak pasujących projektów</p>
+            <p className="text-sm font-semibold text-foreground">
+              {projects.length ? "Brak pasujących projektów" : "Nie masz jeszcze pomiarów"}
+            </p>
             <p className="mt-1 text-xs text-muted-foreground">
-              Zmień frazę wyszukiwania lub rozpocznij nowy pomiar poniżej.
+              {projects.length
+                ? "Zmień frazę wyszukiwania lub rozpocznij nowy pomiar poniżej."
+                : "Rozpocznij pierwszy pomiar przyciskiem poniżej."}
             </p>
           </div>
         ) : (
@@ -352,6 +363,8 @@ function DashboardPage() {
           NOWY POMIAR
         </Button>
       </footer>
+
+      <TestLogDialog open={logOpen} onOpenChange={setLogOpen} />
 
       <Dialog open={newOpen} onOpenChange={setNewOpen}>
         <DialogContent className="max-w-[380px] rounded-2xl">

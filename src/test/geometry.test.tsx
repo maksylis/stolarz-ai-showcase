@@ -185,8 +185,13 @@ describe("one geometry for 2D, 3D and the isometric view", () => {
     const bounds = cabinetBounds(units);
     const top = Math.max(...drawn.map((value) => Number(value!.split(" ")[3])));
     expect(top).toBe(bounds.heightMm);
+    // Wymiar W to wysokość mebla jak na liście (pierwszej stojącej szafki), nie całej zabudowy.
+    const standing = units.filter((unit) => unit.yMm < 300).sort((a, b) => a.xMm - b.xMm);
+    const first = (standing.length ? standing : units)[0]!;
     expect(
-      shapes.some((shape) => shape.type === "text" && shape.text === `W ${bounds.heightMm} mm`),
+      shapes.some(
+        (shape) => shape.type === "text" && shape.text === `W ${first.dimensions.heightMm} mm`,
+      ),
     ).toBe(true);
   });
 });
@@ -425,7 +430,8 @@ describe("wardrobe under a slope", () => {
     expect(cuts.lines.find((text) => text.startsWith("Przegroda 1"))).toMatch(
       /wys\. \d+ \/ \d+ mm \(lico lewe \/ prawe\).*pochylenie piły 33,3°/,
     );
-    expect(cuts.lines.filter((text) => text.startsWith("Drzwi"))).toHaveLength(3);
+    // Dwie sekcje (900 i 1064): każda ma swoją parę drzwi, nie 3 skrzydła w poprzek przegrody.
+    expect(cuts.lines.filter((text) => text.startsWith("Drzwi"))).toHaveLength(4);
     expect(cuts.lines.find((text) => text.startsWith("Półka 1"))).toMatch(
       /^Półka 1, sekcja 2 \(prawa\): dł\. \d+ mm zamiast 1046 mm \(skrócona do styku ze skosem\)$/,
     );

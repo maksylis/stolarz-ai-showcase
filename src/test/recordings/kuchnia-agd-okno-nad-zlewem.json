@@ -1,0 +1,171 @@
+{
+  "title": "Kuchnia z AGD (test 10): model sam wpisał oknu \"na środku\" i \"od podłogi\", piekarnik jako \"Piekarnik pod płytą\" — okno 900 nad zlewem w osi zlewu, piekarnik w szafce płyty (2026-12-03)",
+  "expect": {
+    "walls": {
+      "A": 3600
+    },
+    "roomHeightMm": null,
+    "ceilingSlope": null,
+    "units": [
+      "A:floor 0+600",
+      "A:floor 600+600",
+      "A:floor 1200+600",
+      "A:floor 1800+600",
+      "A:floor 2400+600"
+    ],
+    "widths": {
+      "A:floor": [
+        600,
+        600,
+        600,
+        600,
+        600
+      ]
+    },
+    "openings": [
+      {
+        "kind": "window",
+        "wallId": "A",
+        "alongMm": 900,
+        "widthMm": 1200,
+        "bottomMm": 900
+      }
+    ],
+    "flags": [
+      "Bateria może blokować skrzydło okna"
+    ],
+    "noFlags": [
+      "Parapet blokuje dosunięcie szafki",
+      "Blat wyżej niż spód parapetu",
+      "Płyta pod oknem",
+      "Zabudowa dłuższa niż ściana A"
+    ]
+  },
+  "at": "2026-12-03T21:02:22.522Z",
+  "screen": "pomiar",
+  "text": "Kuchnia jednorzędowa, ściana A 3600, wyspa równolegle, 2000 długości, przejście 1200, na A słupek 600, dolne 4 po 600: zlew, zmywarka, płyta indukcyjna, piekarnik pod płytą, okno 1200 nad zlewem.",
+  "spoken": "Kuchnia jednorzędowa, ściana A 3600, wyspa równolegle, 2000 długości, przejście 1200, na A słupek 600, dolne 4 po 600: zlew, zmywarka, płyta indukcyjna, piekarnik pod płytą, okno 1200 nad zlewem.",
+  "isAppended": false,
+  "before": {
+    "id": "pomiar-6396a014-3f7c-4d25-8f5a-f8852bfd67b7",
+    "measurementMode": "room",
+    "title": "test 10",
+    "address": "test 10",
+    "floorPlanType": "kitchen",
+    "lastEdited": "Ostatnia edycja: przed chwilą",
+    "transcript": "Kuchnia jednorzędowa, ściana A 3600, wyspa równolegle, 2000 długości, przejście 1200, na A słupek 600, dolne 4 po 600: zlew, zmywarka, płyta indukcyjna, piekarnik pod płytą, okno 1200 nad zlewem.",
+    "measurements": [],
+    "photos": [],
+    "redFlags": []
+  },
+  "parsed": {
+    "ok": true,
+    "data": [
+      {
+        "id": "s-upek",
+        "label": "Słupek",
+        "dimensions": {
+          "heightMm": 2100,
+          "widthMm": 600,
+          "depthMm": 560
+        },
+        "valueMm": 2100,
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": [
+          "widthMm"
+        ]
+      }
+    ]
+  },
+  "layoutPatch": {
+    "shape": null,
+    "walls": [
+      {
+        "id": "A",
+        "lengthMm": 3600
+      }
+    ],
+    "cornersDeg": [],
+    "heightMm": null,
+    "ceilingSlope": null,
+    "openings": [
+      {
+        "kind": "window",
+        "wallId": "A",
+        "alongMm": null,
+        "widthMm": 1200,
+        "heightMm": null,
+        "bottomMm": null,
+        "sillTopMm": null,
+        "sillThicknessMm": null,
+        "sillProjectionMm": null,
+        "sillSideOverhangMm": null,
+        "hinge": null,
+        "opensInward": null,
+        "frameMm": null,
+        "centered": true,
+        "fromFloor": true
+      }
+    ],
+    "installations": [],
+    "island": {
+      "wallId": "B",
+      "alongMm": null,
+      "gapMm": 1200,
+      "rotationDeg": 0,
+      "lengthMm": 2000,
+      "depthMm": null,
+      "twoSided": null,
+      "overhangMm": null
+    },
+    "deviations": [],
+    "placements": [
+      {
+        "label": "Słupek",
+        "wallId": "A",
+        "alongMm": null,
+        "side": "kitchen",
+        "widthMm": 600,
+        "heightMm": null,
+        "depthMm": null
+      },
+      {
+        "label": "Zlew",
+        "wallId": "A",
+        "alongMm": null,
+        "side": "kitchen",
+        "widthMm": 600,
+        "heightMm": null,
+        "depthMm": null
+      },
+      {
+        "label": "Zmywarka",
+        "wallId": "A",
+        "alongMm": null,
+        "side": "kitchen",
+        "widthMm": 600,
+        "heightMm": null,
+        "depthMm": null
+      },
+      {
+        "label": "Płyta indukcyjna",
+        "wallId": "A",
+        "alongMm": null,
+        "side": "kitchen",
+        "widthMm": 600,
+        "heightMm": null,
+        "depthMm": null
+      },
+      {
+        "label": "Piekarnik pod płytą",
+        "wallId": "A",
+        "alongMm": null,
+        "side": "kitchen",
+        "widthMm": 600,
+        "heightMm": null,
+        "depthMm": null
+      }
+    ]
+  }
+}

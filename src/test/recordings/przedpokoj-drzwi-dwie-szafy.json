@@ -1,0 +1,119 @@
+{
+  "title": "Przedpokój: drzwi i dwie szafy po bokach — druga szafa \"do prawego rogu\" stała przy drzwiach (2250), \"druga taka sama\" i obie bez drzwi przesuwnych (nagranie 2026-12-04 22:27)",
+  "expect": {
+    "walls": {
+      "A": 3600
+    },
+    "roomHeightMm": 2600,
+    "ceilingSlope": null,
+    "unassigned": 0,
+    "units": [
+      "A:floor 0+1200",
+      "A:floor 2400+1200"
+    ],
+    "openings": [
+      {
+        "kind": "door",
+        "wallId": "A",
+        "alongMm": 1350,
+        "widthMm": 900
+      }
+    ]
+  },
+  "at": "2026-12-04T22:27:35.953Z",
+  "screen": "pomiar",
+  "text": "Przedpokój, ściana A 3600, wysokość 2600. Na ścianie A drzwi 900 na 1350 od lewej. Od lewego rogu szafa 1200, głęboka 60, do sufitu, drzwi przesuwane, a po prawej stronie drzwi druga taka sama szafa 1200 do prawego rogu.",
+  "spoken": "Przedpokój, ściana A 3600, wysokość 2600. Na ścianie A drzwi 900 na 1350 od lewej. Od lewego rogu szafa 1200, głęboka 60, do sufitu, drzwi przesuwane, a po prawej stronie drzwi druga taka sama szafa 1200 do prawego rogu.",
+  "isAppended": false,
+  "before": {
+    "id": "pomiar-test-przedpokoj-dwie-szafy",
+    "measurementMode": "room",
+    "title": "Przedpokój",
+    "address": "test 1",
+    "floorPlanType": "kitchen",
+    "lastEdited": "Ostatnia edycja: przed chwilą",
+    "transcript": "Przedpokój, ściana A 3600, wysokość 2600. Na ścianie A drzwi 900 na 1350 od lewej. Od lewego rogu szafa 1200, głęboka 60, do sufitu, drzwi przesuwane, a po prawej stronie drzwi druga taka sama szafa 1200 do prawego rogu.",
+    "measurements": [],
+    "photos": [],
+    "redFlags": []
+  },
+  "parsed": {
+    "ok": true,
+    "data": [
+      {
+        "id": "szafa",
+        "label": "Szafa",
+        "valueMm": 2600,
+        "dimensions": {
+          "heightMm": 2600,
+          "widthMm": 1200,
+          "depthMm": 600
+        }
+      },
+      {
+        "id": "szafa-2",
+        "label": "Szafa",
+        "valueMm": 2600,
+        "dimensions": {
+          "heightMm": 2600,
+          "widthMm": 1200,
+          "depthMm": 600
+        }
+      }
+    ]
+  },
+  "layoutPatch": {
+    "shape": null,
+    "walls": [
+      {
+        "id": "A",
+        "lengthMm": 3600
+      }
+    ],
+    "cornersDeg": [],
+    "heightMm": 2600,
+    "ceilingSlope": null,
+    "openings": [
+      {
+        "kind": "door",
+        "wallId": "A",
+        "alongMm": 1350,
+        "widthMm": 900,
+        "heightMm": null,
+        "bottomMm": null,
+        "sillTopMm": null,
+        "sillThicknessMm": null,
+        "sillProjectionMm": null,
+        "sillSideOverhangMm": null,
+        "hinge": null,
+        "opensInward": null,
+        "frameMm": null,
+        "centered": null,
+        "fromFloor": null
+      }
+    ],
+    "installations": [],
+    "island": null,
+    "deviations": [],
+    "placements": [
+      {
+        "label": "Szafa",
+        "wallId": "A",
+        "alongMm": null,
+        "side": null,
+        "widthMm": 1200,
+        "heightMm": 2600,
+        "depthMm": 600
+      },
+      {
+        "label": "Szafa",
+        "wallId": "A",
+        "alongMm": null,
+        "side": null,
+        "widthMm": 1200,
+        "heightMm": 2600,
+        "depthMm": 600
+      }
+    ]
+  }
+}

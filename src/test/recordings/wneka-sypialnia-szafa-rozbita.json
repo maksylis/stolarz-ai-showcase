@@ -1,0 +1,150 @@
+{
+  "title": "Wnęka w sypialni, drugi wariant: model rozbija szafę na dwie \"Szafy wnękowe\" 2000 z modułem 1000 każda (w prawej zbędny drążek) — jedna szafa z dwoma modułami, drzwi przesuwne",
+  "expect": {
+    "walls": {
+      "A": 650,
+      "B": 2000,
+      "C": 650
+    },
+    "roomHeightMm": 2500,
+    "units": [
+      "B:floor 0+2000"
+    ],
+    "labels": [
+      "Szafa wnękowa"
+    ],
+    "flags": [],
+    "noFlags": [
+      "Szerokości sekcji nie pasują do mebla"
+    ],
+    "noTodo": [
+      "Głębokość (przyjęta domyślna)",
+      "Przypisz do ściany lub wyspy"
+    ]
+  },
+  "at": "2026-12-05T20:02:13.586Z",
+  "screen": "pomiar",
+  "text": "Wnęka w sypialni, szerokość 2000, głębokość 650, wysokość 2500. Szafa na całą wnękę, drzwi przesuwane, dwa moduły po 1000: w lewym drążek na 1700 i półka nad nim, w prawym 4 półki.",
+  "spoken": "Wnęka w sypialni, szerokość 2000, głębokość 650, wysokość 2500. Szafa na całą wnękę, drzwi przesuwane, dwa moduły po 1000: w lewym drążek na 1700 i półka nad nim, w prawym 4 półki.",
+  "isAppended": false,
+  "before": {
+    "id": "pomiar-c6c2530e-f49b-4c88-a364-31ba04a18b04",
+    "measurementMode": "room",
+    "title": "wnęka",
+    "address": "test 2",
+    "floorPlanType": "wardrobe",
+    "lastEdited": "Ostatnia edycja: przed chwilą",
+    "transcript": "Wnęka w sypialni, szerokość 2000, głębokość 650, wysokość 2500. Szafa na całą wnękę, drzwi przesuwane, dwa moduły po 1000: w lewym drążek na 1700 i półka nad nim, w prawym 4 półki.",
+    "measurements": [],
+    "photos": [],
+    "redFlags": []
+  },
+  "parsed": {
+    "ok": true,
+    "data": [
+      {
+        "id": "wneka",
+        "label": "Wnęka",
+        "valueMm": 2500,
+        "dimensions": {
+          "heightMm": 2500,
+          "widthMm": 2000,
+          "depthMm": 650
+        }
+      },
+      {
+        "id": "szafa-wnekowa",
+        "label": "Szafa wnękowa",
+        "valueMm": 2500,
+        "dimensions": {
+          "heightMm": 2500,
+          "widthMm": 2000,
+          "depthMm": 600
+        },
+        "assumedDepth": true,
+        "interior": {
+          "plinthMm": null,
+          "columns": [
+            {
+              "widthMm": 1000,
+              "shelves": 1,
+              "rods": 1,
+              "drawers": 0,
+              "shelvesLayout": "from_top",
+              "shelvesZone": "above_rod",
+              "rodsHeights": [
+                1700
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "szafa-wnekowa-2",
+        "label": "Szafa wnękowa",
+        "valueMm": 2500,
+        "dimensions": {
+          "heightMm": 2500,
+          "widthMm": 2000,
+          "depthMm": 600
+        },
+        "assumedDepth": true,
+        "interior": {
+          "plinthMm": null,
+          "columns": [
+            {
+              "widthMm": 1000,
+              "shelves": 4,
+              "rods": 1,
+              "drawers": 0,
+              "shelvesZone": "above_rod",
+              "rodsHeights": [
+                1700
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "layoutPatch": {
+    "shape": null,
+    "walls": [],
+    "cornersDeg": [],
+    "heightMm": 2500,
+    "ceilingSlope": null,
+    "openings": [],
+    "installations": [],
+    "island": null,
+    "deviations": [],
+    "placements": [
+      {
+        "label": "Szafa",
+        "wallId": "A",
+        "alongMm": null,
+        "side": null,
+        "widthMm": 2000,
+        "heightMm": null,
+        "depthMm": 650
+      },
+      {
+        "label": "Półka",
+        "wallId": "A",
+        "alongMm": null,
+        "side": null,
+        "widthMm": null,
+        "heightMm": null,
+        "depthMm": null
+      },
+      {
+        "label": "Półki",
+        "wallId": "A",
+        "alongMm": null,
+        "side": null,
+        "widthMm": null,
+        "heightMm": null,
+        "depthMm": null
+      }
+    ]
+  }
+}

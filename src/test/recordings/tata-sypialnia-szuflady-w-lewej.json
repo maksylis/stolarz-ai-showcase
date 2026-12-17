@@ -1,0 +1,83 @@
+{
+ "title": "Zapiski taty (Sypialnia 1): \"W lewej półki, a w środku cztery małe szuflady\" — szuflady w lewej sekcji (2026-12-17)",
+ "expect": {},
+ "at": "2026-12-17T13:59:37.442Z",
+ "screen": "pomiar",
+ "text": "Szafa 228 cm szerokości, wysokość 255,8, głębokość 62, cztery drzwi po 56,6. Dwie sekcje po 114. W lewej półki co 28 cm, a w środku cztery małe szuflady po 14 cm. W prawej półka 80 cm od góry, drążek, 160 na wieszaki.",
+ "spoken": "Szafa 228 cm szerokości, wysokość 255,8, głębokość 62, cztery drzwi po 56,6. Dwie sekcje po 114. W lewej półki co 28 cm, a w środku cztery małe szuflady po 14 cm. W prawej półka 80 cm od góry, drążek, 160 na wieszaki.",
+ "isAppended": false,
+ "before": {
+  "id": "t3",
+  "measurementMode": "furniture",
+  "title": "Sypialnia główna 1",
+  "address": "tata",
+  "floorPlanType": "wardrobe",
+  "lastEdited": "",
+  "transcript": "Szafa 228 cm szerokości, wysokość 255,8, głębokość 62, cztery drzwi po 56,6. Dwie sekcje po 114. W lewej półki co 28 cm, a w środku cztery małe szuflady po 14 cm. W prawej półka 80 cm od góry, drążek, 160 na wieszaki.",
+  "measurements": [],
+  "photos": [],
+  "redFlags": []
+ },
+ "parsed": {
+  "ok": true,
+  "data": [
+   {
+    "id": "szafa",
+    "label": "Szafa",
+    "valueMm": 2558,
+    "dimensions": {
+     "heightMm": 2558,
+     "widthMm": 2280,
+     "depthMm": 620
+    },
+    "interior": {
+     "plinthMm": null,
+     "columns": [
+      {
+       "widthMm": 1140,
+       "shelves": 2,
+       "rods": 0,
+       "drawers": 0
+      },
+      {
+       "drawerHeightMm": 140,
+       "widthMm": 1140,
+       "shelves": 1,
+       "rods": 1,
+       "drawers": 4,
+       "drawersSizes": [
+        "14 × 56,6",
+        "14 × 56,6",
+        "14 × 56,6",
+        "14 × 56,6"
+       ],
+       "shelvesLayout": "from_top"
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "layoutPatch": {
+  "shape": null,
+  "walls": [],
+  "cornersDeg": [],
+  "heightMm": null,
+  "ceilingSlope": null,
+  "openings": [],
+  "installations": [],
+  "island": null,
+  "deviations": [],
+  "placements": [
+   {
+    "label": "Szafa",
+    "wallId": "A",
+    "alongMm": null,
+    "side": null,
+    "widthMm": 2280,
+    "heightMm": 2558,
+    "depthMm": 620
+   }
+  ]
+ }
+}

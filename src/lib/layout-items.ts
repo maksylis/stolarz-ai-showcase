@@ -38,6 +38,11 @@ export interface Opening {
   estimated?: boolean;
   /** Okno: dół i wysokość przyjęte standardowo (900 / 1400), nie z pomiaru. */
   assumedHeights?: boolean;
+  /** Okno: które z dwóch przyjęto (bez nich — oba, jak w starszych zapisach). */
+  assumedBottom?: boolean;
+  assumedHeight?: boolean;
+  /** Okno: szerokość przyjęta ("zlew pod oknem" bez wymiarów okna). */
+  assumedWidth?: boolean;
   /** Drzwi: strona zawiasów lub kierunek otwierania przyjęte (nie padły w nagraniu). */
   assumedSwing?: boolean;
 }
@@ -80,6 +85,8 @@ export interface Installation {
   estimated?: boolean;
   /** Wysokość od podłogi przyjęta standardowo (np. włącznik 1050), nie z pomiaru. */
   assumedHeight?: boolean;
+  /** Grzejnik: szerokość przyjęta z okna (podane było tylko położenie). */
+  assumedWidth?: boolean;
   /** Pion: instalacja gazowa ("pion gazowy"), nie wod-kan. */
   gas?: boolean;
 }
@@ -106,7 +113,8 @@ export const INSTALLATION_NAMES: Record<InstallationKind, string> = {
 export const INSTALLATION_CODES: Record<InstallationKind, string> = {
   socket: "G",
   socket400: "G400",
-  switch: "W",
+  // "Wł", nie "W": na ścianie "W 2600" to wysokość pokoju, a "W 1100" brało się za wymiar.
+  switch: "Wł",
   water: "Wd",
   waste: "K",
   gas: "Gaz",
@@ -176,6 +184,9 @@ export function normalizeOpenings(value: unknown, wallIds: string[]): Opening[] 
         counterInNiche: kind === "window" && raw["counterInNiche"] === true,
         ...(raw["estimated"] === true ? { estimated: true } : {}),
         ...(kind === "window" && raw["assumedHeights"] === true ? { assumedHeights: true } : {}),
+        ...(kind === "window" && raw["assumedBottom"] === true ? { assumedBottom: true } : {}),
+        ...(kind === "window" && raw["assumedHeight"] === true ? { assumedHeight: true } : {}),
+        ...(kind === "window" && raw["assumedWidth"] === true ? { assumedWidth: true } : {}),
         ...(kind === "door" && raw["assumedSwing"] === true ? { assumedSwing: true } : {}),
       },
     ];
@@ -206,6 +217,7 @@ export function normalizeInstallations(value: unknown, wallIds: string[]): Insta
         toHeightMm: num(raw["toHeightMm"]),
         ...(raw["estimated"] === true ? { estimated: true } : {}),
         ...(raw["assumedHeight"] === true ? { assumedHeight: true } : {}),
+        ...(raw["assumedWidth"] === true ? { assumedWidth: true } : {}),
         ...(kind === "riser" && raw["gas"] === true ? { gas: true } : {}),
       },
     ];
@@ -352,4 +364,25 @@ export function describeDeviation(
   return item.surface === "wall"
     ? `Pion: ${formatSigned(item.valueMm)} mm · ${where}, od ${item.alongMm}, wys. ${item.heightMm}`
     : `Podłoga: ${formatSigned(item.valueMm)} mm · ${where}, od ${item.alongMm}${item.floorFromWallMm ? `, ${item.floorFromWallMm} od ściany` : ""}`;
+}
+
+/**
+ * Odległość (px rysunku) numeru szafki od jej górnej krawędzi na rozwinięciu ściany. Zwykle 10;
+ * gdy znacznik punktu instalacji (kwadrat 6 px) wchodzi na numer — numer schodzi pod znaczniki
+ * (np. kanalizacja na 550 za szafką pod umywalkę 650).
+ */
+export function unitNumberDrop(
+  unit: { fromMm: number; toMm: number; topMm: number; bottomMm: number },
+  points: ReadonlyArray<Pick<Installation, "kind" | "alongMm" | "heightMm">>,
+  scale: number,
+): number {
+  const center = ((unit.fromMm + unit.toMm) / 2) * scale;
+  const below = points
+    .filter((p) => POINT_KINDS.has(p.kind) && Math.abs(p.alongMm * scale - center) < 10)
+    .map((p) => (unit.topMm - (p.heightMm ?? 0)) * scale)
+    .sort((a, b) => a - b);
+  let drop = 10;
+  // Numer zajmuje od drop−7 do drop+1, znacznik od d−3 do d+3.
+  for (const d of below) if (d + 3 > drop - 7 && d - 3 < drop + 1) drop = d + 3 + 8;
+  return drop <= (unit.topMm - unit.bottomMm) * scale - 2 ? drop : 10;
 }

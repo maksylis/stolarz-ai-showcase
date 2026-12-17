@@ -12,12 +12,14 @@ import {
 } from "@/components/ui/dialog";
 import { useAudioRecorder } from "@/hooks/use-audio-recorder";
 import { describeChanges } from "@/lib/changes";
-import { detectRun, withoutRunItems, withoutRunPlacements } from "@/lib/cabinet-run";
-import { describeLayoutPatch, isEmptyPatch, type LayoutPatch } from "@/lib/layout-voice";
-import { planVoiceResult, withoutRoomAsFurniture } from "@/lib/layout-voice-apply";
-import { withSpokenPlinths } from "@/lib/plinth-voice";
+import { detectRun, withoutRunPlacements } from "@/lib/cabinet-run";
+import { describeLayoutPatch, type LayoutPatch } from "@/lib/layout-voice";
+import { withSpokenAdditions } from "@/lib/spoken-additions";
+import { previewVoiceResult } from "@/lib/voice-preview";
 import { requestLayoutPatch } from "@/lib/layout-voice-request";
 import type { MeasurementItem, MeasurementProject } from "@/lib/measurements";
+import { accessCode, handleAccessError } from "@/lib/access-code";
+import { logVoiceResponse } from "@/lib/voice-log";
 import { parseTranscript, readSketch, transcribeAudio } from "@/lib/voice.functions";
 
 interface VoiceUpdateDialogProps {
@@ -63,12 +65,16 @@ export function VoiceUpdateDialog({ project, onClose, onApply, sketch }: VoiceUp
         mode: project.measurementMode,
         current: project.measurements,
         ...(project.layout ? { layout: project.layout } : {}),
+        access: accessCode(),
       },
     })
       .then((result) => {
         if (!active) return;
         if (result.ok) setProposal(result.data);
-        else toast.error(result.error);
+        else {
+          handleAccessError(result.error);
+          toast.error(result.error);
+        }
       })
       .catch((error) => {
         console.error(error);
@@ -92,10 +98,13 @@ export function VoiceUpdateDialog({ project, onClose, onApply, sketch }: VoiceUp
       }
       const form = new FormData();
       form.append("audio", audio);
+      form.append("access", accessCode());
       const result = await transcribeAudio({ data: form });
       if (!isOpenRef.current) return;
-      if (!result.ok) toast.error(result.error);
-      else if (!result.data) toast.error("Nie rozpoznano mowy — spróbuj ponownie");
+      if (!result.ok) {
+        handleAccessError(result.error);
+        toast.error(result.error);
+      } else if (!result.data) toast.error("Nie rozpoznano mowy — spróbuj ponownie");
       else {
         setText((current) => [current.trim(), result.data].filter(Boolean).join(" "));
         setProposal(null);
@@ -125,15 +134,29 @@ export function VoiceUpdateDialog({ project, onClose, onApply, sketch }: VoiceUp
             transcript: text.trim(),
             mode: project.measurementMode,
             current: project.measurements,
+            access: accessCode(),
           },
         }),
         requestLayoutPatch(text.trim(), project),
       ]);
       if (!isOpenRef.current) return;
+      logVoiceResponse({
+        screen: "dogrywanie",
+        text: text.trim(),
+        spoken: text.trim(),
+        isAppended: true,
+        before: project,
+        parsed: result,
+        layoutPatch: layout,
+      });
+      if (!result.ok) handleAccessError(result.error);
       if (result.ok) setProposal({ items: result.data, layout });
       // Ciąg na całą ścianę liczy aplikacja — działa także, gdy model nic nie zwrócił.
       else if (layout || detectRun(text)) setProposal({ items: project.measurements, layout });
-      else toast.error(result.error);
+      else {
+        handleAccessError(result.error);
+        toast.error(result.error);
+      }
     } catch (error) {
       console.error(error);
       toast.error("Nie udało się przetworzyć tekstu");
@@ -142,34 +165,25 @@ export function VoiceUpdateDialog({ project, onClose, onApply, sketch }: VoiceUp
     }
   };
 
-  const run = proposal
-    ? planVoiceResult(project, proposal.items, proposal.layout, text.trim()).run
+  // Podgląd z tego samego wyniku co zapis: górne "nad X i Y", usunięcia, dodania ze zdania.
+  const preview = proposal
+    ? previewVoiceResult(project, proposal.items, proposal.layout, text.trim())
     : null;
-  const ranRun = Boolean(proposal && run && detectRun(text));
-  // Cokół z nagrania pokazujemy na szafkach (zmiana "Cokół: 100 mm"), a nie jako nowy mebel.
-  const items = proposal
-    ? withSpokenPlinths(
-        ranRun ? withoutRunItems(proposal.items, project.measurements) : proposal.items,
-        text.trim(),
-      ).items
-    : undefined;
-  // Ściany i okna, które trafią do układu, nie są pokazywane drugi raz jako wiersze tabeli
-  // (zapis i tak je pomija).
-  const known = new Set(project.measurements.map((item) => item.id));
-  const shown =
-    proposal?.layout && !isEmptyPatch(proposal.layout)
-      ? items &&
-        withoutRoomAsFurniture(
-          items.filter((item) => known.has(item.id) || item.dimensions),
-          known,
-          proposal.layout,
-        )
-      : items;
+  const run = preview?.run ?? null;
+  const ranRun = preview?.ranRun ?? false;
+  const shown = preview?.items;
+  const unrecognized = preview?.unrecognized ?? [];
   const changes = shown ? describeChanges(project.measurements, shown) : null;
-  const shownLayout =
-    proposal?.layout && ranRun ? withoutRunPlacements(proposal.layout) : proposal?.layout;
+  // "Dodaj wieszak 400 na B", którego model nie oddał: w podglądzie, bo trafi do projektu.
+  const added = proposal
+    ? withSpokenAdditions(proposal.layout, proposal.items, project.measurements, text.trim())
+    : null;
+  const shownLayout = added && ranRun ? withoutRunPlacements(added) : (added ?? undefined);
+  // Ściany mebli z wyniku (preview.walls), nie z propozycji modelu — model potrafi przenosić
+  // meble, których aplikacja nie ruszy.
   const layoutLines = [
-    ...(shownLayout ? describeLayoutPatch(shownLayout) : []),
+    ...(shownLayout ? describeLayoutPatch({ ...shownLayout, placements: [] }) : []),
+    ...(preview?.walls ?? []),
     ...(run ? [run] : []),
   ];
   const hasChanges = Boolean(changes?.length || layoutLines.length);
@@ -253,7 +267,7 @@ export function VoiceUpdateDialog({ project, onClose, onApply, sketch }: VoiceUp
 
           {changes && (
             <div className="rounded-md border border-border p-2 text-xs" role="status">
-              {!hasChanges && (
+              {!hasChanges && !unrecognized.length && (
                 <p>
                   {sketch
                     ? "Nie odczytano wymiarów — zrób wyraźniejsze zdjęcie albo wpisz je ręcznie."
@@ -274,6 +288,15 @@ export function VoiceUpdateDialog({ project, onClose, onApply, sketch }: VoiceUp
                   </li>
                 ))}
               </ul>
+              {unrecognized.length > 0 && (
+                <p className="mt-2 flex gap-2 text-amber-700" aria-label="Nie rozpoznano">
+                  <span className="w-2 shrink-0 font-bold">!</span>
+                  <span>
+                    <strong>Nie rozpoznano: {unrecognized.join(", ")}</strong> — nie dodano. Nazwij
+                    mebel inaczej (np. szafka, regał, komoda) albo dodaj go ręcznie.
+                  </span>
+                </p>
+              )}
               {layoutLines.length > 0 && (
                 <ul
                   className="mt-2 space-y-1 border-t border-border pt-2"

@@ -11,10 +11,12 @@ import { cabinetBounds, FRONT_TYPES, getWorldSolids, toScenePanel, visibleIn3d }
 
 // Jaśniejszy kolor dla płyt w głębi (plecy, cokół) i wyposażenia, ciemniejsze krawędzie dla korpusu.
 const BACK_TONE = new Set(['back', 'plinth', 'shelf', 'drawer', 'countertop']);
+// Te same materiały co w 3D pomieszczenia: dębowy blat, ciemny cokół.
+const MATERIAL: Record<string, string> = { countertop: '#c49a6c', plinth: '#44403c', hood: '#c4c8cc' };
 
 type Palette = { surface: string; edge: string; accent: string; back: string };
-function Panel({ size, position, palette, back = false }: { size: [number, number, number]; position: [number, number, number]; palette: Palette; back?: boolean }) {
-  return <mesh position={position}><boxGeometry args={size} /><meshStandardMaterial color={back ? palette.back : palette.surface} roughness={.75} /><Edges color={palette.edge} threshold={15} /></mesh>;
+function Panel({ size, position, palette, back = false, color }: { size: [number, number, number]; position: [number, number, number]; palette: Palette; back?: boolean; color?: string | undefined }) {
+  return <mesh position={position}><boxGeometry args={size} /><meshStandardMaterial color={color ?? (back ? palette.back : palette.surface)} roughness={.75} /><Edges color={palette.edge} threshold={15} /></mesh>;
 }
 /** Element docięty pod skos: obrys z cabinet-geometry wyciągnięty na głębokość. */
 function Prism({ shape, depth, position, palette, back }: { shape: Array<[number, number]>; depth: number; position: [number, number, number]; palette: Palette; back: boolean }) {
@@ -48,7 +50,12 @@ function PlaceLabels({ points, labels, bar }: { points: Point[]; labels: RefObje
       const element = labels.current[i];
       if (!element) return;
       vector.set(...point).project(camera);
-      element.style.left = `${(vector.x + 1) / 2 * size.width}px`;
+      // Etykieta nie wychodzi poza kadr w poziomie (szeroka szafa: "W max" z lewej, "W min" z prawej).
+      const x = (vector.x + 1) / 2 * size.width;
+      const width = element.offsetWidth;
+      const side = element.dataset["side"];
+      const [min, max] = side === "left" ? [width + 8, size.width - 4] : side === "right" ? [4, size.width - width - 8] : [width / 2 + 4, size.width - width / 2 - 4];
+      element.style.left = `${min <= max ? Math.min(Math.max(x, min), max) : x}px`;
       // Etykieta do dotykania nie może schować się pod paskiem wymiarów na dole.
       const limit = element.tagName === 'BUTTON' ? size.height - (bar.current?.offsetHeight ?? 0) - element.offsetHeight - 8 : Infinity;
       element.style.top = `${Math.min((1 - vector.y) / 2 * size.height, limit)}px`;
@@ -56,7 +63,7 @@ function PlaceLabels({ points, labels, bar }: { points: Point[]; labels: RefObje
   });
   return null;
 }
-export default function CabinetScene({ units, open, selectedId, onEdit }: { units: CabinetUnit[]; open: boolean; selectedId: string; /** Dotknięcie wymiaru W / S / G wybranego mebla. */ onEdit?: ((axis: DimensionAxis) => void) | undefined }) {
+export default function CabinetScene({ units, open, selectedId, onEdit, sideBlendas = false }: { units: CabinetUnit[]; open: boolean; selectedId: string; /** Z blendami bocznymi (pojedynczy mebel). */ sideBlendas?: boolean; /** Dotknięcie wymiaru W / S / G wybranego mebla. */ onEdit?: ((axis: DimensionAxis) => void) | undefined }) {
   const [palette, setPalette] = useState<Palette | null>(null);
   const wrapper = useRef<HTMLDivElement>(null);
   const labels = useRef<Array<HTMLElement | null>>([]);
@@ -76,8 +83,8 @@ export default function CabinetScene({ units, open, selectedId, onEdit }: { unit
     };
     setPalette({surface: resolve('--card'),edge:resolve('--foreground'),accent:resolve('--primary'),back:resolve('--secondary')});
   }, []);
-  const bounds = useMemo(() => cabinetBounds(units), [units]);
-  const worldSolids = useMemo(() => getWorldSolids(units), [units]);
+  const bounds = useMemo(() => cabinetBounds(units, { sideBlendas }), [units, sideBlendas]);
+  const worldSolids = useMemo(() => getWorldSolids(units, { sideBlendas }), [units, sideBlendas]);
   // Z edycją pasek pod bryłą i etykiety są wyższe — bryła mniejsza i wyżej.
   const scale = (onEdit ? 2.2 : 2.5) / Math.max(bounds.widthMm, bounds.heightMm, bounds.depthMm);
   const selected = units.find(u => u.id === selectedId) ?? units[0];
@@ -142,7 +149,7 @@ export default function CabinetScene({ units, open, selectedId, onEdit }: { unit
           }
           // Szczelina między frontami i skrzynkami szuflad, żeby było widać podział.
           const gap = FRONT_TYPES.includes(solid.type) ? .008 : solid.type === 'drawer' ? .006 : 0;
-          return <Panel key={j} size={[Math.max(.002,size[0]-gap),Math.max(.002,size[1]-gap),Math.max(.002,size[2])]} position={position} palette={palette} back={BACK_TONE.has(solid.type)} />;
+          return <Panel key={j} size={[Math.max(.002,size[0]-gap),Math.max(.002,size[1]-gap),Math.max(.002,size[2])]} position={position} palette={palette} back={BACK_TONE.has(solid.type)} color={MATERIAL[solid.type]} />;
         })}
         {dimensions.map(({a,b,light},i) => <Line key={i} points={[a,b]} color={light ? palette.edge : palette.accent} lineWidth={light ? .8 : 1.2} />)}
       </group>
@@ -152,8 +159,8 @@ export default function CabinetScene({ units, open, selectedId, onEdit }: { unit
     </Canvas>
     <div className="pointer-events-none absolute inset-0 z-[1] overflow-hidden">
       {dimensions.map(({label,side,light,axis},i) => axis && onEdit
-        ? <button key={side+i} type="button" ref={element => { labels.current[i] = element; }} data-dimension onClick={() => onEdit(axis)} aria-label={`Popraw ${label}`} className="pointer-events-auto absolute inline-flex min-h-9 min-w-9 items-center justify-center whitespace-nowrap" style={{transform:SIDES[side]}}><span className="rounded border border-primary/70 bg-card/90 px-1.5 py-0.5 text-[11px] font-bold leading-tight tabular-nums text-foreground">{label}</span></button>
-        : <span key={side+i} ref={element => { labels.current[i] = element; }} data-dimension className={`absolute whitespace-nowrap font-bold leading-none tabular-nums ${light ? 'text-[9px] text-foreground' : 'text-[11px] text-primary'}`} style={{transform:SIDES[side],textShadow:halo}}>{label}</span>)}
+        ? <button key={side+i} type="button" ref={element => { labels.current[i] = element; }} data-dimension data-side={side} onClick={() => onEdit(axis)} aria-label={`Popraw ${label}`} className="pointer-events-auto absolute inline-flex min-h-9 min-w-9 items-center justify-center whitespace-nowrap" style={{transform:SIDES[side]}}><span className="rounded border border-primary/70 bg-card/90 px-1.5 py-0.5 text-[11px] font-bold leading-tight tabular-nums text-foreground">{label}</span></button>
+        : <span key={side+i} ref={element => { labels.current[i] = element; }} data-dimension data-side={side} className={`absolute whitespace-nowrap font-bold leading-none tabular-nums ${light ? 'text-[9px] text-foreground' : 'text-[11px] text-primary'}`} style={{transform:SIDES[side],textShadow:halo}}>{label}</span>)}
     </div>
     {selected && (!onEdit || selected.dimensions.slope || describeUnitDetails(selected).length > 0) && <div ref={bar} className="pointer-events-none absolute inset-x-2 bottom-1 z-[2] flex flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-card/95 py-1 text-[10px] font-semibold tabular-nums text-primary" aria-label="Wymiary wybranego modułu">
       {/* Przy edycji W / S / G są klikalne na rysunku, więc nie powtarzamy ich pod bryłą. */}

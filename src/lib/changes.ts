@@ -213,6 +213,13 @@ function itemChanges(before: MeasurementItem, after: MeasurementItem): ChangeLin
       ...interiorChanges(before, after),
     ];
     lines.push(...nested.map((line) => ({ ...line, subject })));
+    // Drzwi przesuwne i liczba skrzydeł (test 14): bez tego wiersza podgląd pisał „Nie rozpoznano
+    // żadnych zmian”, choć zmiana trafiała do projektu.
+    const doors = (item: MeasurementItem) =>
+      item.slidingDoors
+        ? `przesuwne${item.slidingPanels ? `, ${item.slidingPanels} skrzydła` : ""}`
+        : "uchylne";
+    if (doors(before) !== doors(after)) add(`Drzwi: ${doors(before)} → ${doors(after)}`);
   } else if (
     before.valueMm !== after.valueMm ||
     before.size !== after.size ||

@@ -1,0 +1,169 @@
+{
+  "title": "Przedpokój: szafa z drzwiami przesuwnymi i szafka na buty na A; na B wieszak otwarty 1200 z ławką na 450 (model zgubił wieszak i dał samą ławkę z 450 jako wysokością). Wieszak nie mieści się za szafką na buty w narożniku (350 + front 18, nie 600 szafy)",
+  "expect": {
+    "walls": {
+      "A": 2400,
+      "B": 1200
+    },
+    "roomHeightMm": 2600,
+    "units": ["A:floor 0+1800", "A:floor 1800+600"],
+    "labels": ["Szafa", "Szafka na buty", "Wieszak otwarty z ławką"],
+    "unassigned": 1,
+    "sizes": [
+      "Szafa 2600x1800x600",
+      "Szafka na buty 1000x600x350",
+      "Wieszak otwarty z ławką 2600x1200x350"
+    ],
+    "flags": ["Zabudowa dłuższa niż ściana B"],
+    "todo": ["Wysokość przyjęta domyślnie (2600) — potwierdź"],
+    "noTodo": ["Szerokość przyjęta domyślnie (600) — potwierdź"],
+    "installations": [
+      {
+        "kind": "switch",
+        "wallId": "A",
+        "alongMm": 2200,
+        "heightMm": 1100
+      }
+    ]
+  },
+  "at": "2026-12-06T20:17:38.498Z",
+  "screen": "pomiar",
+  "text": "Przedpokój, ściana A 2400, ściana B 1200, wysokość 2600. Na A od lewej szafa 1800 do sufitu, głębokość 600, drzwi przesuwane z lustrem, obok szafka na buty 600, wysokość 1000, głębokość 350. Na B wieszak otwarty 1200 z ławką na wysokości 450. Włącznik na A 2200 od lewej na 1100.",
+  "spoken": "Przedpokój, ściana A 2400, ściana B 1200, wysokość 2600. Na A od lewej szafa 1800 do sufitu, głębokość 600, drzwi przesuwane z lustrem, obok szafka na buty 600, wysokość 1000, głębokość 350. Na B wieszak otwarty 1200 z ławką na wysokości 450. Włącznik na A 2200 od lewej na 1100.",
+  "isAppended": false,
+  "before": {
+    "id": "pomiar-3b92b530-f707-4ea5-b597-51da8181f407",
+    "measurementMode": "room",
+    "title": "Przedpokój",
+    "address": "test 1",
+    "floorPlanType": "kitchen",
+    "lastEdited": "Ostatnia edycja: przed chwilą",
+    "transcript": "Przedpokój, ściana A 2400, ściana B 1200, wysokość 2600. Na A od lewej szafa 1800 do sufitu, głębokość 600, drzwi przesuwane z lustrem, obok szafka na buty 600, wysokość 1000, głębokość 350. Na B wieszak otwarty 1200 z ławką na wysokości 450. Włącznik na A 2200 od lewej na 1100.",
+    "measurements": [],
+    "photos": [],
+    "redFlags": []
+  },
+  "parsed": {
+    "ok": true,
+    "data": [
+      {
+        "id": "sciana-a",
+        "label": "Ściana A",
+        "valueMm": 2400,
+        "room": {
+          "kind": "sciana",
+          "role": "szerokosc",
+          "element": "sciana-A",
+          "wall": null
+        }
+      },
+      {
+        "id": "sciana-b",
+        "label": "Ściana B",
+        "valueMm": 1200,
+        "room": {
+          "kind": "sciana",
+          "role": "szerokosc",
+          "element": "sciana-B",
+          "wall": null
+        }
+      },
+      {
+        "id": "szafa",
+        "label": "Szafa",
+        "valueMm": 2600,
+        "dimensions": {
+          "heightMm": 2600,
+          "widthMm": 1800,
+          "depthMm": 600
+        }
+      },
+      {
+        "id": "szafka-na-buty",
+        "label": "Szafka na buty",
+        "valueMm": 1000,
+        "dimensions": {
+          "heightMm": 1000,
+          "widthMm": 600,
+          "depthMm": 350
+        }
+      },
+      {
+        "id": "w-acznik",
+        "label": "Włącznik",
+        "valueMm": 0,
+        "size": "2200 od lewej",
+        "room": {
+          "kind": "gniazdko",
+          "role": "odleglosc",
+          "element": "włącznik-1",
+          "wall": "lewa"
+        }
+      }
+    ]
+  },
+  "layoutPatch": {
+    "shape": null,
+    "walls": [
+      {
+        "id": "A",
+        "lengthMm": 2400
+      },
+      {
+        "id": "B",
+        "lengthMm": 1200
+      }
+    ],
+    "cornersDeg": [],
+    "heightMm": 2600,
+    "ceilingSlope": null,
+    "openings": [],
+    "installations": [
+      {
+        "kind": "switch",
+        "wallId": "A",
+        "alongMm": 2200,
+        "heightMm": 1100,
+        "floorFromWallMm": null,
+        "protrudeMm": null,
+        "widthMm": null,
+        "sizeHeightMm": null,
+        "diameterMm": null,
+        "toAlongMm": null,
+        "toHeightMm": null,
+        "underWindow": null
+      }
+    ],
+    "island": null,
+    "deviations": [],
+    "placements": [
+      {
+        "label": "Szafa",
+        "wallId": "A",
+        "alongMm": null,
+        "side": null,
+        "widthMm": 1800,
+        "heightMm": 2600,
+        "depthMm": 600
+      },
+      {
+        "label": "Szafka na buty",
+        "wallId": "A",
+        "alongMm": null,
+        "side": null,
+        "widthMm": 600,
+        "heightMm": 1000,
+        "depthMm": 350
+      },
+      {
+        "label": "Ławka",
+        "wallId": "B",
+        "alongMm": null,
+        "side": null,
+        "widthMm": null,
+        "heightMm": 450,
+        "depthMm": null
+      }
+    ]
+  }
+}

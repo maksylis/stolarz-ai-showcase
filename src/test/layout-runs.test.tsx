@@ -144,11 +144,47 @@ describe("run audit", () => {
     expect(titles(tooLong)).not.toContain("Blat dłuższy niż 3000 mm");
   });
 
+  it("checks that a cabinet door swings past furniture on the next wall", () => {
+    // Słupek 1200 (dwa skrzydła po 600) kończy się w narożniku; na ścianie B, 400 mm przed jego
+    // frontem, regał. Prawe skrzydło ma zawiasy od narożnika.
+    const project = (rackDepth: number, sliding = false) => {
+      const tall = cabinet("t", "Słupek", [2000, 1200, 560], { wallId: "A", alongMm: 400 });
+      return kitchen({}, [
+        sliding ? { ...tall, slidingDoors: true } : tall,
+        cabinet("r", "Regał", [2000, 600, rackDepth], { wallId: "B", alongMm: 978 }),
+      ]);
+    };
+    const flags = (p: ReturnType<typeof kitchen>) =>
+      analyzeRedFlags(p.measurements, p.layout).filter(
+        (flag) => flag.title === "Drzwi mebla uderzą w inny mebel",
+      );
+    // Płytki regał (100) przy samym narożniku: skrzydło z zawiasami z lewej go mija, dwa po 300 też.
+    const shallow = flags(project(100));
+    expect(shallow).toHaveLength(1);
+    expect(shallow[0]!.description).toMatch(/prawe skrzydło \(2\. z 2, 600 mm, zawiasy z prawej\)/);
+    expect(shallow[0]!.description).toMatch(
+      /Rozwiązanie: zawiasy z lewej, dwa węższe skrzydła \(po 300 mm\), drzwi przesuwne albo odsunięcie regału 02\./,
+    );
+    // Regał 300: zawiasy z lewej też go nie miną — nie doradzamy ich.
+    const deep = flags(project(300));
+    expect(deep).toHaveLength(1);
+    expect(deep[0]!.description).not.toMatch(/zawiasy z lewej,/);
+    expect(flags(project(300, true))).toEqual([]);
+  });
+
   it("checks the window sill, the faucet and an inward window sash", () => {
+    // Wisząca szafka stoi częściowo przed oknem; ta flaga ma osobny test niżej.
+    const sillTitles = (project: ReturnType<typeof kitchen>) =>
+      // Zmywarka w tej kuchni kończy się 200 mm przed narożnikiem (osobna reguła, test narożników).
+      titles(project).filter(
+        (title) => title !== "Szafka górna zasłania okno" && title !== "Narożnik zasłonięty",
+      );
+    expect(titles(kitchen({ openings: [window()] }))).toContain("Szafka górna zasłania okno");
     const high = { topMm: 1200, thicknessMm: 20, projectionMm: 50, sideOverhangMm: 0 };
-    expect(titles(kitchen({ openings: [window({ bottomMm: 1200, sill: high })] }))).toEqual([]);
+    // Wysokie okno nie ma kolizji z blatem ani baterią, ale wisząca szafka stoi przed nim.
+    expect(sillTitles(kitchen({ openings: [window({ bottomMm: 1200, sill: high })] }))).toEqual([]);
     // Okno nisko nad zlewem: blat mieści się pod parapetem, ale bateria zahaczy o skrzydło.
-    expect(titles(kitchen({ openings: [window()] }))).toEqual([
+    expect(sillTitles(kitchen({ openings: [window()] }))).toEqual([
       "Bateria może blokować skrzydło okna",
     ]);
     const low = kitchen({
@@ -156,7 +192,7 @@ describe("run audit", () => {
         window({ sill: { topMm: 860, thicknessMm: 20, projectionMm: 50, sideOverhangMm: 0 } }),
       ],
     });
-    expect(titles(low)).toContain("Blat wyżej niż spód parapetu");
+    expect(sillTitles(low)).toContain("Blat wyżej niż spód parapetu");
     const niche = kitchen({
       openings: [
         window({
@@ -165,8 +201,8 @@ describe("run audit", () => {
         }),
       ],
     });
-    expect(titles(niche)).not.toContain("Blat wyżej niż spód parapetu");
-    expect(titles(kitchen({ openings: [window({ bottomMm: 1000 })] }))).toContain(
+    expect(sillTitles(niche)).not.toContain("Blat wyżej niż spód parapetu");
+    expect(sillTitles(kitchen({ openings: [window({ bottomMm: 1000 })] }))).toContain(
       "Bateria może blokować skrzydło okna",
     );
   });

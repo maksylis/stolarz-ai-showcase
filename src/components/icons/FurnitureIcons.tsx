@@ -36,6 +36,13 @@ const DRAWINGS: Record<FurnitureIconKind, Drawing> = {
     accentFill: ["M5 4.5h3L10.5 9h-8z", "M2 13h20v2.5H2z"],
     accentLine: ["M6.5 2v2.5", "M18 13v-1.7a1.5 1.5 0 0 0-3 0"],
   },
+  // Salon: telewizor nad niską szafką RTV.
+  living: {
+    fill: ["M4 2.5h16v10H4z", "M2 16.5h20v4.5H2z"],
+    line: ["M4 2.5h16v10H4z", "M2 16.5h20v4.5H2z", "M9 16.5V21M15 16.5V21", "M4 21v1.5M20 21v1.5"],
+    accentFill: ["M10.5 12.5h3v2h-3z", "M8 14.5h8v2H8z"],
+    accentLine: ["M5.5 18.75h1.5M17 18.75h1.5"],
+  },
   // Dwudrzwiowa szafa na cokole.
   wardrobe: {
     fill: ["M5 2h14v17H5z"],

@@ -1,5 +1,13 @@
+import { MIRROR_BOTTOM_MM } from "./furniture-type";
 import { COUNTERTOP_MM, COUNTERTOP_OVERHANG_MM, FRONT_MM, PLINTH_SETBACK_MM } from "./construction";
-import { getCabinetUnits, plinthHeight, TALL_MM, type CabinetUnit } from "./furniture";
+import {
+  getCabinetUnits,
+  hoodStyle,
+  plinthHeight,
+  sideBlendaMm,
+  TALL_MM,
+  type CabinetUnit,
+} from "./furniture";
 import type { RoomLayout } from "./layout";
 import { placeIsland, type IslandPlacement } from "./layout-island";
 import { riserBox } from "./layout-items";
@@ -40,7 +48,9 @@ export function cornerKind(unit: CabinetUnit): PlacedUnit["corner"] {
   if (unit.kind === "upper" || !/naro[żz]n/iu.test(unit.label)) return undefined;
   if (/[śs]lep/iu.test(unit.label)) return "blind";
   const { widthMm, depthMm } = unit.dimensions;
-  return widthMm >= 700 && depthMm >= 700 ? "L" : undefined;
+  // "Szafka narożna 600" bez "ślepa" i bez wymiarów L: w praktyce szafka ślepa (test 2026-12-17) —
+  // audyt liczy, ile frontu zostaje za ciągiem sąsiedniej ściany.
+  return widthMm >= 700 && depthMm >= 700 ? "L" : "blind";
 }
 
 /**
@@ -108,6 +118,8 @@ export interface CornerBlenda {
   bottomMm: number;
   topMm: number;
   level: "floor" | "upper";
+  /** Blenda narożna dołożona przez aplikację (nie podyktowana). */
+  auto?: boolean;
 }
 
 export interface LayoutPlacement {
@@ -145,6 +157,12 @@ export function neighbourWall(layout: RoomLayout, id: string, end: "start" | "en
  * odległości). Ciąg zaczyna się za głębokością ciągu sąsiedniej ściany i blendą narożną 50 mm,
  * dolne szafki obok siebie dostają wspólny blat.
  */
+/** Do takiej odległości od frontu narożnika mebel jeszcze dostaje blendę narożną. */
+const CORNER_GAP_MM = 150;
+
+/** Mebel z frontem (drzwi, szuflady): nie zabudowa otwarta i nie okap kominowy. */
+const hasFront = (unit: CabinetUnit) => !unit.open && hoodStyle(unit) !== "chimney";
+
 export function placeFurniture(
   project: Pick<MeasurementProject, "measurements"> & {
     floorPlanType?: MeasurementProject["floorPlanType"];
@@ -176,7 +194,8 @@ export function placeFurniture(
     Math.max(0, ...onWall(id, level).map((item) => effectiveDepth(byId.get(item.id)!)));
   // Front doliczany w ciągu: zabudowa otwarta (bez drzwi) go nie ma, więc narożnik jest ciaśniejszy.
   const frontAt = (id: string, level: PlacedUnit["level"]) =>
-    onWall(id, level).some((item) => !byId.get(item.id)!.open) ? FRONT_MM : 0;
+    // Okap kominowy nie ma frontu: przy nim nie ma blendy narożnej (test 2026-12-17).
+    onWall(id, level).some((item) => hasFront(byId.get(item.id)!)) ? FRONT_MM : 0;
   const lengthOf = (id: string) => layout.walls.find((wall) => wall.id === id)?.lengthMm ?? 0;
 
   // Wiszące równają górą do najwyższego słupka na ścianie (lodówka, piekarnik), bez niego 2100.
@@ -202,7 +221,9 @@ export function placeFurniture(
         ? 0
         : item.mountHeightMm !== undefined
           ? item.mountHeightMm
-          : column !== null
+          : unit.type === "mirror"
+            ? MIRROR_BOTTOM_MM
+            : column !== null
             ? Math.max(0, column - unit.dimensions.heightMm)
             : unit.yMm;
     const corner = cornerKind(unit);
@@ -321,10 +342,23 @@ export function placeFurniture(
       const before = previous
         ? (final.get(previous + ":" + level) ?? draft.get(previous + ":" + level)!)
         : [];
-      const occupied =
-        before.length > 0 &&
-        reach(before) > previousLength - depth(wall.id, level) - frontAt(wall.id, level) + 0.5;
-      return occupied ? depth(previous!, level) : 0;
+      // W narożniku stoją tylko meble sięgające za lico ciągu tej ściany: ich głębokość, nie
+      // najgłębszego mebla poprzedniej ściany (szafa 600 daleko od narożnika, szafka na buty 350
+      // w narożniku → ciąg tej ściany zaczyna się za szafką na buty).
+      const line = previousLength - depth(wall.id, level) - frontAt(wall.id, level) + 0.5;
+      const inCorner = before.filter((unit) => unit.alongMm + unit.widthMm > line);
+      return inCorner.length ? Math.max(...inCorner.map((unit) => unit.depthMm)) : 0;
+    };
+    const cornerFrontAt = (level: PlacedUnit["level"]) => {
+      if (!previous) return 0;
+      const before = final.get(previous + ":" + level) ?? draft.get(previous + ":" + level)!;
+      const line = previousLength - depth(wall.id, level) - frontAt(wall.id, level) + 0.5;
+      const inCorner = before.filter((unit) => unit.alongMm + unit.widthMm > line);
+      return inCorner.length
+        ? inCorner.some((unit) => hasFront(unit.unit))
+          ? FRONT_MM
+          : 0
+        : frontAt(previous, level);
     };
     const cornerDepths = { floor: cornerDepthAt("floor"), upper: cornerDepthAt("upper") };
     // Szafka narożna na końcu poprzedniej ściany: L zajmuje tę ścianę ramieniem (ciąg zaczyna
@@ -349,8 +383,8 @@ export function placeFurniture(
     // Blenda narożna tylko, gdy oba ciągi mają fronty (zabudowa otwarta stoi pod ścianą).
     const gapAt = (level: PlacedUnit["level"]) =>
       previous
-        ? frontAt(previous, level) +
-          (frontAt(previous, level) && frontAt(wall.id, level) ? CORNER_BLENDA_MM : 0)
+        ? cornerFrontAt(level) +
+          (cornerFrontAt(level) && frontAt(wall.id, level) ? CORNER_BLENDA_MM : 0)
         : 0;
     const startAt = (cornerDepth: number, level: PlacedUnit["level"]) =>
       cornerDepth ? cornerDepth + gapAt(level) : 0;
@@ -388,12 +422,17 @@ export function placeFurniture(
       if (cornerDepth) {
         corners.push({ wallId: wall.id, level, depthMm: cornerDepth });
       }
-      const blendaMm =
-        frontAt(previous ?? wall.id, level) && frontAt(wall.id, level) ? CORNER_BLENDA_MM : 0;
-      if (cornerDepth && blendaMm && !(level === "floor" && (armMm || blind))) {
+      const blendaMm = cornerFrontAt(level) && frontAt(wall.id, level) ? CORNER_BLENDA_MM : 0;
+      // Blenda tylko przy meblu dosuniętym do narożnika: mebel stojący dalej (okap w osi płyty,
+      // test 2026-12-17) ma luz na drzwi, a sama blenda wisiałaby samotnie na ścianie.
+      const blendaAt = cornerDepth + cornerFrontAt(level);
+      // Wąska szczelina (do 150 mm, np. zlew w osi okna) nadal dostaje blendę przy narożniku.
+      const nearCorner = Math.min(...list.map((unit) => unit.alongMm)) <= blendaAt + CORNER_GAP_MM;
+      if (cornerDepth && blendaMm && nearCorner && !(level === "floor" && (armMm || blind))) {
         blendas.push({
+          auto: true,
           wallId: wall.id,
-          alongMm: cornerDepth + frontAt(previous ?? wall.id, level),
+          alongMm: blendaAt,
           widthMm: blendaMm,
           distMm: depth(wall.id, level),
           bottomMm: list[0]!.bottomMm,
@@ -438,18 +477,23 @@ export function placeFurniture(
     : placed;
   // Blendy boczne szafy we wnęce ("po bokach blendy po 30"): po obu stronach korpusu.
   for (const unit of stand) {
-    const size = Number(
-      unit.unit.interior.details?.find((detail) => /blend\p{L}*\s+boczn/iu.test(detail.name))?.size,
-    );
-    if (!(size > 0) || unit.armOf) continue;
-    for (const alongMm of [unit.alongMm - size, unit.alongMm + unit.widthMm]) {
+    const size = sideBlendaMm(unit.unit);
+    if (!size || unit.armOf) continue;
+    // Szafa pod skosem: blenda przy niskim boku kończy się na jego wysokości, nie nad skosem.
+    const slope = unit.unit.dimensions.slope;
+    const lowTop = slope ? unit.bottomMm + slope.lowHeightMm : unit.topMm;
+    const sides: Array<["left" | "right", number]> = [
+      ["left", unit.alongMm - size],
+      ["right", unit.alongMm + unit.widthMm],
+    ];
+    for (const [side, alongMm] of sides) {
       blendas.push({
         wallId: unit.wallId,
         alongMm,
         widthMm: size,
         distMm: unit.depthMm,
         bottomMm: unit.bottomMm,
-        topMm: unit.topMm,
+        topMm: slope && slope.side === side ? lowTop : unit.topMm,
         level: unit.level,
       });
     }

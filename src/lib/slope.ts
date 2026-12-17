@@ -31,7 +31,7 @@ export interface FurnitureSlope {
   doorPairs?: boolean;
 }
 
-export const SLOPE_LIMITS = { minAngleDeg: 10, maxAngleDeg: 70, maxHeightMm: 3500 };
+export const SLOPE_LIMITS = { minAngleDeg: 5, maxAngleDeg: 70, maxHeightMm: 3500 };
 
 const DEG = Math.PI / 180;
 const round = (value: number, step = 1) => Math.round(value / step) / (1 / step);

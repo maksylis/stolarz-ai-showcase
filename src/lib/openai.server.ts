@@ -19,6 +19,7 @@ import { fixCabinetCentimetres } from "./centimetres";
 import { SKETCH_NOTE, toSketchReading, type SketchReading } from "./sketch";
 import { sectionName } from "./furniture";
 import { dropUnspoken, spokenSide } from "./spoken-guard";
+import { withDigits } from "./number-words";
 
 const OPENAI_URL = "https://api.openai.com/v1";
 // Whisper naśladuje styl podpowiedzi: gołe liczby, bez skrótów jednostek.
@@ -67,7 +68,7 @@ export async function transcribeWithWhisper(audio: Blob, filename: string): Prom
   const result = (await callOpenAi("/audio/transcriptions", { method: "POST", body: form })) as {
     text?: unknown;
   };
-  return typeof result.text === "string" ? stripBogusMeters(result.text.trim()) : "";
+  return typeof result.text === "string" ? withDigits(stripBogusMeters(result.text.trim())) : "";
 }
 
 type UserContent =
@@ -121,6 +122,8 @@ export async function parseWithGpt(
   transcript: string,
   mode: MeasurementMode,
 ): Promise<MeasurementItem[]> {
+  // Wpisany tekst lub transkrypcja z liczebnikami: zabezpieczenia porównują cyfry.
+  transcript = withDigits(transcript);
   const payload = await askGpt(parserSystemPrompt(mode), transcript, MEASUREMENTS_JSON_SCHEMA);
   const items = fixCabinetCentimetres([], toMeasurementItems(payload, mode), transcript);
   return dropUnspoken([], items, transcript);
@@ -166,6 +169,7 @@ export async function updateWithGpt(
   mode: MeasurementMode,
   current: MeasurementItem[],
 ): Promise<MeasurementItem[]> {
+  transcript = withDigits(transcript);
   const payload = await askGpt(
     updateSystemPrompt(mode),
     `AKTUALNY STAN:\n${JSON.stringify(labelSections(current))}\n\nNOWE NAGRANIE:\n${transcript}${sectionHint(current, transcript)}`,
@@ -228,6 +232,7 @@ export async function layoutWithGpt(
   current: RoomLayout | null,
   labels: string[],
 ): Promise<LayoutPatch> {
+  transcript = withDigits(transcript);
   const context = [
     "AKTUALNY UKŁAD:",
     current

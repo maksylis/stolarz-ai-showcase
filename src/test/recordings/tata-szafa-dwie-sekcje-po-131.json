@@ -1,0 +1,82 @@
+{
+ "title": "Zapiski taty (Parte 2): szafa 262,3, dwie sekcje po 131,1 = szerokości modułów (2026-12-17)",
+ "expect": {},
+ "at": "2026-12-17T13:58:12.841Z",
+ "screen": "pomiar",
+ "text": "Szafa 262,3 cm szerokości, wysokość 255, głębokość 60, cztery drzwi uchylne po 65,1. Dwie sekcje po 131,1. W lewej pięć półek co 27,1, na dole dwie przegródki po 50. W prawej półka 100 cm od góry, pod nią drążek, na wieszaki 145.",
+ "spoken": "Szafa 262,3 cm szerokości, wysokość 255, głębokość 60, cztery drzwi uchylne po 65,1. Dwie sekcje po 131,1. W lewej pięć półek co 27,1, na dole dwie przegródki po 50. W prawej półka 100 cm od góry, pod nią drążek, na wieszaki 145.",
+ "isAppended": false,
+ "before": {
+  "id": "t2",
+  "measurementMode": "furniture",
+  "title": "Parte 2",
+  "address": "tata",
+  "floorPlanType": "wardrobe",
+  "lastEdited": "",
+  "transcript": "Szafa 262,3 cm szerokości, wysokość 255, głębokość 60, cztery drzwi uchylne po 65,1. Dwie sekcje po 131,1. W lewej pięć półek co 27,1, na dole dwie przegródki po 50. W prawej półka 100 cm od góry, pod nią drążek, na wieszaki 145.",
+  "measurements": [],
+  "photos": [],
+  "redFlags": []
+ },
+ "parsed": {
+  "ok": true,
+  "data": [
+   {
+    "id": "szafa",
+    "label": "Szafa",
+    "valueMm": 2550,
+    "dimensions": {
+     "heightMm": 2550,
+     "widthMm": 2623,
+     "depthMm": 600
+    },
+    "interior": {
+     "plinthMm": null,
+     "columns": [
+      {
+       "widthMm": 1311,
+       "shelves": 5,
+       "rods": 0,
+       "drawers": 0
+      },
+      {
+       "widthMm": 1312,
+       "shelves": 1,
+       "rods": 1,
+       "drawers": 0,
+       "shelvesSizes": [
+        "1000"
+       ],
+       "shelvesLayout": "from_top",
+       "rodsHeights": [
+        1450
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "layoutPatch": {
+  "shape": null,
+  "walls": [],
+  "cornersDeg": [],
+  "heightMm": null,
+  "ceilingSlope": null,
+  "openings": [],
+  "installations": [],
+  "island": null,
+  "deviations": [],
+  "placements": [
+   {
+    "label": "Szafa",
+    "wallId": "A",
+    "alongMm": null,
+    "side": null,
+    "widthMm": 2623,
+    "heightMm": 2550,
+    "depthMm": 600
+   }
+  ]
+ }
+}

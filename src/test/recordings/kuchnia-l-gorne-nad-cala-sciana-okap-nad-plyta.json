@@ -1,0 +1,69 @@
+{
+  "title": "Kuchnia L: górne szafki nad całą ścianą A, okap nad płytą na B, gniazdko 300 (test 2026-12-16 'test')",
+  "expect": {
+    "walls": { "A": 3200, "B": 2600 },
+    "roomHeightMm": 2600,
+    "flags": ["Szafka górna zasłania okno", "Zabudowa dłuższa niż ściana B", "Gniazdko poniżej 450 mm", "Narożnik zasłonięty"]
+  },
+  "at": "2026-12-16T22:43:34.592Z",
+  "screen": "pomiar",
+  "text": "Kuchnia w kształcie L, ściana A 3200, ściana B 2600, wysokość 2600. Na A okno 1000 szerokości, 1400 od lewej, dół okna 1050. Na A od lewej słupek z piekarnikiem 600, szafka dolna 600, zlew 800, zmywarka 600, szafka z szufladami 600. Na B od lewej szafka narożna 900, płyta indukcyjna 600, szafka dolna 800. Górne szafki nad całą ścianą A, 500 od blatu. Nad płytą okap 600. Na A gniazdko 300 od podłogi, 1700 od lewej.",
+  "spoken": "Kuchnia w kształcie L, ściana A 3200, ściana B 2600, wysokość 2600. Na A okno 1000 szerokości, 1400 od lewej, dół okna 1050. Na A od lewej słupek z piekarnikiem 600, szafka dolna 600, zlew 800, zmywarka 600, szafka z szufladami 600. Na B od lewej szafka narożna 900, płyta indukcyjna 600, szafka dolna 800. Górne szafki nad całą ścianą A, 500 od blatu. Nad płytą okap 600. Na A gniazdko 300 od podłogi, 1700 od lewej.",
+  "isAppended": false,
+  "before": {
+    "id": "pomiar-11b23a7b-ccc7-4c5d-90b2-97db18fe23df",
+    "measurementMode": "room",
+    "title": "test",
+    "address": "test",
+    "floorPlanType": "kitchen",
+    "lastEdited": "Ostatnia edycja: przed chwilą",
+    "transcript": "Kuchnia w kształcie L, ściana A 3200, ściana B 2600, wysokość 2600. Na A okno 1000 szerokości, 1400 od lewej, dół okna 1050. Na A od lewej słupek z piekarnikiem 600, szafka dolna 600, zlew 800, zmywarka 600, szafka z szufladami 600. Na B od lewej szafka narożna 900, płyta indukcyjna 600, szafka dolna 800. Górne szafki nad całą ścianą A, 500 od blatu. Nad płytą okap 600. Na A gniazdko 300 od podłogi, 1700 od lewej.",
+    "measurements": [],
+    "photos": [],
+    "redFlags": []
+  },
+  "parsed": {
+    "ok": true,
+    "data": [
+      { "id": "sciana-a", "label": "Ściana A", "valueMm": 3200, "room": { "kind": "sciana", "role": "szerokosc", "element": "sciana-A", "wall": null } },
+      { "id": "sciana-b", "label": "Ściana B", "valueMm": 2600, "room": { "kind": "sciana", "role": "szerokosc", "element": "sciana-B", "wall": null } },
+      { "id": "okno", "label": "Okno", "valueMm": 1000, "room": { "kind": "okno", "role": "szerokosc", "element": "okno-1", "wall": "lewa" } },
+      { "id": "s-upek-z-piekarnikiem", "label": "Słupek z piekarnikiem", "dimensions": { "heightMm": 2100, "widthMm": 600, "depthMm": 560 }, "valueMm": 2100, "assumedDepth": true, "assumedSize": true, "confirmedSize": ["widthMm"] },
+      { "id": "szafka-dolna-2", "label": "Szafka dolna", "dimensions": { "heightMm": 820, "widthMm": 800, "depthMm": 560 }, "valueMm": 820, "assumedDepth": true, "assumedSize": true, "confirmedSize": ["widthMm"] },
+      { "id": "zlew", "label": "Zlew", "valueMm": 800, "room": { "kind": "wneka", "role": "glebokosc", "element": "wneka-3", "wall": "lewa" } },
+      { "id": "zmywarka", "label": "Zmywarka", "valueMm": 600, "room": { "kind": "wneka", "role": "glebokosc", "element": "wneka-4", "wall": "lewa" } },
+      { "id": "szafka-z-szufladami", "label": "Szafka z szufladami", "valueMm": 600, "room": { "kind": "wneka", "role": "glebokosc", "element": "wneka-5", "wall": "lewa" } },
+      { "id": "szafka-narozna", "label": "Szafka narożna", "valueMm": 900, "room": { "kind": "wneka", "role": "glebokosc", "element": "wneka-6", "wall": "prawa" } },
+      { "id": "p-yta-indukcyjna", "label": "Płyta indukcyjna", "valueMm": 600, "room": { "kind": "wneka", "role": "glebokosc", "element": "wneka-7", "wall": "prawa" } },
+      { "id": "szafka-dolna-2", "label": "Szafka dolna", "dimensions": { "heightMm": 820, "widthMm": 800, "depthMm": 560 }, "valueMm": 820, "assumedDepth": true, "assumedSize": true, "confirmedSize": ["widthMm"] },
+      { "id": "okap", "label": "Okap", "valueMm": 600, "room": { "kind": "wneka", "role": "glebokosc", "element": "wneka-9", "wall": "prawa" } }
+    ]
+  },
+  "layoutPatch": {
+    "shape": "L",
+    "walls": [{ "id": "A", "lengthMm": 3200 }, { "id": "B", "lengthMm": 2600 }],
+    "cornersDeg": [],
+    "heightMm": 2600,
+    "ceilingSlope": null,
+    "openings": [
+      { "kind": "window", "wallId": "A", "alongMm": 1400, "widthMm": 1000, "heightMm": null, "bottomMm": 1050, "sillTopMm": null, "sillThicknessMm": null, "sillProjectionMm": null, "sillSideOverhangMm": null, "hinge": null, "opensInward": null, "frameMm": null, "centered": null, "fromFloor": null }
+    ],
+    "installations": [
+      { "kind": "socket", "wallId": "A", "alongMm": 1700, "heightMm": 300, "floorFromWallMm": null, "protrudeMm": null, "widthMm": null, "sizeHeightMm": null, "diameterMm": null, "toAlongMm": null, "toHeightMm": null, "underWindow": null }
+    ],
+    "island": null,
+    "deviations": [],
+    "placements": [
+      { "label": "Słupek z piekarnikiem", "wallId": "A", "alongMm": null, "side": "kitchen", "widthMm": 600, "heightMm": null, "depthMm": null },
+      { "label": "Szafka dolna", "wallId": "A", "alongMm": null, "side": "kitchen", "widthMm": 600, "heightMm": null, "depthMm": null },
+      { "label": "Zlew", "wallId": "A", "alongMm": null, "side": "kitchen", "widthMm": 800, "heightMm": null, "depthMm": null },
+      { "label": "Zmywarka", "wallId": "A", "alongMm": null, "side": "kitchen", "widthMm": 600, "heightMm": null, "depthMm": null },
+      { "label": "Szafka z szufladami", "wallId": "A", "alongMm": null, "side": "kitchen", "widthMm": 600, "heightMm": null, "depthMm": null },
+      { "label": "Szafka narożna", "wallId": "B", "alongMm": null, "side": "kitchen", "widthMm": 900, "heightMm": null, "depthMm": null },
+      { "label": "Płyta indukcyjna", "wallId": "B", "alongMm": null, "side": "kitchen", "widthMm": 600, "heightMm": null, "depthMm": null },
+      { "label": "Szafka dolna", "wallId": "B", "alongMm": null, "side": "kitchen", "widthMm": 800, "heightMm": null, "depthMm": null },
+      { "label": "Górne szafki", "wallId": "A", "alongMm": null, "side": "kitchen", "widthMm": null, "heightMm": null, "depthMm": null },
+      { "label": "Okap", "wallId": "A", "alongMm": null, "side": "kitchen", "widthMm": 600, "heightMm": null, "depthMm": null }
+    ]
+  }
+}

@@ -1,6 +1,6 @@
 /** Nazwa konkretnego mebla lub sprzętu — taki zostaje, nawet gdy wymiar przypadkiem równa się ścianie. */
 export const NAMED_FURNITURE =
-  /szafk|szaf[aey]\b|s[łl]up|komod|rega[łl]|witryn|zmywar|zlew|biurk|st[óo][łl]|wysp|korpus|modu[łl]|zabudow|p[łl]yt|piekarn|lod[óo]wk|kuchenk/iu;
+  /szafk|szaf[aey]\b|s[łl]up|komod|rega[łl]|witryn|zmywar|zlew|biurk|kontener|st[óo][łl]|wysp|korpus|modu[łl]|zabudow|p[łl]yt|piekarn|lod[óo]wk|kuchenk/iu;
 
 /** Okno, drzwi, parapet, instalacje — miejsce w układzie, nie w tabeli mebli. */
 export const ROOM_ELEMENT =

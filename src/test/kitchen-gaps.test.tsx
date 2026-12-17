@@ -286,7 +286,7 @@ describe("blind corner front", () => {
   it("an ordinary cabinet at a blocked corner keeps its doors and gets the critical note", () => {
     const played = play(
       kitchen(
-        "Kuchnia w L, ściana A 1700, ściana B 2500. Szafka dolna 600, szafka dolna 600, szafka dolna 500.",
+        "Kuchnia w L, ściana A 1700, ściana B 2500. Szafka dolna 600, szafka dolna 600, szafka dolna 500. Na B szafka dolna 800 od 600.",
         [
           ["Szafka dolna", 820, 600, 560],
           ["Szafka dolna", 820, 600, 560],

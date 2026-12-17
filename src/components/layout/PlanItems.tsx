@@ -316,7 +316,22 @@ function InstallationShape({
   const start = floor ? item.floorFromWallMm! : 0;
   // Za szafkami: opis przed frontem, z cienką linią do punktu (nie na numerze szafki).
   const hidden = !floor && behind > 0;
-  const label = at(item.alongMm + shiftMm, (hidden ? behind : start) + (14 + step) / scale);
+  const text = `${code}${!floor && item.heightMm !== null && POINT_KINDS.has(item.kind) ? ` ${item.heightMm}` : ""}${item.estimated ? "?" : ""}`;
+  // Ściana pozioma na rysunku: opis przy końcu ściany przesunięty do środka, żeby nie wchodził
+  // na ścianę obok ani na linię strefy otwartej ("Wł 1100" 200 mm od narożnika).
+  const [s0, s1] = [at(0, 0), at(1000, 0)];
+  const horizontal = Math.abs(s1[0] - s0[0]) > Math.abs(s1[1] - s0[1]);
+  const halfMm = (text.length * 4.3) / 2 / scale + 30;
+  // Ściana pionowa: opis jest poziomy, więc przy końcu ściany wchodziłby na belkę ściany obok
+  // (gniazdko w narożniku A-B): odsuwamy go o wysokość tekstu i grubość belki.
+  const verticalMm = 16 / scale;
+  const labelAlong =
+    horizontal && shiftMm === 0 && wall.lengthMm > 2 * halfMm
+      ? Math.min(Math.max(item.alongMm, halfMm), wall.lengthMm - halfMm)
+      : !horizontal && shiftMm === 0 && wall.lengthMm > 2 * verticalMm
+        ? Math.min(Math.max(item.alongMm, verticalMm), wall.lengthMm - verticalMm)
+        : item.alongMm + shiftMm;
+  const label = at(labelAlong, (hidden ? behind : start) + (14 + step) / scale);
   const leaderEnd = at(item.alongMm, behind + (8 + step) / scale);
   return (
     <g
@@ -357,9 +372,7 @@ function InstallationShape({
         fontWeight="700"
         fill="var(--primary)"
       >
-        {code}
-        {!floor && item.heightMm !== null && POINT_KINDS.has(item.kind) ? ` ${item.heightMm}` : ""}
-        {item.estimated ? "?" : ""}
+        {text}
       </text>
     </g>
   );
@@ -434,7 +447,16 @@ export function PlanItems({
               scale={scale}
               row={rows.get(item.id) ?? 0}
               shiftMm={shifts.get(item.id) ?? 0}
-              behind={behind?.(item.wallId, item.alongMm) ?? 0}
+              behind={
+                // Szeroki element (grzejnik): zabudowa przed nim gdziekolwiek na jego szerokości.
+                behind
+                  ? Math.max(
+                      ...[0, 0.5, 1].map((t) =>
+                        behind(item.wallId, item.alongMm + t * (item.widthMm ?? 0)),
+                      ),
+                    )
+                  : 0
+              }
             />
           ) : null;
         })}

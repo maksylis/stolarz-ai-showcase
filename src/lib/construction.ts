@@ -16,6 +16,11 @@ export const COUNTERTOP_MM = 38;
 /** Wysunięcie blatu przed lico frontów. */
 export const COUNTERTOP_OVERHANG_MM = 20;
 export const PLINTH_SETBACK_MM = 50;
+/** Biurko: wysokość blendy tylnej (trawersu) pod blatem, która usztywnia boki. */
+export const DESK_RAIL_MM = 300;
+/** Biurko: szuflada podwieszona pod blatem — wysokość czoła i szerokość, gdy ich nie podano. */
+export const DESK_DRAWER_MM = 140;
+export const DESK_DRAWER_WIDTH_MM = 450;
 /** Odstęp szafek wiszących nad blatem. */
 export const UPPER_GAP_MM = 540;
 /** Domyślny spód szafki wiszącej od podłogi (ok. 540 mm nad blatem 858 mm). */

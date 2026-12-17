@@ -1,0 +1,364 @@
+{
+  "source": "Test 10.1 z komputera, 14.12: Dograj w kuchni U. Model oddał jedną górną szafkę bez ściany, z wysokością 500 (to była odległość od blatu), układ null — szafka lądowała bez przypisania.",
+  "spoken": "Górne szafki nad zmywarką i szafką z szufladami, 500 od blatu. Usuń szafkę dolną. Zlew ma 900 szerokości.",
+  "before": {
+    "id": "pomiar-5d84a883-fca9-4df6-8276-9b11eb64d2e3",
+    "measurementMode": "room",
+    "title": "Kuchnia",
+    "address": "test 10.1",
+    "floorPlanType": "kitchen",
+    "lastEdited": "Ostatnia edycja: przed chwilą",
+    "transcript": "Kuchnia w kształcie U, ściana A 2400, ściana B 3200, ściana C 2400, wysokość 2600. Na A drzwi 900, 100 od lewej. Na B okno 1200 na środku, dół okna 1000. Na B od lewej szafka dolna 600, zmywarka 600, zlew 800, szafka z szufladami 600, płyta indukcyjna 600. Na C od prawej słupek z lodówką 600, słupek z piekarnikiem 600. Gniazdko na B 2400 od lewej na wysokości 1100.",
+    "parsedTranscript": "Kuchnia w kształcie U, ściana A 2400, ściana B 3200, ściana C 2400, wysokość 2600. Na A drzwi 900, 100 od lewej. Na B okno 1200 na środku, dół okna 1000. Na B od lewej szafka dolna 600, zmywarka 600, zlew 800, szafka z szufladami 600, płyta indukcyjna 600. Na C od prawej słupek z lodówką 600, słupek z piekarnikiem 600. Gniazdko na B 2400 od lewej na wysokości 1100.",
+    "measurements": [
+      {
+        "placement": {
+          "wallId": "B",
+          "alongMm": null
+        },
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": ["widthMm"],
+        "id": "szafka-dolna",
+        "label": "Szafka dolna",
+        "valueMm": 820,
+        "dimensions": {
+          "heightMm": 820,
+          "widthMm": 600,
+          "depthMm": 560
+        }
+      },
+      {
+        "placement": {
+          "wallId": "B",
+          "alongMm": null
+        },
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": ["widthMm"],
+        "id": "zmywarka-glos-mxnk870v-3",
+        "label": "Zmywarka",
+        "valueMm": 820,
+        "dimensions": {
+          "heightMm": 820,
+          "widthMm": 600,
+          "depthMm": 560
+        }
+      },
+      {
+        "placement": {
+          "wallId": "B",
+          "alongMm": null
+        },
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": ["widthMm"],
+        "id": "zlew-glos-mxnk870v-4",
+        "label": "Zlew",
+        "valueMm": 820,
+        "dimensions": {
+          "heightMm": 820,
+          "widthMm": 800,
+          "depthMm": 560
+        }
+      },
+      {
+        "placement": {
+          "wallId": "B",
+          "alongMm": null
+        },
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": ["widthMm"],
+        "id": "szafka-z-szufladami-glos-mxnk870v-5",
+        "label": "Szafka z szufladami",
+        "valueMm": 820,
+        "dimensions": {
+          "heightMm": 820,
+          "widthMm": 600,
+          "depthMm": 560
+        }
+      },
+      {
+        "placement": {
+          "wallId": "B",
+          "alongMm": null
+        },
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": ["widthMm"],
+        "id": "p-yta-indukcyjna-glos-mxnk870v-6",
+        "label": "Płyta indukcyjna",
+        "valueMm": 820,
+        "dimensions": {
+          "heightMm": 820,
+          "widthMm": 600,
+          "depthMm": 560
+        }
+      },
+      {
+        "placement": {
+          "wallId": "C",
+          "alongMm": 1800
+        },
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": ["widthMm"],
+        "id": "s-upek-z-lodowka",
+        "label": "Słupek z lodówką",
+        "valueMm": 2100,
+        "dimensions": {
+          "heightMm": 2100,
+          "widthMm": 600,
+          "depthMm": 560
+        }
+      },
+      {
+        "placement": {
+          "wallId": "C",
+          "alongMm": 1200
+        },
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": ["widthMm"],
+        "id": "s-upek-z-piekarnikiem",
+        "label": "Słupek z piekarnikiem",
+        "valueMm": 2100,
+        "dimensions": {
+          "heightMm": 2100,
+          "widthMm": 600,
+          "depthMm": 560
+        }
+      }
+    ],
+    "layout": {
+      "walls": [
+        {
+          "id": "A",
+          "lengthMm": 2400
+        },
+        {
+          "id": "B",
+          "lengthMm": 3200
+        },
+        {
+          "id": "C",
+          "lengthMm": 2400
+        }
+      ],
+      "cornersDeg": [90, 90],
+      "closed": false,
+      "firstWall": "lewa",
+      "heightMm": 2600,
+      "ceilingSlope": null,
+      "openings": [
+        {
+          "id": "door-mxnk870v-0",
+          "kind": "door",
+          "wallId": "A",
+          "alongMm": 100,
+          "widthMm": 900,
+          "heightMm": null,
+          "bottomMm": 0,
+          "hinge": "left",
+          "opensInward": true,
+          "frameMm": 0,
+          "sill": null,
+          "revealMm": null,
+          "counterInNiche": false,
+          "assumedSwing": true
+        },
+        {
+          "id": "window-mxnk870v-1",
+          "kind": "window",
+          "wallId": "B",
+          "alongMm": 1000,
+          "widthMm": 1200,
+          "heightMm": 1350,
+          "bottomMm": 1000,
+          "hinge": "left",
+          "opensInward": true,
+          "frameMm": 0,
+          "sill": null,
+          "revealMm": null,
+          "counterInNiche": false,
+          "assumedHeights": true,
+          "assumedHeight": true
+        }
+      ],
+      "installations": [
+        {
+          "id": "socket-mxnk870v-0",
+          "kind": "socket",
+          "wallId": "B",
+          "alongMm": 2400,
+          "heightMm": 1100,
+          "floorFromWallMm": null,
+          "protrudeMm": null,
+          "widthMm": null,
+          "sizeHeightMm": null,
+          "diameterMm": null,
+          "toAlongMm": null,
+          "toHeightMm": null
+        }
+      ],
+      "island": null,
+      "deviations": []
+    },
+    "photos": [],
+    "redFlags": []
+  },
+  "parsed": {
+    "ok": true,
+    "data": [
+      {
+        "placement": {
+          "wallId": "B",
+          "alongMm": null
+        },
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": ["widthMm"],
+        "id": "szafka-dolna",
+        "label": "Szafka dolna",
+        "valueMm": 820,
+        "dimensions": {
+          "heightMm": 820,
+          "widthMm": 600,
+          "depthMm": 560
+        }
+      },
+      {
+        "placement": {
+          "wallId": "B",
+          "alongMm": null
+        },
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": ["widthMm"],
+        "id": "zmywarka-glos-mxnk870v-3",
+        "label": "Zmywarka",
+        "valueMm": 820,
+        "dimensions": {
+          "heightMm": 820,
+          "widthMm": 600,
+          "depthMm": 560
+        }
+      },
+      {
+        "placement": {
+          "wallId": "B",
+          "alongMm": null
+        },
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": ["widthMm"],
+        "id": "zlew-glos-mxnk870v-4",
+        "label": "Zlew",
+        "valueMm": 820,
+        "dimensions": {
+          "heightMm": 820,
+          "widthMm": 900,
+          "depthMm": 560
+        }
+      },
+      {
+        "placement": {
+          "wallId": "B",
+          "alongMm": null
+        },
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": ["widthMm"],
+        "id": "szafka-z-szufladami-glos-mxnk870v-5",
+        "label": "Szafka z szufladami",
+        "valueMm": 820,
+        "dimensions": {
+          "heightMm": 820,
+          "widthMm": 600,
+          "depthMm": 560
+        }
+      },
+      {
+        "placement": {
+          "wallId": "B",
+          "alongMm": null
+        },
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": ["widthMm"],
+        "id": "p-yta-indukcyjna-glos-mxnk870v-6",
+        "label": "Płyta indukcyjna",
+        "valueMm": 820,
+        "dimensions": {
+          "heightMm": 820,
+          "widthMm": 600,
+          "depthMm": 560
+        }
+      },
+      {
+        "placement": {
+          "wallId": "C",
+          "alongMm": 1800
+        },
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": ["widthMm"],
+        "id": "s-upek-z-lodowka",
+        "label": "Słupek z lodówką",
+        "valueMm": 2100,
+        "dimensions": {
+          "heightMm": 2100,
+          "widthMm": 600,
+          "depthMm": 560
+        }
+      },
+      {
+        "placement": {
+          "wallId": "C",
+          "alongMm": 1200
+        },
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": ["widthMm"],
+        "id": "s-upek-z-piekarnikiem",
+        "label": "Słupek z piekarnikiem",
+        "valueMm": 2100,
+        "dimensions": {
+          "heightMm": 2100,
+          "widthMm": 600,
+          "depthMm": 560
+        }
+      },
+      {
+        "id": "gorna-szafka",
+        "label": "Górna szafka",
+        "valueMm": 500,
+        "dimensions": {
+          "heightMm": 500,
+          "widthMm": 600,
+          "depthMm": 320
+        },
+        "assumedDepth": true,
+        "interior": {
+          "plinthMm": null,
+          "columns": [
+            {
+              "widthMm": 600,
+              "shelves": 0,
+              "rods": 0,
+              "drawers": 0
+            },
+            {
+              "widthMm": 600,
+              "shelves": 0,
+              "rods": 0,
+              "drawers": 0
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "layoutPatch": null
+}

@@ -1,0 +1,105 @@
+{
+  "title": "Szafa pod skosem: \"1,50 m od lewej\" model wziął za położenie i postawił szafę za skosem (1500–3000); drzwi przesuwne dostawały ostrzeżenie o zawiasach (nagranie 2026-12-04 17:08)",
+  "expect": {
+    "walls": {
+      "A": 3500
+    },
+    "roomHeightMm": 2400,
+    "unassigned": 0,
+    "units": [
+      "A:floor 0+1500"
+    ],
+    "noFlags": [
+      "Drzwi uderzą w skos przy otwieraniu"
+    ],
+    "flags": [
+      "Skrzydło przesuwne nie ruszy się pod skosem"
+    ]
+  },
+  "at": "2026-12-04T17:08:13.142Z",
+  "screen": "pomiar",
+  "text": "Poddasze, ściana A 3500, wysokość 2400, skos na ścianę A od lewej, ścianka kolankowa 1 metr, skos zaczyna się 1,50 m od lewego rogu, szafa pod skosem 1,50 m od lewej, głęboka 55 cm, drzwi przesuwane.",
+  "spoken": "Poddasze, ściana A 3500, wysokość 2400, skos na ścianę A od lewej, ścianka kolankowa 1 metr, skos zaczyna się 1,50 m od lewego rogu, szafa pod skosem 1,50 m od lewej, głęboka 55 cm, drzwi przesuwane.",
+  "isAppended": false,
+  "before": {
+    "id": "pomiar-test-skos-lewa",
+    "measurementMode": "room",
+    "title": "Poddasze",
+    "address": "test 1",
+    "floorPlanType": "kitchen",
+    "lastEdited": "Ostatnia edycja: przed chwilą",
+    "transcript": "Poddasze, ściana A 3500, wysokość 2400, skos na ścianę A od lewej, ścianka kolankowa 1 metr, skos zaczyna się 1,50 m od lewego rogu, szafa pod skosem 1,50 m od lewej, głęboka 55 cm, drzwi przesuwane.",
+    "measurements": [],
+    "photos": [],
+    "redFlags": []
+  },
+  "parsed": {
+    "ok": true,
+    "data": [
+      {
+        "id": "sciana-a",
+        "label": "Ściana A",
+        "valueMm": 3500,
+        "room": {
+          "kind": "sciana",
+          "role": "szerokosc",
+          "element": "sciana-A",
+          "wall": null
+        }
+      },
+      {
+        "id": "szafa-pod-skosem",
+        "label": "Szafa pod skosem",
+        "valueMm": 2400,
+        "dimensions": {
+          "heightMm": 2400,
+          "widthMm": 1500,
+          "depthMm": 550,
+          "slope": {
+            "lowHeightMm": 1000,
+            "side": "left",
+            "flatWidthMm": 0,
+            "input": "heights"
+          }
+        }
+      },
+      {
+        "id": "drzwi-przesuwane",
+        "label": "Drzwi przesuwane",
+        "valueMm": 0,
+        "size": "drzwi przesuwane"
+      }
+    ]
+  },
+  "layoutPatch": {
+    "shape": null,
+    "walls": [
+      {
+        "id": "A",
+        "lengthMm": 3500
+      }
+    ],
+    "cornersDeg": [],
+    "heightMm": 2400,
+    "ceilingSlope": {
+      "wallId": "A",
+      "lowHeightMm": 1500,
+      "widthMm": 1000
+    },
+    "openings": [],
+    "installations": [],
+    "island": null,
+    "deviations": [],
+    "placements": [
+      {
+        "label": "Szafa pod skosem",
+        "wallId": "A",
+        "alongMm": 1500,
+        "side": null,
+        "widthMm": null,
+        "heightMm": null,
+        "depthMm": 550
+      }
+    ]
+  }
+}

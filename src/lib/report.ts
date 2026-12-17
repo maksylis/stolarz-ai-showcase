@@ -84,7 +84,8 @@ function clientCabinet(unit: CabinetUnit): ReportLine[] {
       total(kind) ? [counted(total(kind), kind)] : [],
     ),
     ...(plinthMm ? ["cokół"] : []),
-    ...details.map((detail) => detail.name.toLowerCase()),
+    // Kody płyt i okuć ("płyta PF 8031 SG") zostają wielkimi literami — tylko pierwsza litera mała.
+    ...details.map((detail) => detail.name.charAt(0).toLowerCase() + detail.name.slice(1)),
   ];
   const slope = getSlopeCuts(unit);
   return [

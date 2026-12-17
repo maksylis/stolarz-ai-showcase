@@ -9,6 +9,9 @@ export default defineConfig({
     globals: true,
     setupFiles: ["./src/test/setup.ts"],
     include: ["src/**/*.{test,spec}.{ts,tsx}"],
+    // Nowy Node ma wlasny localStorage, ktory zaslania ten z jsdom
+    // (testy padaly na "Cannot read properties of undefined (reading 'clear')").
+    execArgv: ["--no-experimental-webstorage"],
   },
   resolve: {
     alias: { "@": path.resolve(__dirname, "./src") },

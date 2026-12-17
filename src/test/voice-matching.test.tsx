@@ -80,8 +80,19 @@ describe("window range 'od 900 do 2300'", () => {
   it("2300 is the top of the window, not a sill above its bottom edge", () => {
     const played = play(withWindow({ bottomMm: 900, sillTopMm: 2300 }));
     const window = played.project.layout!.openings[0]!;
-    expect(window).toMatchObject({ bottomMm: 900, heightMm: 1400, assumedHeights: true });
+    // "Od 900 do 2300" padło w zdaniu, a rozpiętość (1400) nie jest szerokością okna (1200):
+    // to dół i góra okna z pomiaru, nie przyjęte.
+    expect(window).toMatchObject({ bottomMm: 900, heightMm: 1400 });
+    expect(window.assumedHeights).toBeUndefined();
     expect(window.sill).toBeNull();
+  });
+
+  it("a range the sentence does not contain stays to be confirmed", () => {
+    const played = play({
+      ...withWindow({ bottomMm: 900, sillTopMm: 2300 }),
+      text: "Kuchnia w L, ściana A 3100, ściana B 2200, wysokość 2500. Okno 1200 szerokości.",
+    });
+    expect(played.project.layout!.openings[0]).toMatchObject({ assumedHeights: true });
   });
 });
 

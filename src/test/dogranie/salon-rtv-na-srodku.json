@@ -1,0 +1,127 @@
+{
+  "source": "Test 5.1 z komputera, 14.12: Dograj w salonie. Model nie podał położenia szafki RTV („na środku ściany B”), więc zostawała od 800.",
+  "spoken": "Szafka RTV stoi na środku ściany B. Dodaj drugi regał 800 po prawej stronie szafki RTV.",
+  "before": {
+    "id": "pomiar-7d9a8912-afdb-487f-ac82-2f4f8b18dab3",
+    "measurementMode": "room",
+    "title": "Salon",
+    "address": "test 5.1",
+    "floorPlanType": "kitchen",
+    "lastEdited": "Ostatnia edycja: przed chwilą",
+    "transcript": "Salon, ściana A 4500, ściana B 3600, wysokość 2650. Na A drzwi 900, 200 od lewej. Na B od lewej regał 800, wysokość 2000, głębokość 350, obok szafka RTV 1800.",
+    "parsedTranscript": "Salon, ściana A 4500, ściana B 3600, wysokość 2650. Na A drzwi 900, 200 od lewej. Na B od lewej regał 800, wysokość 2000, głębokość 350, obok szafka RTV 1800.",
+    "measurements": [
+      {
+        "placement": { "wallId": "B", "alongMm": null },
+        "id": "rega",
+        "label": "Regał",
+        "valueMm": 2000,
+        "dimensions": { "heightMm": 2000, "widthMm": 800, "depthMm": 350 }
+      },
+      {
+        "placement": { "wallId": "B", "alongMm": null },
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": ["widthMm"],
+        "id": "szafka-rtv-glos-mxngrh96-1",
+        "label": "Szafka RTV",
+        "valueMm": 500,
+        "dimensions": { "heightMm": 500, "widthMm": 1800, "depthMm": 450 }
+      }
+    ],
+    "layout": {
+      "walls": [
+        { "id": "A", "lengthMm": 4500 },
+        { "id": "B", "lengthMm": 3600 }
+      ],
+      "cornersDeg": [90],
+      "closed": false,
+      "firstWall": "lewa",
+      "heightMm": 2650,
+      "ceilingSlope": null,
+      "openings": [
+        {
+          "id": "door-mxngrh96-0",
+          "kind": "door",
+          "wallId": "A",
+          "alongMm": 200,
+          "widthMm": 900,
+          "heightMm": null,
+          "bottomMm": 0,
+          "hinge": "left",
+          "opensInward": true,
+          "frameMm": 0,
+          "sill": null,
+          "revealMm": null,
+          "counterInNiche": false,
+          "assumedSwing": true
+        }
+      ],
+      "installations": [],
+      "island": null,
+      "deviations": []
+    },
+    "photos": [],
+    "redFlags": []
+  },
+  "parsed": {
+    "ok": true,
+    "data": [
+      {
+        "placement": { "wallId": "B", "alongMm": null },
+        "id": "rega",
+        "label": "Regał",
+        "valueMm": 2000,
+        "dimensions": { "heightMm": 2000, "widthMm": 800, "depthMm": 350 }
+      },
+      {
+        "placement": { "wallId": "B", "alongMm": null },
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": ["widthMm"],
+        "id": "szafka-rtv-glos-mxngrh96-1",
+        "label": "Szafka RTV",
+        "valueMm": 500,
+        "dimensions": { "heightMm": 500, "widthMm": 1800, "depthMm": 450 }
+      },
+      {
+        "id": "rega-2",
+        "label": "Regał",
+        "valueMm": 2000,
+        "dimensions": { "heightMm": 2000, "widthMm": 800, "depthMm": 350 },
+        "assumedDepth": true
+      }
+    ]
+  },
+  "layoutPatch": {
+    "shape": null,
+    "walls": [],
+    "cornersDeg": [],
+    "heightMm": null,
+    "ceilingSlope": null,
+    "openings": [],
+    "installations": [],
+    "island": null,
+    "deviations": [],
+    "placements": [
+      {
+        "label": "Szafka RTV",
+        "wallId": "B",
+        "alongMm": null,
+        "side": null,
+        "widthMm": null,
+        "heightMm": null,
+        "depthMm": null
+      },
+      {
+        "label": "Regał",
+        "wallId": "B",
+        "alongMm": null,
+        "side": null,
+        "widthMm": 800,
+        "heightMm": null,
+        "depthMm": null
+      }
+    ]
+  }
+}

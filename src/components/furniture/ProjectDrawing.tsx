@@ -2,7 +2,7 @@ import { lazy, memo, Suspense, useMemo, useState } from "react";
 import { Box, Layers, PanelTop, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { RoomPlanSvg } from "@/components/RoomPlanSvg";
-import { getCabinetUnits } from "@/lib/furniture";
+import { getCabinetUnits, sideBlendaMm } from "@/lib/furniture";
 import { DimensionEditDialog } from "@/components/DimensionEditDialog";
 import { describeTarget, type EditTarget } from "@/lib/dimension-edit";
 import { unplacedRoomItems } from "@/lib/layout";
@@ -13,7 +13,8 @@ import {
   useLayoutData,
   WallView,
 } from "@/components/layout/LayoutViews";
-import type { MeasurementProject } from "@/lib/measurements";
+import { flagSeverityFor, type MeasurementProject } from "@/lib/measurements";
+import type { UnitFlags } from "@/components/layout/LayoutFurniture";
 import { FurniturePlan } from "./FurniturePlan";
 
 const loadCabinet = () => import("./CabinetScene");
@@ -64,12 +65,26 @@ export const ProjectDrawing = memo(function ProjectDrawing({
   // Widok z przodu "Meble": tylko meble bez przypisania do ściany, gdy układ istnieje.
   const loose = useMemo(() => (data ? rowUnits(data.placement.unassigned) : units), [data, units]);
   const unplaced = useMemo(() => unplacedRoomItems(project), [project]);
+  // Meble z uwagą audytu podświetlone na rzucie i ścianach (ten sam audyt co okno Red Flags).
+  const flagged = useMemo<UnitFlags>(
+    () =>
+      new Map(
+        units.flatMap((u) => {
+          const level = flagSeverityFor(u.id, project.redFlags);
+          return level ? [[u.id, level] as const] : [];
+        }),
+      ),
+    [units, project.redFlags],
+  );
   const selectedId = units.some((u) => u.id === selected) ? selected : (units[0]?.id ?? "");
   // "Pojedynczy mebel": tylko wybrany moduł, postawiony na podłodze — nie cały rząd obok siebie.
   const single = useMemo(
     () =>
       data && !whole
-        ? units.filter((u) => u.id === selectedId).map((u) => ({ ...u, xMm: 0, yMm: 0 }))
+        ? units
+            .filter((u) => u.id === selectedId)
+            // Lewa blenda boczna stoi obok korpusu, więc mebel zaczyna się za nią.
+            .map((u) => ({ ...u, xMm: sideBlendaMm(u), yMm: 0 }))
         : units,
     [data, whole, units, selectedId],
   );
@@ -108,6 +123,28 @@ export const ProjectDrawing = memo(function ProjectDrawing({
   ];
   return (
     <section className="mx-3 mt-2" aria-label="Rysunek techniczny">
+      <div
+        role="tablist"
+        aria-label="Widok rysunku"
+        className="mb-2 grid grid-cols-3 gap-1.5 rounded-2xl bg-secondary p-1.5"
+      >
+        {tabs.map(({ id, label, Icon }) => (
+          <Button
+            key={id}
+            role="tab"
+            aria-selected={view === id}
+            aria-controls="drawing-panel"
+            id={`view-${id}`}
+            variant="ghost"
+            onClick={() => setView(id)}
+            onPointerDown={id === "3d" ? () => void loadScene() : undefined}
+            className={`h-12 min-w-0 flex-col gap-0.5 rounded-xl px-1 text-[15px] font-bold leading-tight transition ${view === id ? "bg-slate-surface text-slate-surface-foreground shadow-sm hover:bg-slate-surface hover:text-slate-surface-foreground" : "text-muted-foreground"}`}
+          >
+            <Icon className="h-5 w-5" />
+            {label}
+          </Button>
+        ))}
+      </div>
       <div className="overflow-hidden rounded-2xl border-2 border-input bg-card p-1 shadow-sm">
         <div
           role="tabpanel"
@@ -143,12 +180,14 @@ export const ProjectDrawing = memo(function ProjectDrawing({
                   key={reset}
                   data={data!}
                   selectedId={selectedId}
-                  selectedLabel={units.find((u) => u.id === selectedId)?.label ?? ""}
+                  // Podpis mebla dopiero po wybraniu go z listy — domyślny pierwszy mebel nie dostaje etykiety.
+                  selectedLabel={selected ? (units.find((u) => u.id === selectedId)?.label ?? "") : ""}
                 />
               ) : (
                 <CabinetScene
                   key={reset}
                   units={single}
+                  sideBlendas={data !== null && !whole}
                   open={open}
                   selectedId={selectedId}
                   onEdit={
@@ -160,44 +199,23 @@ export const ProjectDrawing = memo(function ProjectDrawing({
               )}
             </Suspense>
           ) : layoutTop ? (
-            <LayoutPlanView data={data!} editable={editable} />
+            <LayoutPlanView data={data!} editable={editable} flagged={flagged} />
           ) : layoutFront ? (
             islandView ? (
               <IslandView data={data!} side={islandView} />
             ) : (
-              <WallView data={data!} wallId={wallId} editable={editable} />
+              <WallView data={data!} wallId={wallId} editable={editable} flagged={flagged} />
             )
           ) : roomTop ? (
             <RoomPlanSvg measurements={project.measurements} />
           ) : (
             <FurniturePlan
               units={view === "front" && layout ? loose : units}
+              numbers={view === "front" && layout ? data?.numbers : undefined}
               top={view === "top"}
             />
           )}
         </div>
-      </div>
-      <div
-        role="tablist"
-        aria-label="Widok rysunku"
-        className="mt-2 grid grid-cols-3 gap-1.5 rounded-2xl bg-secondary p-1.5"
-      >
-        {tabs.map(({ id, label, Icon }) => (
-          <Button
-            key={id}
-            role="tab"
-            aria-selected={view === id}
-            aria-controls="drawing-panel"
-            id={`view-${id}`}
-            variant="ghost"
-            onClick={() => setView(id)}
-            onPointerDown={id === "3d" ? () => void loadScene() : undefined}
-            className={`h-12 min-w-0 flex-col gap-0.5 rounded-xl px-1 text-[15px] font-bold leading-tight transition ${view === id ? "bg-slate-surface text-slate-surface-foreground shadow-sm hover:bg-slate-surface hover:text-slate-surface-foreground" : "text-muted-foreground"}`}
-          >
-            <Icon className="h-5 w-5" />
-            {label}
-          </Button>
-        ))}
       </div>
       {(layoutTop || (view === "front" && layout)) && unplaced.length > 0 && (
         <div className="mt-2 text-[14px] text-muted-foreground" aria-label="Poza rysunkiem">
@@ -236,7 +254,7 @@ export const ProjectDrawing = memo(function ProjectDrawing({
           </select>
         </div>
       )}
-      {units.length > 0 && (view !== "front" || !layout || wallId === FURNITURE) && (
+      {units.length > 0 && view === "3d" && (
         <div className="mt-2 flex flex-wrap items-center gap-2">
           {view === "3d" && data && (
             <Button
@@ -246,7 +264,7 @@ export const ProjectDrawing = memo(function ProjectDrawing({
               onClick={() => setWhole(!whole)}
               className={`h-11 border-2 border-input text-[15px] font-semibold ${room3d ? "order-2" : ""}`}
             >
-              {whole ? "Pojedynczy mebel" : "Cała kuchnia"}
+              {whole ? "Pojedynczy mebel" : "Pomieszczenie"}
             </Button>
           )}
           {view === "3d" && !room3d && (
@@ -286,9 +304,6 @@ export const ProjectDrawing = memo(function ProjectDrawing({
               </option>
             ))}
           </select>
-          <p className="order-3 w-full text-center text-[15px] text-muted-foreground">
-            W × S × G · mm
-          </p>
         </div>
       )}
       {editing && field && onApplyEdit && (

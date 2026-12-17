@@ -1,0 +1,26 @@
+{
+ "title": "Zapiski taty: komoda 178,9, model nie oddał nic (2026-12-17)",
+ "expect": {},
+ "at": "2026-12-17T14:02:25.056Z",
+ "screen": "pomiar",
+ "text": "Komoda 178,9 cm szerokości, dwie sekcje po 88,4, w każdej trzy szuflady: 15,7, 23,8 i 31,8 cm od góry. Płyta orzech R4702.",
+ "spoken": "Komoda 178,9 cm szerokości, dwie sekcje po 88,4, w każdej trzy szuflady: 15,7, 23,8 i 31,8 cm od góry. Płyta orzech R4702.",
+ "isAppended": false,
+ "before": {
+  "id": "t5",
+  "measurementMode": "furniture",
+  "title": "Komoda",
+  "address": "tata",
+  "floorPlanType": "wardrobe",
+  "lastEdited": "",
+  "transcript": "Komoda 178,9 cm szerokości, dwie sekcje po 88,4, w każdej trzy szuflady: 15,7, 23,8 i 31,8 cm od góry. Płyta orzech R4702.",
+  "measurements": [],
+  "photos": [],
+  "redFlags": []
+ },
+ "parsed": {
+  "ok": true,
+  "data": []
+ },
+ "layoutPatch": null
+}

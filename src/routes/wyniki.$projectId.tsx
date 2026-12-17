@@ -11,6 +11,8 @@ import { AuditBadge } from '@/components/AuditBadge';
 import { ProjectTile } from '@/components/icons/FurnitureIcons';
 import { PdfSummaryModal } from '@/components/PdfSummaryModal';
 import { RedFlagsDrawer } from '@/components/ResultModals';
+import { RecognizedCard } from '@/components/RecognizedCard';
+import { clearJustDictated,isJustDictated } from '@/lib/recognized-summary';
 import { Button } from '@/components/ui/button';
 import { ProjectDrawing } from '@/components/furniture/ProjectDrawing';
 import { MeasurementEditor } from '@/components/furniture/MeasurementEditor';
@@ -67,6 +69,9 @@ function ResultsAndEditPage() {
   const [itemsOpen,setItemsOpen]=useState(false);
   const [islandOpen,setIslandOpen]=useState(false);
   const [deviationsOpen,setDeviationsOpen]=useState(false);
+  // Po pierwszym dyktowaniu: karta "Tak zrozumiałem" nad rysunkiem, aż stolarz potwierdzi.
+  const [justDictated,setJustDictated]=useState(false);
+  useEffect(()=>setJustDictated(isJustDictated(projectId)),[projectId]);
   const [bomOpen,setBomOpen]=useState(false);
   // Zdjęcie szkicu do odczytu wymiarów (to samo okno zmian co dyktowanie).
   const [sketch,setSketch]=useState<string|null>(null);
@@ -151,17 +156,26 @@ function ResultsAndEditPage() {
   const warnings=project.redFlags;
   const roomLayout=getRoomLayout(project);
   const hasFurniture=project.measurements.some(i=>i.dimensions);
+  // Nagłówek: "2 ściany · wys. 2500 · 9 mebli" i pasek kompletności (wymiary bez listy "Do zmierzenia").
+  const summary=[roomLayout?.walls.length ? `${roomLayout.walls.length} ${roomLayout.walls.length===1 ? 'ściana' : roomLayout.walls.length<5 ? 'ściany' : 'ścian'}` : '',roomLayout?.heightMm ? `wys. ${roomLayout.heightMm}` : '',units.length ? `${units.length} ${units.length===1 ? 'mebel' : units.length%10>=2&&units.length%10<=4&&(units.length%100<10||units.length%100>=20) ? 'meble' : 'mebli'}` : ''].filter(Boolean).join(' · ');
+  const dimensionTotal=units.length*3+(roomLayout ? roomLayout.walls.length+1 : 0);
+  const completeness=dimensionTotal ? Math.max(4,Math.round(100*Math.max(0,dimensionTotal-checklist.length)/dimensionTotal)) : 0;
   return <div className="flex min-h-full flex-1 flex-col">
     <header className="app-header flex items-center gap-2 px-3 pb-2">
-      <Link to="/pomiar/$projectId" params={{projectId:project.id}} aria-label="Wróć" className="-ml-1 inline-flex shrink-0 items-center text-[16px] font-semibold text-foreground hover:text-primary"><ChevronLeft className="h-5 w-5" />Wróć</Link>
+      <Link to="/pomiar/$projectId" params={{projectId:project.id}} aria-label="Wróć" className="-ml-1 inline-flex h-11 w-9 shrink-0 items-center justify-center rounded-xl text-foreground hover:text-primary"><ChevronLeft className="h-6 w-6" /></Link>
       <ProjectTile title={project.title} measurements={project.measurements} size="sm" />
       <div className="min-w-0 flex-1">
         <h1 className="truncate text-[17px] font-extrabold leading-tight tracking-tight text-foreground">{project.title}</h1>
-        {project.address && <p className="truncate text-[14px] text-muted-foreground">{project.address}</p>}
+        <p className="truncate text-[14px] text-muted-foreground">{summary || project.address}</p>
       </div>
-      <button type="button" aria-label="Status audytu" onClick={()=>setRedFlagsOpen(true)} className="shrink-0 rounded-full"><AuditBadge warnings={warnings} hasMeasurements={project.measurements.length>0} toMeasure={checklist.length} /></button>
+      <button type="button" aria-label="Status audytu" onClick={()=>setRedFlagsOpen(true)} className="shrink-0 rounded-full"><AuditBadge warnings={warnings} hasMeasurements={project.measurements.length>0} /></button>
     </header>
+    {completeness&&<button type="button" aria-label="Kompletność pomiaru" onClick={()=>setRedFlagsOpen(true)} className="mx-3 mt-2 block rounded-2xl border border-border bg-card px-3.5 py-2.5 text-left shadow-xs">
+      <span className="flex items-baseline justify-between gap-2 text-[14px]"><span className="font-semibold text-foreground">Kompletność pomiaru</span><span className="font-bold tabular-nums text-muted-foreground">{checklist.length ? `${checklist.length} do zmierzenia` : 'komplet'}</span></span>
+      <span className="mt-1.5 block h-2 overflow-hidden rounded-full bg-secondary"><span className={`block h-full rounded-full ${checklist.length ? 'bg-primary' : 'bg-status-success'}`} style={{width:`${completeness}%`}} /></span>
+    </button>}
     <main className="flex-1 pb-4">
+      {justDictated&&<RecognizedCard project={project} onConfirm={()=>{clearJustDictated();setJustDictated(false);}} onVoice={()=>setVoiceOpen(true)} />}
       <ProjectDrawing project={project} suspend3d={voiceOpen||sketch!==null} onApplyEdit={applyEdit} />
       <p className="mx-4 mt-2 text-[13px] font-extrabold uppercase tracking-wider text-muted-foreground">Układ</p>
       <div className="mx-3 mt-1 grid grid-cols-4 gap-1.5">
@@ -170,12 +184,7 @@ function ResultsAndEditPage() {
         <ActionTile compact icon={Grid2x2} label="Wyspa" onClick={()=>roomLayout ? setIslandOpen(true) : toast.info('Najpierw ustaw ściany i obrys')} />
         <ActionTile compact icon={Waves} label="Nierówności" onClick={()=>setDeviationsOpen(true)} />
       </div>
-      <p className="mx-4 mt-2 text-[13px] font-extrabold uppercase tracking-wider text-muted-foreground">Zestawienia</p>
-      <div className="mx-3 mt-1 grid grid-cols-3 gap-2">
-        <ActionTile icon={Table2} label="Materiały (BOM)" aria="Zestawienie materiałów (BOM)" onClick={()=>setBomOpen(true)} />
-        <ActionTile icon={FileText} label="Generuj PDF" tone="dark" onClick={()=>setPdfOpen(true)} />
-        <ActionTile icon={ShieldAlert} label={<>Audyt<br />Red Flags</>} aria="Audyt Red Flags" tone="alert" onClick={()=>setRedFlagsOpen(true)}>{warnings.length>0&&<span className="absolute -right-1.5 -top-2 flex h-6 min-w-6 items-center justify-center rounded-full border-2 border-card bg-status-danger px-1 text-[13px] font-extrabold tabular-nums text-primary-foreground">{warnings.length}</span>}</ActionTile>
-      </div>      <section className="px-3 pt-4" aria-label="Tabela wymiarów">
+      <section className="px-3 pt-4" aria-label="Tabela wymiarów">
         <div className="overflow-hidden rounded-2xl border-2 border-border bg-card shadow-xs">
           <div className="grid grid-cols-[40%_60%] divide-x divide-border border-b border-border bg-table-header text-[12px] font-extrabold uppercase tracking-wide text-muted-foreground"><div className="px-3 py-3">Element</div><div className="px-3 py-3">{hasFurniture || project.measurementMode==='furniture' ? 'Wymiary W×S×G (mm)' : 'Wymiar (mm)'}</div></div>
           <div className="divide-y divide-border">{!project.measurements.length ? <p className="px-4 py-6 text-center text-sm text-muted-foreground">Brak wymiarów. Dodaj pierwszy element poniżej.</p> : project.measurements.map(item=><div key={item.id}><div className="grid grid-cols-[40%_60%] divide-x divide-border">
@@ -187,7 +196,12 @@ function ResultsAndEditPage() {
       </section>
       <PhotoSection project={project} onSave={savePhotos} onReadSketch={setSketch} />
     </main>
-    <footer className="app-footer"><Button onClick={()=>setVoiceOpen(true)} className="h-14 w-full rounded-[20px] text-[18px] font-extrabold shadow-[0_10px_22px_-12px_rgb(234_88_12/0.8)] [&_svg]:size-7"><Mic className="mr-1.5" />Dograj / aktualizuj głosem</Button></footer>
+    <footer className="app-footer"><nav aria-label="Akcje projektu" className="grid grid-cols-[1fr_1fr_1fr_1.55fr] items-stretch gap-1.5">
+      <FooterAction icon={Table2} label="Materiały" aria="Zestawienie materiałów (BOM)" onClick={()=>setBomOpen(true)} />
+      <FooterAction icon={FileText} label="PDF" aria="Generuj PDF" onClick={()=>setPdfOpen(true)} />
+      <FooterAction icon={ShieldAlert} label="Audyt" aria="Audyt Red Flags" onClick={()=>setRedFlagsOpen(true)} badge={warnings.length} critical={warnings.some(w=>w.severity==='critical')} />
+      <Button onClick={()=>setVoiceOpen(true)} aria-label="Dograj / aktualizuj głosem" className="h-[60px] flex-col gap-0.5 rounded-[18px] px-2 text-[15px] font-extrabold leading-none shadow-[0_10px_22px_-12px_rgb(234_88_12/0.8)] [&_svg]:size-6"><Mic />Dograj głosem</Button>
+    </nav></footer>
     {editor&&<MeasurementEditor item={editor.item} furnitureDefault={project.measurementMode==='furniture'} walls={[...(roomLayout?.walls.map(w=>w.id) ?? []), ...(roomLayout?.island ? ['island'] : [])]} onClose={()=>setEditor(null)} onSave={item=>{const next=editor.item ? project.measurements.map(i=>i.id===item.id ? item:i):[...project.measurements,item];if(!commit(next))return false;toast.success('Zapisano wymiar i zaktualizowano rysunki');return true;}} />}
     {layoutOpen&&<LayoutEditor layout={getRoomLayout(project)} onClose={()=>setLayoutOpen(false)} onSave={saveLayout} />}
     {deviationsOpen&&<DeviationsEditor layout={roomLayout} items={project.measurements} onClose={()=>setDeviationsOpen(false)} onSaveLayout={saveLayout} onSaveItems={items=>{if(!commit(items))return false;toast.success('Zapisano pomiar');return true;}} />}
@@ -195,8 +209,16 @@ function ResultsAndEditPage() {
     {itemsOpen&&roomLayout&&<LayoutItemsEditor layout={roomLayout} warnings={warnings} onClose={()=>setItemsOpen(false)} onSave={saveLayout} />}
     {voiceOpen&&<VoiceUpdateDialog project={project} onClose={()=>setVoiceOpen(false)} onApply={applyVoice} />}
     {sketch&&<VoiceUpdateDialog key={sketch.length} project={project} sketch={sketch} onClose={()=>setSketch(null)} onApply={applyVoice} />}
-    <RedFlagsDrawer open={redFlagsOpen} onOpenChange={setRedFlagsOpen} warnings={warnings} projectName={project.title} checklist={checklist} />
+    <RedFlagsDrawer open={redFlagsOpen} onOpenChange={setRedFlagsOpen} warnings={warnings} projectName={project.title} checklist={checklist} onEdit={(id,check)=>{const item=project.measurements.find(i=>i.id===id);if(!item)return false;if(!check){setRedFlagsOpen(false);setEditor({item});}return true;}} onVoice={()=>{setRedFlagsOpen(false);setVoiceOpen(true);}} />
     {bomOpen&&<BomDialog project={project} onClose={()=>setBomOpen(false)} />}
     <PdfSummaryModal open={pdfOpen} onOpenChange={setPdfOpen} project={project} warnings={warnings} />
   </div>;
+}
+
+/** Przycisk dolnego paska: ikona nad podpisem, opcjonalny licznik uwag. */
+function FooterAction({icon:Icon,label,aria,onClick,badge=0,critical=false}:{icon:LucideIcon;label:string;aria:string;onClick:()=>void;badge?:number;critical?:boolean}){
+  return <button type="button" aria-label={aria} onClick={onClick} className="relative flex h-[60px] min-w-0 flex-col items-center justify-center gap-1 rounded-[16px] text-[13px] font-bold text-foreground transition-colors hover:bg-secondary active:bg-secondary">
+    <Icon className="h-[22px] w-[22px]" aria-hidden="true" />{label}
+    {badge>0&&<span className={`absolute right-2 top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[12px] font-extrabold tabular-nums ${critical ? 'bg-status-danger text-primary-foreground' : 'bg-status-amber text-foreground'}`}>{badge}</span>}
+  </button>;
 }

@@ -1,0 +1,73 @@
+{
+ "title": "Zapiski taty: komoda 178,9 cm, sama szerokość — wysokość i głębokość przyjęte (2026-12-17)",
+ "expect": {
+  "sizes": [
+   "Komoda 850x1789x450"
+  ]
+ },
+ "at": "2026-12-17T14:16:13.618Z",
+ "screen": "pomiar",
+ "text": "Komoda 178,9 cm szerokości, dwie sekcje po 88,4, w każdej trzy szuflady: 15,7, 23,8 i 31,8 cm od góry. Płyta orzech R4702.",
+ "spoken": "Komoda 178,9 cm szerokości, dwie sekcje po 88,4, w każdej trzy szuflady: 15,7, 23,8 i 31,8 cm od góry. Płyta orzech R4702.",
+ "isAppended": false,
+ "before": {
+  "id": "t5",
+  "measurementMode": "furniture",
+  "title": "Komoda",
+  "address": "tata",
+  "floorPlanType": "wardrobe",
+  "lastEdited": "",
+  "transcript": "Komoda 178,9 cm szerokości, dwie sekcje po 88,4, w każdej trzy szuflady: 15,7, 23,8 i 31,8 cm od góry. Płyta orzech R4702.",
+  "measurements": [],
+  "photos": [],
+  "redFlags": []
+ },
+ "parsed": {
+  "ok": true,
+  "data": [
+   {
+    "id": "komoda",
+    "label": "Komoda",
+    "dimensions": {
+     "heightMm": 850,
+     "widthMm": 1789,
+     "depthMm": 450
+    },
+    "valueMm": 850,
+    "assumedDepth": true,
+    "assumedSize": true,
+    "confirmedSize": [
+     "widthMm"
+    ],
+    "interior": {
+     "plinthMm": null,
+     "columns": [
+      {
+       "widthMm": 884,
+       "shelves": 0,
+       "rods": 0,
+       "drawers": 3,
+       "shelvesSizes": [
+        "15,7 × 884",
+        "23,8 × 884",
+        "31,8 × 884"
+       ]
+      },
+      {
+       "widthMm": 884,
+       "shelves": 0,
+       "rods": 0,
+       "drawers": 3,
+       "shelvesSizes": [
+        "15,7 × 884",
+        "23,8 × 884",
+        "31,8 × 884"
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "layoutPatch": null
+}

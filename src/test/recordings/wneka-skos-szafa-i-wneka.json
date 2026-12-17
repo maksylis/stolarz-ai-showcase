@@ -1,0 +1,125 @@
+{
+  "title": "Wnęka ze skosem: model mebli zwraca szafę wnękową i osobno wnękę — jedna szafa",
+  "expect": {
+    "walls": {
+      "A": 600,
+      "B": 2460,
+      "C": 600
+    },
+    "roomHeightMm": 2600,
+    "ceilingSlope": {
+      "wallId": "C",
+      "lowHeightMm": 2200,
+      "widthMm": 2460
+    },
+    "units": [
+      "B:floor 30+2400"
+    ],
+    "widths": {
+      "B:floor": [
+        2400
+      ]
+    },
+    "labels": [
+      "Szafa wnękowa"
+    ],
+    "flags": [],
+    "noFlags": [
+      "Nietypowy kąt skosu",
+      "Zabudowa dłuższa niż ściana B"
+    ],
+    "noTodo": [
+      "Strona opadania skosu (przyjęta)"
+    ]
+  },
+  "at": "2026-12-03T18:17:56.533Z",
+  "screen": "pomiar",
+  "text": "Wnęka szerokość 2460, wysokość od lewej 2600, od prawej 2200 bo jest skos. Szafa z trzech modułów po 800, blendy po bokach po 30.",
+  "spoken": "Wnęka szerokość 2460, wysokość od lewej 2600, od prawej 2200 bo jest skos. Szafa z trzech modułów po 800, blendy po bokach po 30.",
+  "isAppended": false,
+  "before": {
+    "id": "pomiar-2ea14fa1-1889-4d58-936c-f9ee47ebd74a",
+    "measurementMode": "room",
+    "title": "Wnęka skos nowy test",
+    "address": "test",
+    "floorPlanType": "wardrobe",
+    "lastEdited": "Ostatnia edycja: przed chwilą",
+    "transcript": "Wnęka szerokość 2460, wysokość od lewej 2600, od prawej 2200 bo jest skos. Szafa z trzech modułów po 800, blendy po bokach po 30.",
+    "measurements": [],
+    "photos": [],
+    "redFlags": []
+  },
+  "parsed": {
+    "ok": true,
+    "data": [
+      {
+        "id": "szafa-wnekowa",
+        "label": "Szafa wnękowa",
+        "valueMm": 2600,
+        "dimensions": {
+          "heightMm": 2600,
+          "widthMm": 2460,
+          "depthMm": 600,
+          "slope": {
+            "lowHeightMm": 2200,
+            "side": "right",
+            "flatWidthMm": 0,
+            "input": "heights",
+            "sideAssumed": true
+          }
+        },
+        "assumedDepth": true,
+        "interior": {
+          "plinthMm": null,
+          "columns": [
+            {
+              "widthMm": 800,
+              "shelves": 0,
+              "rods": 0,
+              "drawers": 0
+            },
+            {
+              "widthMm": 800,
+              "shelves": 0,
+              "rods": 0,
+              "drawers": 0
+            },
+            {
+              "widthMm": 800,
+              "shelves": 0,
+              "rods": 0,
+              "drawers": 0
+            }
+          ],
+          "details": [
+            {
+              "name": "blenda",
+              "column": 0,
+              "count": 2,
+              "size": "30"
+            }
+          ]
+        }
+      },
+      {
+        "id": "wneka",
+        "label": "Wnęka",
+        "valueMm": 2600,
+        "dimensions": {
+          "heightMm": 2600,
+          "widthMm": 2460,
+          "depthMm": 600,
+          "slope": {
+            "lowHeightMm": 2200,
+            "side": "right",
+            "flatWidthMm": 0,
+            "input": "heights",
+            "sideAssumed": true
+          }
+        },
+        "assumedDepth": true
+      }
+    ]
+  },
+  "layoutPatch": null
+}

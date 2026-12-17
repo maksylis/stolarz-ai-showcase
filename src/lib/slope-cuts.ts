@@ -90,8 +90,12 @@ export function getSlopeCuts(unit: CabinetUnit): SlopeCuts | null {
     .filter((solid) => solid.type === "door")
     .forEach((door, index) => {
       const hinge = door.part?.hinge === "right" ? "z prawej" : "z lewej";
+      const name =
+        door.part?.track !== undefined
+          ? `Skrzydło przesuwne ${index + 1}`
+          : `Drzwi ${index + 1} (zawiasy ${hinge})`;
       lines.push(
-        `Drzwi ${index + 1} (zawiasy ${hinge}): szer. ${mm(door.x[1] - door.x[0])} mm, wys. ${heights(door, "krawędź lewa / prawa")}`,
+        `${name}: szer. ${mm(door.x[1] - door.x[0])} mm, wys. ${heights(door, "krawędź lewa / prawa")}`,
       );
     });
   solids

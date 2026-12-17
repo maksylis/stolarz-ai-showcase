@@ -4,7 +4,9 @@ import { describeOpening, INSTALLATION_NAMES, isFloorPoint, type Opening } from 
 import { islandWarnings } from "./layout-audit-island";
 import { placementWarnings } from "./layout-audit-runs";
 import { placeFurniture } from "./layout-placement";
+import { BOARD_MM } from "./construction";
 import { getCabinetUnits } from "./furniture";
+import type { FurnitureType } from "./furniture-type";
 import type { MeasurementItem, MeasurementProject, RedFlagWarning } from "./measurements";
 
 /** Dopuszczalne niedomknięcie obrysu zamkniętego pomieszczenia. */
@@ -12,6 +14,8 @@ const CLOSURE_MM = 10;
 /** Gniazdko poniżej tej wysokości wchodzi w cokół i szafki dolne (jak w dawnych pomiarach). */
 const SOCKET_LOW_MM = 450;
 const SOCKET_BASE_ZONE_MM = 850;
+/** Połowa wysokości puszki z ramką gniazdka. */
+const SOCKET_HALF_MM = 40;
 /** Parapet niższy niż typowy blat roboczy z zapasem. */
 const SILL_LOW_MM = 880;
 
@@ -21,6 +25,9 @@ export const LOW_OUTLET_ADVICE = {
     "Dla płyty lub piekarnika (400 V) to poprawne miejsce — wystarczy wycięcie w plecach korpusu.",
   any: "Dla płyty lub piekarnika (zwłaszcza 400 V) to poprawne miejsce — wystarczy wycięcie w plecach korpusu. Za zmywarką grozi brakiem miejsca za urządzeniem: przenieś gniazdko do sąsiedniej szafki zlewozmywakowej albo w strefę cokołu (poniżej 100 mm).",
 };
+
+/** Meble pokojowe (nie kuchenne): gniazdko za nimi to otwór w plecach, nie sprawa płyty i zmywarki. */
+const ROOM_FURNITURE = new Set<FurnitureType>(["dresser", "tv", "display", "shelving", "hallway"]);
 
 const layoutBase = { elementId: "layout", elementLabel: "Układ pomieszczenia" };
 const openingName = (opening: Opening) => (opening.kind === "window" ? "Okno" : "Drzwi");
@@ -53,10 +60,86 @@ export function layoutWarnings(
   }
 
   const wallLength = (id: string) => layout.walls.find((wall) => wall.id === id)?.lengthMm ?? 0;
+  const placement =
+    measurements.some((item) => item.placement) || layout.island || layout.installations.length
+      ? placeFurniture({ measurements }, layout)
+      : null;
+  // Reguły "strefy szafek dolnych" i "parapetu nad blatem" mają sens, gdy tam stoi zabudowa.
+  // Bez mebli na ścianach (sam pomiar pomieszczenia) zostają jako ostrzeżenie na zapas; gdy meble
+  // stoją, a w tym miejscu nic nie ma (sypialnia: gniazdko obok komody) — nie ma czego zgłaszać.
+  const furnished = (placement?.placed.length ?? 0) > 0;
+  const floorUnitsAt = (wallId: string, from: number, to: number) =>
+    (placement?.placed ?? []).filter(
+      (unit) =>
+        unit.wallId === wallId &&
+        unit.level === "floor" &&
+        unit.alongMm < to &&
+        unit.alongMm + unit.widthMm > from,
+    );
+  const floorUnitAt = (wallId: string, from: number, to: number) =>
+    !furnished || floorUnitsAt(wallId, from, to).length > 0;
+  const counterAt = (wallId: string, from: number, to: number) =>
+    !furnished ||
+    placement!.counters.some(
+      (piece) => piece.wallId === wallId && piece.fromMm < to && piece.toMm > from,
+    );
+  // Mebel węższy niż 150 mm to prawie na pewno centymetry wpisane jak milimetry.
+  for (const unit of placement?.placed ?? []) {
+    if (unit.armOf || unit.widthMm >= 150) continue;
+    warnings.push({
+      elementId: unit.unit.id,
+      elementLabel: unit.unit.label,
+      id: `flag-${unit.unit.id}-tiny`,
+      severity: "warning",
+      title: `${unit.unit.label} o szerokości ${unit.widthMm} mm`,
+      description: `${unit.unit.label} na ścianie ${unit.wallId}: szerokość ${unit.widthMm} mm wygląda na pomyłkę jednostki (centymetry zamiast milimetrów?). Sprawdź i popraw wymiar.`,
+      valueMm: unit.widthMm,
+    });
+  }
   layout.openings.forEach((opening, index) => {
     const base = { elementId: opening.id, elementLabel: describeOpening(opening) };
     const name = `${openingName(opening)} na ścianie ${opening.wallId}`;
     const end = opening.alongMm + opening.widthMm;
+    // Okno albo drzwi węższe niż 300 mm nie istnieją: to prawie na pewno centymetry wpisane jak milimetry.
+    if (opening.widthMm < 300) {
+      warnings.push({
+        ...base,
+        id: `flag-${opening.id}-tiny`,
+        severity: "warning",
+        title: `${openingName(opening)} o szerokości ${opening.widthMm} mm`,
+        description: `${name}: szerokość ${opening.widthMm} mm wygląda na pomyłkę jednostki (centymetry zamiast milimetrów?). Sprawdź i popraw wymiar.`,
+        valueMm: opening.widthMm,
+      });
+    }
+    // Szafka górna wisząca przed oknem zasłania je (nie otworzysz skrzydła, nie ma światła).
+    if (opening.kind === "window" && opening.bottomMm !== null && opening.heightMm !== null) {
+      const bottom = opening.bottomMm;
+      const top = bottom + opening.heightMm;
+      for (const unit of placement?.placed ?? []) {
+        if (
+          unit.level !== "upper" ||
+          unit.armOf ||
+          unit.wallId !== opening.wallId ||
+          /okap/iu.test(unit.unit.label) ||
+          unit.alongMm >= end ||
+          unit.alongMm + unit.widthMm <= opening.alongMm ||
+          unit.bottomMm >= top ||
+          unit.topMm <= bottom
+        )
+          continue;
+        // Uwaga przy szafce (czerwona kropka na liście mebli), okno jako powiązany element.
+        warnings.push({
+          elementId: unit.unit.id,
+          elementLabel: unit.unit.label,
+          relatedIds: [opening.id],
+          id: `flag-${unit.unit.id}-covers-${opening.id}`,
+          severity: "critical",
+          title: "Szafka górna zasłania okno",
+          description: `${unit.unit.label} (${unit.alongMm}–${unit.alongMm + unit.widthMm} mm, wisi na ${unit.bottomMm}–${unit.topMm} mm) wchodzi w ${name} (${opening.alongMm}–${end} mm, ${bottom}–${top} mm od podłogi). Przesuń szafkę poza okno albo ją skróć.`,
+          valueMm: unit.alongMm,
+        });
+      }
+    }
     if (end > wallLength(opening.wallId) + 1) {
       warnings.push({
         ...base,
@@ -96,7 +179,12 @@ export function layoutWarnings(
       });
     }
     const sill = opening.sill?.topMm;
-    if (stored && sill !== undefined && sill < SILL_LOW_MM) {
+    if (
+      stored &&
+      sill !== undefined &&
+      sill < SILL_LOW_MM &&
+      counterAt(opening.wallId, opening.alongMm, end)
+    ) {
       warnings.push({
         ...base,
         id: `flag-${opening.id}-sill`,
@@ -139,7 +227,45 @@ export function layoutWarnings(
     }
     const socket = item.kind === "socket" || item.kind === "socket400";
     if (!stored || !socket || isFloorPoint(item) || item.heightMm === null) continue;
-    if (item.heightMm < SOCKET_LOW_MM) {
+    if (!floorUnitAt(item.wallId, item.alongMm - 50, item.alongMm + 50)) continue;
+    // Za meblem niekuchennym (szafka RTV, komoda, regał) porady o płycie i zmywarce nie pasują.
+    const [cover] = floorUnitsAt(item.wallId, item.alongMm - 50, item.alongMm + 50);
+    // Biurko jest otwarte pod blatem (bez pleców): gniazdko pod nim i nad nim jest dostępne.
+    // Uwaga tylko wtedy, gdy puszka (ok. 80 mm) trafia w krawędź blatu.
+    if (cover?.unit.type === "desk") {
+      const top = cover.topMm;
+      if (item.heightMm + SOCKET_HALF_MM > top - BOARD_MM && item.heightMm - SOCKET_HALF_MM < top) {
+        warnings.push({
+          ...base,
+          id: `flag-${item.id}-desk-top`,
+          severity: "warning",
+          title: "Gniazdko na wysokości blatu biurka",
+          description: `${INSTALLATION_NAMES[item.kind]} na ścianie ${item.wallId} na wysokości ${item.heightMm} mm trafia w blat biurka (${top - BOARD_MM}–${top} mm). Przenieś gniazdko nad blat (min. ${top + SOCKET_HALF_MM + 50} mm) albo wytnij w blacie przepust.`,
+          valueMm: item.heightMm,
+        });
+      }
+      continue;
+    }
+    // Gniazdko nad meblem (np. 1100 nad komodą 800) nie jest za nim: puszka mija wierzch mebla.
+    if (
+      cover &&
+      ROOM_FURNITURE.has(cover.unit.type) &&
+      item.heightMm - SOCKET_HALF_MM >= cover.topMm
+    )
+      continue;
+    if (cover && ROOM_FURNITURE.has(cover.unit.type) && !behindWardrobe(item)) {
+      warnings.push({
+        ...base,
+        id: `flag-${item.id}-behind-unit`,
+        severity: "warning",
+        title: "Gniazdko za meblem",
+        description: `${INSTALLATION_NAMES[item.kind]} na ścianie ${item.wallId} (${item.alongMm} mm od lewej, wysokość ${item.heightMm} mm) wypada za meblem ${cover.unit.label}. Wytnij otwór w plecach w miejscu gniazdka (i przepust na kable) albo przenieś gniazdko nad mebel.`,
+        valueMm: item.heightMm,
+      });
+      continue;
+    }
+    // Za szafą (przedpokój, garderoba) porady kuchenne nie pasują — jest "Gniazdko za szafą".
+    if (item.heightMm < SOCKET_LOW_MM && !behindWardrobe(item)) {
       warnings.push({
         ...base,
         id: `flag-${item.id}-low-outlet`,
@@ -160,8 +286,7 @@ export function layoutWarnings(
       });
     }
   }
-  if (measurements.some((item) => item.placement) || layout.island || layout.installations.length) {
-    const placement = placeFurniture({ measurements }, layout);
+  if (placement) {
     // Numery jak na rysunkach (kolejność szafek w projekcie).
     const numbers = new Map(
       getCabinetUnits({ measurements, floorPlanType: "kitchen" } as MeasurementProject).map(

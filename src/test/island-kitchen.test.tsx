@@ -235,7 +235,7 @@ describe("island kitchen: drawings", () => {
     const vent = wall.querySelector('[data-installation="vent"]')!;
     expect(vent.querySelector("text")!.textContent).toBe("Wen 2300");
     expect(Number(vent.querySelector("text")!.getAttribute("y"))).toBeLessThan(
-      Number(vent.querySelector("rect")!.getAttribute("y")),
+      Number(wall.querySelector('[data-installation-body="vent"]')!.getAttribute("y")),
     );
   });
 

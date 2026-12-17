@@ -1,0 +1,259 @@
+{
+  "title": "Dwa okna na ścianie A: model wpisał \"800 pod zlew\" dwa razy (Szafka dolna 800 i Zlew 800), lista mebli zgubiła jedną 600 — 7 szafek, zabudowa 5000 przy ścianie 4200 (nagranie 2026-12-04 22:05)",
+  "expect": {
+    "walls": {
+      "A": 4200
+    },
+    "roomHeightMm": 2600,
+    "ceilingSlope": null,
+    "unassigned": 0,
+    "units": [
+      "A:floor 0+600",
+      "A:floor 600+800",
+      "A:floor 1400+600",
+      "A:floor 2000+600",
+      "A:floor 2600+600",
+      "A:floor 3200+800"
+    ],
+    "labels": [
+      "Szafka dolna",
+      "Szafka dolna pod zlew",
+      "Szafka dolna",
+      "Szafka dolna",
+      "Szafka dolna",
+      "Szafka dolna"
+    ],
+    "openings": [
+      {
+        "kind": "window",
+        "wallId": "A",
+        "alongMm": 500,
+        "widthMm": 900,
+        "bottomMm": 900
+      },
+      {
+        "kind": "window",
+        "wallId": "A",
+        "alongMm": 2600,
+        "widthMm": 1200,
+        "bottomMm": 900
+      }
+    ],
+    "noFlags": [
+      "Zabudowa dłuższa niż ściana A"
+    ]
+  },
+  "at": "2026-12-04T22:05:46.091Z",
+  "screen": "pomiar",
+  "text": "Kuchnia prosta, ściana A 4200, wysokość 2600. Na ścianie A dwa okna: pierwsze na 500 od lewej, szerokość 900, drugie na 2600 od lewej, szerokość 1200, oba z dołem na 900. Na A od lewej szafki dolne 600, 800 pod zlew, 600, 600, 600, 800.",
+  "spoken": "Kuchnia prosta, ściana A 4200, wysokość 2600. Na ścianie A dwa okna: pierwsze na 500 od lewej, szerokość 900, drugie na 2600 od lewej, szerokość 1200, oba z dołem na 900. Na A od lewej szafki dolne 600, 800 pod zlew, 600, 600, 600, 800.",
+  "isAppended": false,
+  "before": {
+    "id": "pomiar-test-dwa-okna",
+    "measurementMode": "room",
+    "title": "Kuchnia prosta",
+    "address": "test 1",
+    "floorPlanType": "kitchen",
+    "lastEdited": "Ostatnia edycja: przed chwilą",
+    "transcript": "Kuchnia prosta, ściana A 4200, wysokość 2600. Na ścianie A dwa okna: pierwsze na 500 od lewej, szerokość 900, drugie na 2600 od lewej, szerokość 1200, oba z dołem na 900. Na A od lewej szafki dolne 600, 800 pod zlew, 600, 600, 600, 800.",
+    "measurements": [],
+    "photos": [],
+    "redFlags": []
+  },
+  "parsed": {
+    "ok": true,
+    "data": [
+      {
+        "id": "szafka-dolna",
+        "label": "Szafka dolna",
+        "dimensions": {
+          "heightMm": 820,
+          "widthMm": 600,
+          "depthMm": 560
+        },
+        "valueMm": 820,
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": [
+          "widthMm"
+        ]
+      },
+      {
+        "id": "szafka-dolna-2",
+        "label": "Szafka dolna",
+        "dimensions": {
+          "heightMm": 820,
+          "widthMm": 800,
+          "depthMm": 560
+        },
+        "valueMm": 820,
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": [
+          "widthMm"
+        ]
+      },
+      {
+        "id": "szafka-dolna-3",
+        "label": "Szafka dolna",
+        "dimensions": {
+          "heightMm": 820,
+          "widthMm": 600,
+          "depthMm": 560
+        },
+        "valueMm": 820,
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": [
+          "widthMm"
+        ]
+      },
+      {
+        "id": "szafka-dolna-4",
+        "label": "Szafka dolna",
+        "dimensions": {
+          "heightMm": 820,
+          "widthMm": 600,
+          "depthMm": 560
+        },
+        "valueMm": 820,
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": [
+          "widthMm"
+        ]
+      },
+      {
+        "id": "szafka-dolna-5",
+        "label": "Szafka dolna",
+        "dimensions": {
+          "heightMm": 820,
+          "widthMm": 800,
+          "depthMm": 560
+        },
+        "valueMm": 820,
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": [
+          "widthMm"
+        ]
+      }
+    ]
+  },
+  "layoutPatch": {
+    "shape": "line",
+    "walls": [
+      {
+        "id": "A",
+        "lengthMm": 4200
+      }
+    ],
+    "cornersDeg": [],
+    "heightMm": 2600,
+    "ceilingSlope": null,
+    "openings": [
+      {
+        "kind": "window",
+        "wallId": "A",
+        "alongMm": 500,
+        "widthMm": 900,
+        "heightMm": null,
+        "bottomMm": 900,
+        "sillTopMm": null,
+        "sillThicknessMm": null,
+        "sillProjectionMm": null,
+        "sillSideOverhangMm": null,
+        "hinge": null,
+        "opensInward": null,
+        "frameMm": null,
+        "centered": null,
+        "fromFloor": null
+      },
+      {
+        "kind": "window",
+        "wallId": "A",
+        "alongMm": 2600,
+        "widthMm": 1200,
+        "heightMm": null,
+        "bottomMm": 900,
+        "sillTopMm": null,
+        "sillThicknessMm": null,
+        "sillProjectionMm": null,
+        "sillSideOverhangMm": null,
+        "hinge": null,
+        "opensInward": null,
+        "frameMm": null,
+        "centered": null,
+        "fromFloor": null
+      }
+    ],
+    "installations": [],
+    "island": null,
+    "deviations": [],
+    "placements": [
+      {
+        "label": "Szafka dolna",
+        "wallId": "A",
+        "alongMm": null,
+        "side": "kitchen",
+        "widthMm": 600,
+        "heightMm": null,
+        "depthMm": null
+      },
+      {
+        "label": "Szafka dolna",
+        "wallId": "A",
+        "alongMm": null,
+        "side": "kitchen",
+        "widthMm": 800,
+        "heightMm": null,
+        "depthMm": null
+      },
+      {
+        "label": "Zlew",
+        "wallId": "A",
+        "alongMm": null,
+        "side": "kitchen",
+        "widthMm": 800,
+        "heightMm": null,
+        "depthMm": null
+      },
+      {
+        "label": "Szafka dolna",
+        "wallId": "A",
+        "alongMm": null,
+        "side": "kitchen",
+        "widthMm": 600,
+        "heightMm": null,
+        "depthMm": null
+      },
+      {
+        "label": "Szafka dolna",
+        "wallId": "A",
+        "alongMm": null,
+        "side": "kitchen",
+        "widthMm": 600,
+        "heightMm": null,
+        "depthMm": null
+      },
+      {
+        "label": "Szafka dolna",
+        "wallId": "A",
+        "alongMm": null,
+        "side": "kitchen",
+        "widthMm": 600,
+        "heightMm": null,
+        "depthMm": null
+      },
+      {
+        "label": "Szafka dolna",
+        "wallId": "A",
+        "alongMm": null,
+        "side": "kitchen",
+        "widthMm": 800,
+        "heightMm": null,
+        "depthMm": null
+      }
+    ]
+  }
+}

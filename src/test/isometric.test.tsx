@@ -99,3 +99,39 @@ describe("isometric sketch", () => {
     );
   });
 });
+
+describe("isometric sketch of a wall row in the report", () => {
+  it("measures the cabinets, not the distance from the corner", async () => {
+    const { resolveRecording } = await import("@/lib/voice-recording");
+    const { placeFurniture, wallRowUnits } = await import("@/lib/layout-placement");
+    const recording = (await import("./recordings/lazienka-umywalka-2.json"))
+      .default as never as Parameters<typeof resolveRecording>[0] & {
+      before: Parameters<typeof resolveRecording>[0]["current"];
+    };
+    const outcome = resolveRecording({
+      ...recording,
+      current: recording.before,
+      latest: recording.before,
+    });
+    if (outcome.kind !== "save") throw new Error(outcome.kind);
+    const placement = placeFurniture(outcome.project, outcome.project.layout!);
+    expect(placement.placed[0]!.alongMm).toBe(600);
+    const shapes = getIsometricShapes(wallRowUnits(placement, "A"));
+    expect(texts(shapes)).toEqual(expect.arrayContaining(["S 800 mm", "G 450 mm", "W 650 mm"]));
+    // Linia wymiaru wysokości stoi przy szafce: wszystkie kształty w kadrze.
+    for (const shape of shapes) {
+      const points =
+        shape.type === "polygon"
+          ? shape.points
+          : shape.type === "line"
+            ? [shape.from, shape.to]
+            : [shape.at];
+      for (const [x, y] of points) {
+        expect(x).toBeGreaterThanOrEqual(0);
+        expect(x).toBeLessThanOrEqual(ISO_VIEW.width);
+        expect(y).toBeGreaterThanOrEqual(0);
+        expect(y).toBeLessThanOrEqual(ISO_VIEW.height);
+      }
+    }
+  });
+});

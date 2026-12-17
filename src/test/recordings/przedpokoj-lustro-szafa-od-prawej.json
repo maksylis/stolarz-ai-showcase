@@ -1,0 +1,150 @@
+{
+  "title": "Test 6.1 (14.12): lustro na środku ściany B to płaski panel na ścianie, nie szafka 820 z drzwiami",
+  "expect": {
+    "walls": {
+      "A": 2400,
+      "B": 1600
+    },
+    "roomHeightMm": 2500,
+    "labels": ["Szafa", "Lustro"],
+    "units": ["A:floor 1200+1200", "B:upper 500+600"],
+    "uppers": ["B 500+600 na 600"],
+    "sizes": ["Lustro 1200x600x22"],
+    "noFlags": ["Skrzydło mebla tuż przy innym meblu", "Szafki kolidują w narożniku"],
+    "flags": ["Drzwi mebla uderzą w inny mebel", "Wchodzi za bok mebla w narożniku"]
+  },
+  "at": "2026-12-14T16:22:20.725Z",
+  "screen": "pomiar",
+  "text": "Przedpokój, ściana A 2400, ściana B 1600, wysokość 2500. Na A drzwi 800, 100 od lewej. Na A od prawej szafa 1200, głębokość 600, do sufitu. Na B lustro 600 na środku.",
+  "spoken": "Przedpokój, ściana A 2400, ściana B 1600, wysokość 2500. Na A drzwi 800, 100 od lewej. Na A od prawej szafa 1200, głębokość 600, do sufitu. Na B lustro 600 na środku.",
+  "isAppended": false,
+  "before": {
+    "id": "pomiar-7c4e5681-1306-432c-857c-0b79ae208807",
+    "measurementMode": "room",
+    "title": "Przedpokój",
+    "address": "test 6.1",
+    "floorPlanType": "kitchen",
+    "lastEdited": "Ostatnia edycja: przed chwilą",
+    "transcript": "Przedpokój, ściana A 2400, ściana B 1600, wysokość 2500. Na A drzwi 800, 100 od lewej. Na A od prawej szafa 1200, głębokość 600, do sufitu. Na B lustro 600 na środku.",
+    "measurements": [],
+    "photos": [],
+    "redFlags": []
+  },
+  "parsed": {
+    "ok": true,
+    "data": [
+      {
+        "id": "sciana-a",
+        "label": "Ściana A",
+        "valueMm": 2400,
+        "room": {
+          "kind": "sciana",
+          "role": "wysokosc",
+          "element": "sciana-A",
+          "wall": null
+        }
+      },
+      {
+        "id": "sciana-b",
+        "label": "Ściana B",
+        "valueMm": 1600,
+        "room": {
+          "kind": "sciana",
+          "role": "szerokosc",
+          "element": "sciana-B",
+          "wall": null
+        }
+      },
+      {
+        "id": "wysokosc-pomieszczenia",
+        "label": "Wysokość pomieszczenia",
+        "valueMm": 2500,
+        "room": {
+          "kind": "wneka",
+          "role": "wysokosc",
+          "element": "wysokosc-pomieszczenia",
+          "wall": null
+        }
+      },
+      {
+        "id": "drzwi",
+        "label": "Drzwi",
+        "valueMm": 800,
+        "room": {
+          "kind": "drzwi",
+          "role": "szerokosc",
+          "element": "drzwi-1",
+          "wall": "lewa"
+        }
+      },
+      {
+        "id": "szafa",
+        "label": "Szafa",
+        "valueMm": 2500,
+        "dimensions": {
+          "heightMm": 2500,
+          "widthMm": 1200,
+          "depthMm": 600
+        }
+      }
+    ]
+  },
+  "layoutPatch": {
+    "shape": null,
+    "walls": [
+      {
+        "id": "A",
+        "lengthMm": 2400
+      },
+      {
+        "id": "B",
+        "lengthMm": 1600
+      }
+    ],
+    "cornersDeg": [],
+    "heightMm": 2500,
+    "ceilingSlope": null,
+    "openings": [
+      {
+        "kind": "door",
+        "wallId": "A",
+        "alongMm": 100,
+        "widthMm": 800,
+        "heightMm": null,
+        "bottomMm": null,
+        "sillTopMm": null,
+        "sillThicknessMm": null,
+        "sillProjectionMm": null,
+        "sillSideOverhangMm": null,
+        "hinge": null,
+        "opensInward": null,
+        "frameMm": null,
+        "centered": null,
+        "fromFloor": null
+      }
+    ],
+    "installations": [],
+    "island": null,
+    "deviations": [],
+    "placements": [
+      {
+        "label": "Szafa",
+        "wallId": "A",
+        "alongMm": null,
+        "side": null,
+        "widthMm": 1200,
+        "heightMm": null,
+        "depthMm": 600
+      },
+      {
+        "label": "Lustro",
+        "wallId": "B",
+        "alongMm": null,
+        "side": null,
+        "widthMm": 600,
+        "heightMm": null,
+        "depthMm": null
+      }
+    ]
+  }
+}

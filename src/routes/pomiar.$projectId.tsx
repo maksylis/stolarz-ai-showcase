@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { ProjectTile } from "@/components/icons/FurnitureIcons";
 import { VoiceVisualizer } from "@/components/VoiceVisualizer";
+import { DictationSteps } from "@/components/DictationSteps";
 import { useAudioRecorder } from "@/hooks/use-audio-recorder";
-import { diffMeasurements } from "@/lib/ai-measurements";
 import { CUE_LEAD_MS, delay, playCue } from "@/lib/audio";
 import {
   loadProjects,
@@ -14,11 +14,12 @@ import {
   withUpdatedMeasurements,
   type MeasurementProject,
 } from "@/lib/measurements";
-import { detectRun } from "@/lib/cabinet-run";
-import { mergeVoiceResult, planVoiceResult } from "@/lib/layout-voice-apply";
-import { detectPlinths } from "@/lib/plinth-voice";
 import { addPhotos, compressImage } from "@/lib/photos";
 import { requestLayoutPatch } from "@/lib/layout-voice-request";
+import { accessCode, handleAccessError } from "@/lib/access-code";
+import { logVoiceResponse } from "@/lib/voice-log";
+import { resolveRecording } from "@/lib/voice-recording";
+import { markJustDictated } from "@/lib/recognized-summary";
 import { parseTranscript, transcribeAudio } from "@/lib/voice.functions";
 
 export const Route = createFileRoute("/pomiar/$projectId")({
@@ -119,9 +120,13 @@ function ActiveMeasurementPage() {
       }
       const form = new FormData();
       form.append("audio", audio);
+      form.append("access", accessCode());
       const result = await transcribeAudio({ data: form });
       if (!result.ok) {
-        toast.error(result.error);
+        {
+          handleAccessError(result.error);
+          toast.error(result.error);
+        }
         return false;
       }
       if (!result.data) {
@@ -207,7 +212,10 @@ function ActiveMeasurementPage() {
       { ...current, transcript: text, parsedTranscript: text },
       measurements,
     );
-    if (saveActiveProject(updated)) void openResults(updated.id);
+    if (saveActiveProject(updated)) {
+      markJustDictated(updated.id);
+      void openResults(updated.id);
+    }
   };
 
   const handleFinish = async () => {
@@ -254,70 +262,55 @@ function ActiveMeasurementPage() {
             transcript: spoken,
             mode: current.measurementMode,
             ...(isAppended ? { current: current.measurements } : {}),
+            access: accessCode(),
           },
         }),
         requestLayoutPatch(spoken, current),
       ]);
       if (!isMountedRef.current) return;
-      // Ciąg "na całą ścianę": liczony w aplikacji, razem z resztą nagrania.
-      if (detectRun(spoken) || detectPlinths(spoken).length) {
-        const latest = projectRef.current ?? current;
-        const plan = planVoiceResult(
-          { ...latest, transcript: text, parsedTranscript: text },
-          result.ok && result.data.length ? result.data : null,
-          layoutPatch,
-          spoken,
-        );
-        toast.info(plan.run!, { duration: 8000 });
-        if (saveActiveProject(plan.project)) void openResults(plan.project.id);
+      if (!result.ok) handleAccessError(result.error);
+      logVoiceResponse({
+        screen: "pomiar",
+        text,
+        spoken,
+        isAppended,
+        before: current,
+        parsed: result,
+        layoutPatch,
+      });
+      const outcome = resolveRecording({
+        current,
+        latest: projectRef.current ?? current,
+        text,
+        spoken,
+        isAppended,
+        parsed: result,
+        layoutPatch,
+      });
+      if (outcome.kind === "error") {
+        toast.error(outcome.message, { action: outcome.offerSimple ? fallback : undefined });
         return;
       }
-      // Sam układ (bez mebli) też jest wynikiem nagrania.
-      if (layoutPatch && (!result.ok || result.data.length === 0)) {
-        const latest = projectRef.current ?? current;
-        const updated = mergeVoiceResult(
-          { ...latest, transcript: text, parsedTranscript: text },
-          null,
-          layoutPatch,
-          spoken,
-        );
-        if (saveActiveProject(updated)) void openResults(updated.id);
-        return;
-      }
-      if (!result.ok) {
-        toast.error(result.error, { action: fallback });
-        return;
-      }
-      // Gdy model nic nie zwrócił, próbujemy jeszcze prostego parsera, zanim odrzucimy tekst.
-      if (
-        result.data.length === 0 &&
-        !hasMeasurements &&
-        parseDictatedMeasurements(text, []).length
-      ) {
+      if (outcome.kind === "simple") {
         applySimpleParser();
         return;
       }
-      if (result.data.length === 0) {
+      if (outcome.kind === "empty") {
         toast.error("Nie znaleziono wymiarów w tekście — popraw go i spróbuj ponownie");
         setIsEditingText(true);
         return;
       }
-      const { removed } = diffMeasurements(current.measurements, result.data);
       if (
-        isAppended &&
-        removed.length &&
-        !window.confirm(`Usunąć z tabeli: ${removed.map((item) => item.label).join(", ")}?`)
+        outcome.confirmRemove &&
+        !window.confirm(`Usunąć z tabeli: ${outcome.confirmRemove.join(", ")}?`)
       ) {
         return;
       }
-      const latest = projectRef.current ?? current;
-      const updated = mergeVoiceResult(
-        { ...latest, transcript: text, parsedTranscript: text },
-        result.data,
-        layoutPatch,
-        spoken,
-      );
-      if (saveActiveProject(updated)) void openResults(updated.id);
+      if (outcome.info) toast.info(outcome.info, { duration: 8000 });
+      if (saveActiveProject(outcome.project)) {
+        markJustDictated(outcome.project.id);
+        void openResults(outcome.project.id);
+      }
     } catch (error) {
       console.error(error);
       toast.error("Nie udało się przetworzyć tekstu", { action: fallback });
@@ -379,6 +372,8 @@ function ActiveMeasurementPage() {
             )}
           </div>
         </section>
+
+        <DictationSteps text={transcript} mode={project.measurementMode} />
 
         <section className="flex flex-1 flex-col items-center justify-center gap-3 pb-8 pt-2 [@media(max-height:620px)]:gap-2 [@media(max-height:620px)]:pb-3 [@media(max-height:620px)]:pt-1">
           <VoiceVisualizer

@@ -1,0 +1,135 @@
+{
+  "title": "Przedpokój z szafą do sufitu i gniazdkiem (nagranie 2026-12-03)",
+  "expect": {
+    "walls": {
+      "A": 3000
+    },
+    "roomHeightMm": 2700,
+    "ceilingSlope": null,
+    "units": [
+      "A:floor 0+3000"
+    ],
+    "widths": {
+      "A:floor": [
+        3000
+      ]
+    },
+    "labels": [
+      "Szafa do sufitu"
+    ],
+    "flags": [
+      "Gniazdko za szafą"
+    ],
+    "noFlags": [
+      "Gniazdko poniżej 450 mm"
+    ]
+  },
+  "at": "2026-12-03T16:55:47.811Z",
+  "screen": "pomiar",
+  "text": "Przedpokój, ściana A 3 metry, wysokość 270, szafa do sufitu na całą ścianę od lewej, głębokość 60, 3 moduły pod 1000, drzwi przesuwane. Gniazdko na ścianie A na 140 od lewej na wysokości 30.",
+  "spoken": "Przedpokój, ściana A 3 metry, wysokość 270, szafa do sufitu na całą ścianę od lewej, głębokość 60, 3 moduły pod 1000, drzwi przesuwane. Gniazdko na ścianie A na 140 od lewej na wysokości 30.",
+  "isAppended": false,
+  "before": {
+    "id": "pomiar-a7a6a4be-c6fd-4d07-aab9-f5933af7b220",
+    "measurementMode": "room",
+    "title": "Przedpokój",
+    "address": "test 2",
+    "floorPlanType": "kitchen",
+    "lastEdited": "Ostatnia edycja: przed chwilą",
+    "transcript": "Przedpokój, ściana A 3 metry, wysokość 270, szafa do sufitu na całą ścianę od lewej, głębokość 60, 3 moduły pod 1000, drzwi przesuwane. Gniazdko na ścianie A na 140 od lewej na wysokości 30.",
+    "measurements": [],
+    "photos": [],
+    "redFlags": []
+  },
+  "parsed": {
+    "ok": true,
+    "data": [
+      {
+        "id": "sciana-a",
+        "label": "Ściana A",
+        "valueMm": 3000,
+        "room": {
+          "kind": "sciana",
+          "role": "szerokosc",
+          "element": "sciana-A",
+          "wall": "lewa"
+        }
+      },
+      {
+        "id": "szafa-do-sufitu",
+        "label": "Szafa do sufitu",
+        "valueMm": 2700,
+        "dimensions": {
+          "heightMm": 2700,
+          "widthMm": 3000,
+          "depthMm": 600
+        },
+        "interior": {
+          "plinthMm": null,
+          "columns": [
+            {
+              "widthMm": 1000,
+              "shelves": 0,
+              "rods": 0,
+              "drawers": 0
+            },
+            {
+              "widthMm": 1000,
+              "shelves": 0,
+              "rods": 0,
+              "drawers": 0
+            },
+            {
+              "widthMm": 1000,
+              "shelves": 0,
+              "rods": 0,
+              "drawers": 0
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "layoutPatch": {
+    "shape": null,
+    "walls": [
+      {
+        "id": "A",
+        "lengthMm": 3000
+      }
+    ],
+    "cornersDeg": [],
+    "heightMm": 2700,
+    "ceilingSlope": null,
+    "openings": [],
+    "installations": [
+      {
+        "kind": "socket",
+        "wallId": "A",
+        "alongMm": 140,
+        "heightMm": 30,
+        "floorFromWallMm": null,
+        "protrudeMm": null,
+        "widthMm": null,
+        "sizeHeightMm": null,
+        "diameterMm": null,
+        "toAlongMm": null,
+        "toHeightMm": null,
+        "underWindow": null
+      }
+    ],
+    "island": null,
+    "deviations": [],
+    "placements": [
+      {
+        "label": "Szafa",
+        "wallId": "A",
+        "alongMm": null,
+        "side": "kitchen",
+        "widthMm": null,
+        "heightMm": null,
+        "depthMm": 600
+      }
+    ]
+  }
+}

@@ -1,0 +1,155 @@
+{
+  "title": "Salon, zabudowa RTV: na środku szafka pod telewizor, po bokach słupki do sufitu (2600, nie 2100), półka wisząca jako otwarta skrzynka na 1500 nad szafką",
+  "expect": {
+    "walls": {
+      "A": 3600
+    },
+    "roomHeightMm": 2600,
+    "units": [
+      "A:floor 300+600",
+      "A:floor 900+1800",
+      "A:floor 2700+600",
+      "A:upper 900+1800"
+    ],
+    "labels": [
+      "Szafka pod telewizor",
+      "Słupek",
+      "Słupek",
+      "Półka wisząca"
+    ],
+    "unassigned": 0,
+    "sizes": ["Półka wisząca 250x1800x250", "Szafka pod telewizor 450x1800"],
+    "flags": [],
+    "noTodo": [
+      "Wysokość przyjęta domyślnie (2100) — potwierdź"
+    ]
+  },
+  "at": "2026-12-05T20:28:10.100Z",
+  "screen": "pomiar",
+  "text": "Salon, ściana A 3600, wysokość 2600. Na A zabudowa RTV: na środku szafka pod telewizor 1800, wysokość 450, po bokach dwa słupki po 600 do sufitu, nad szafką półka wisząca 1800 na wysokości 1500.",
+  "spoken": "Salon, ściana A 3600, wysokość 2600. Na A zabudowa RTV: na środku szafka pod telewizor 1800, wysokość 450, po bokach dwa słupki po 600 do sufitu, nad szafką półka wisząca 1800 na wysokości 1500.",
+  "isAppended": false,
+  "before": {
+    "id": "pomiar-e81e55bf-71f6-4b6c-a637-d00fc9b48aa6",
+    "measurementMode": "room",
+    "title": "Salon",
+    "address": "test",
+    "floorPlanType": "kitchen",
+    "lastEdited": "Ostatnia edycja: przed chwilą",
+    "transcript": "Salon, ściana A 3600, wysokość 2600. Na A zabudowa RTV: na środku szafka pod telewizor 1800, wysokość 450, po bokach dwa słupki po 600 do sufitu, nad szafką półka wisząca 1800 na wysokości 1500.",
+    "measurements": [],
+    "photos": [],
+    "redFlags": []
+  },
+  "parsed": {
+    "ok": true,
+    "data": [
+      {
+        "id": "sciana-a",
+        "label": "Ściana A",
+        "valueMm": 3600,
+        "room": {
+          "kind": "sciana",
+          "role": "szerokosc",
+          "element": "sciana-A",
+          "wall": "przednia"
+        }
+      },
+      {
+        "id": "szafka-pod-telewizor",
+        "label": "Szafka pod telewizor",
+        "valueMm": 450,
+        "dimensions": {
+          "heightMm": 450,
+          "widthMm": 1800,
+          "depthMm": 450
+        },
+        "assumedDepth": true
+      },
+      {
+        "id": "s-upek",
+        "label": "Słupek",
+        "dimensions": {
+          "heightMm": 2100,
+          "widthMm": 600,
+          "depthMm": 560
+        },
+        "valueMm": 2100,
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": [
+          "widthMm"
+        ]
+      },
+      {
+        "id": "s-upek-2",
+        "label": "Słupek",
+        "dimensions": {
+          "heightMm": 2100,
+          "widthMm": 600,
+          "depthMm": 560
+        },
+        "valueMm": 2100,
+        "assumedDepth": true,
+        "assumedSize": true,
+        "confirmedSize": [
+          "widthMm"
+        ]
+      }
+    ]
+  },
+  "layoutPatch": {
+    "shape": null,
+    "walls": [
+      {
+        "id": "A",
+        "lengthMm": 3600
+      }
+    ],
+    "cornersDeg": [],
+    "heightMm": 2600,
+    "ceilingSlope": null,
+    "openings": [],
+    "installations": [],
+    "island": null,
+    "deviations": [],
+    "placements": [
+      {
+        "label": "Szafka pod telewizor",
+        "wallId": "A",
+        "alongMm": null,
+        "side": "salon",
+        "widthMm": 1800,
+        "heightMm": 450,
+        "depthMm": null
+      },
+      {
+        "label": "Słupek",
+        "wallId": "A",
+        "alongMm": null,
+        "side": "salon",
+        "widthMm": 600,
+        "heightMm": null,
+        "depthMm": null
+      },
+      {
+        "label": "Słupek",
+        "wallId": "A",
+        "alongMm": null,
+        "side": "salon",
+        "widthMm": 600,
+        "heightMm": null,
+        "depthMm": null
+      },
+      {
+        "label": "Półka wisząca",
+        "wallId": "A",
+        "alongMm": null,
+        "side": "salon",
+        "widthMm": 1800,
+        "heightMm": null,
+        "depthMm": null
+      }
+    ]
+  }
+}

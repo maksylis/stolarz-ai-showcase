@@ -11,7 +11,7 @@ import type { ItemDeviation, MeasurementProject } from "@/lib/measurements";
 import type { Pt } from "@/lib/layout-geometry";
 import { islandFrame, islandRect } from "@/lib/layout-island";
 import { IslandElevation, PlanIsland } from "./IslandViews";
-import { PlanFurniture, WallFurniture, type UnitNumbers } from "./LayoutFurniture";
+import { PlanFurniture, WallFurniture, type UnitFlags, type UnitNumbers } from "./LayoutFurniture";
 import { LayoutPlanSvg } from "./LayoutPlanSvg";
 import { WallElevation } from "./WallElevation";
 
@@ -52,10 +52,12 @@ export function LayoutPlanView({
   data,
   client = false,
   editable = false,
+  flagged,
 }: {
   data: LayoutData;
   client?: boolean;
   editable?: boolean;
+  flagged?: UnitFlags | undefined;
 }) {
   return (
     <LayoutPlanSvg
@@ -72,6 +74,7 @@ export function LayoutPlanView({
             walls={walls}
             toSvg={toSvg}
             numbers={data.numbers}
+            flagged={flagged}
           />
           <PlanIsland
             layout={data.layout}
@@ -92,11 +95,13 @@ export function WallView({
   wallId,
   client = false,
   editable = false,
+  flagged,
 }: {
   data: LayoutData;
   wallId: string;
   client?: boolean;
   editable?: boolean;
+  flagged?: UnitFlags | undefined;
 }) {
   return (
     <WallElevation
@@ -129,9 +134,11 @@ export function WallView({
           numbers={data.numbers}
           client={client}
           editable={editable}
+          flagged={flagged}
           windows={data.layout.openings
             .filter((o) => o.kind === "window" && o.wallId === wallId)
             .map((o) => ({ fromMm: o.alongMm, toMm: o.alongMm + o.widthMm, bottomMm: o.bottomMm }))}
+          points={data.layout.installations.filter((item) => item.wallId === wallId)}
         />
       )}
     </WallElevation>

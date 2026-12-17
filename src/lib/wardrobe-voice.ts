@@ -191,8 +191,9 @@ function withNominalWidths(item: MeasurementItem): MeasurementItem {
   };
 }
 
+// "Plędy", "blędy": tak rozpoznawanie mowy potrafi zapisać "blendy".
 const SIDE_BLENDA =
-  /(?:po\s+bokach|z\s+obu\s+stron|po\s+obu\s+stronach)[^.]{0,30}?blend\p{L}*[^.]{0,30}?po\s+(\d{1,3})(?!\d)|blend\p{L}*[^.]{0,30}?po\s+(\d{1,3})(?!\d)[^.]{0,20}?(?:po\s+bokach|z\s+obu\s+stron)/iu;
+  /(?:po\s+bokach|z\s+obu\s+stron|po\s+obu\s+stronach)[^.]{0,30}?(?:blend|[bp]l[ęe]d)\p{L}*[^.]{0,30}?po\s+(\d{1,3})(?!\d)|(?:blend|[bp]l[ęe]d)\p{L}*[^.]{0,30}?po\s+(\d{1,3})(?!\d)[^.]{0,20}?(?:po\s+bokach|z\s+obu\s+stron)|(?:blend|[bp]l[ęe]d)\p{L}*\s+(?:po\s+bokach|z\s+obu\s+stron|po\s+obu\s+stronach)\s+po\s+(\d{1,3})(?!\d)/iu;
 
 /**
  * "Szafa we wnęce 2460, po bokach blendy po 30": korpus ma 2460 − 2 × 30 = 2400, a blendy to dwie
@@ -200,10 +201,13 @@ const SIDE_BLENDA =
  */
 function withSideBlendas(item: MeasurementItem, spoken: string): MeasurementItem {
   const match = SIDE_BLENDA.exec(spoken);
-  const blenda = Number(match?.[1] ?? match?.[2]);
+  const blenda = Number(match?.[1] ?? match?.[2] ?? match?.[3]);
   if (!blenda || blenda > 100 || !item.dimensions) return item;
   if (!/szaf|garderob|zabudow|wn[ęe]k/iu.test(item.label)) return item;
-  const details = item.interior?.details ?? [];
+  // Model potrafi zapisać te same blendy jako zwykły detal "blenda" (2 × 30): to nie są osobne.
+  const details = (item.interior?.details ?? []).filter(
+    (detail) => !(/^blend\p{L}*$/iu.test(detail.name.trim()) && Number(detail.size) === blenda),
+  );
   if (details.some((detail) => /blend\p{L}*\s+boczn/iu.test(detail.name))) return item;
   const detail: InteriorDetail = {
     name: "Blenda boczna",

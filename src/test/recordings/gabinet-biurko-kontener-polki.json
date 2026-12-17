@@ -1,0 +1,169 @@
+{
+  "title": "Gabinet: biurko 1600 i obok kontener z trzema szufladami na A, nad biurkiem dwie półki wiszące po 800 na 1300 i na 1650 (model: kontener bez ściany, półki bez wysokości zawieszenia)",
+  "expect": {
+    "walls": {
+      "A": 3000,
+      "B": 2800
+    },
+    "roomHeightMm": 2600,
+    "labels": ["Biurko", "Kontener", "Półka wisząca", "Półka wisząca"],
+    "unassigned": 0,
+    "drawers": 3,
+    "shelves": 0,
+    "sizes": ["Biurko 750x1600x700", "Kontener 600x450x500", "Półka wisząca 250x800x250"],
+    "noFlags": [
+      "Gniazdko w strefie zabudowy dolnej",
+      "Gniazdko na wysokości blatu",
+      "Gniazdko poniżej 450 mm"
+    ],
+    "installations": [
+      {
+        "kind": "socket",
+        "wallId": "A",
+        "alongMm": 900,
+        "heightMm": 800
+      }
+    ],
+    "units": ["A:floor 0+1600", "A:floor 1600+450", "A:upper 400+800", "A:upper 400+800"],
+    "uppers": ["A 400+800 na 1300", "A 400+800 na 1650"]
+  },
+  "at": "2026-12-06T22:52:02.543Z",
+  "screen": "pomiar",
+  "text": "Gabinet, ściana A 3000, ściana B 2800, wysokość 2600. Na A od lewej biurko 1600, wysokość 750, głębokość 700, obok kontener z trzema szufladami 450, wysokość 600, głębokość 500. Nad biurkiem dwie półki wiszące po 800, na 1300 i na 1650. Gniazdko na A 900 od lewej na 800.",
+  "spoken": "Gabinet, ściana A 3000, ściana B 2800, wysokość 2600. Na A od lewej biurko 1600, wysokość 750, głębokość 700, obok kontener z trzema szufladami 450, wysokość 600, głębokość 500. Nad biurkiem dwie półki wiszące po 800, na 1300 i na 1650. Gniazdko na A 900 od lewej na 800.",
+  "isAppended": false,
+  "before": {
+    "id": "pomiar-bac92040-882a-4b96-bc72-65e475cbab5b",
+    "measurementMode": "room",
+    "title": "Gabinet",
+    "address": "test",
+    "floorPlanType": "kitchen",
+    "lastEdited": "Ostatnia edycja: przed chwilą",
+    "transcript": "Gabinet, ściana A 3000, ściana B 2800, wysokość 2600. Na A od lewej biurko 1600, wysokość 750, głębokość 700, obok kontener z trzema szufladami 450, wysokość 600, głębokość 500. Nad biurkiem dwie półki wiszące po 800, na 1300 i na 1650. Gniazdko na A 900 od lewej na 800.",
+    "measurements": [],
+    "photos": [],
+    "redFlags": []
+  },
+  "parsed": {
+    "ok": true,
+    "data": [
+      {
+        "id": "sciana-a",
+        "label": "Ściana A",
+        "valueMm": 3000,
+        "room": {
+          "kind": "sciana",
+          "role": "szerokosc",
+          "element": "sciana-A",
+          "wall": "lewa"
+        }
+      },
+      {
+        "id": "sciana-b",
+        "label": "Ściana B",
+        "valueMm": 2800,
+        "room": {
+          "kind": "sciana",
+          "role": "szerokosc",
+          "element": "sciana-B",
+          "wall": "prawa"
+        }
+      },
+      {
+        "id": "biurko",
+        "label": "Biurko",
+        "valueMm": 750,
+        "dimensions": {
+          "heightMm": 750,
+          "widthMm": 1600,
+          "depthMm": 700
+        }
+      },
+      {
+        "id": "kontener",
+        "label": "Kontener",
+        "valueMm": 600,
+        "dimensions": {
+          "heightMm": 600,
+          "widthMm": 450,
+          "depthMm": 500
+        },
+        "interior": {
+          "plinthMm": null,
+          "columns": [
+            {
+              "widthMm": null,
+              "shelves": 0,
+              "rods": 0,
+              "drawers": 3
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "layoutPatch": {
+    "shape": null,
+    "walls": [
+      {
+        "id": "A",
+        "lengthMm": 3000
+      },
+      {
+        "id": "B",
+        "lengthMm": 2800
+      }
+    ],
+    "cornersDeg": [],
+    "heightMm": 2600,
+    "ceilingSlope": null,
+    "openings": [],
+    "installations": [
+      {
+        "kind": "socket",
+        "wallId": "A",
+        "alongMm": 900,
+        "heightMm": 800,
+        "floorFromWallMm": null,
+        "protrudeMm": null,
+        "widthMm": null,
+        "sizeHeightMm": null,
+        "diameterMm": null,
+        "toAlongMm": null,
+        "toHeightMm": null,
+        "underWindow": null
+      }
+    ],
+    "island": null,
+    "deviations": [],
+    "placements": [
+      {
+        "label": "Biurko",
+        "wallId": "A",
+        "alongMm": null,
+        "side": "kitchen",
+        "widthMm": 1600,
+        "heightMm": 750,
+        "depthMm": 700
+      },
+      {
+        "label": "Półka wisząca",
+        "wallId": "A",
+        "alongMm": null,
+        "side": "kitchen",
+        "widthMm": 800,
+        "heightMm": null,
+        "depthMm": null
+      },
+      {
+        "label": "Półka wisząca",
+        "wallId": "A",
+        "alongMm": null,
+        "side": "kitchen",
+        "widthMm": 800,
+        "heightMm": null,
+        "depthMm": null
+      }
+    ]
+  }
+}

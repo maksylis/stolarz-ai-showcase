@@ -1,0 +1,143 @@
+{
+  "title": "Garderoba L z pawlaczem i regałem (nagranie 2026-12-03)",
+  "expect": {
+    "walls": {
+      "A": 2100,
+      "B": 1700
+    },
+    "roomHeightMm": 2650,
+    "ceilingSlope": null,
+    "units": [
+      "A:floor 0+2100",
+      "B:floor 550+1150"
+    ],
+    "widths": {
+      "A:floor": [
+        2100
+      ],
+      "B:floor": [
+        1150
+      ]
+    },
+    "labels": [
+      "Zabudowa otwarta",
+      "Regał z półkami"
+    ],
+    "todo": [
+      "Wysokość przyjęta domyślnie (2650) — potwierdź"
+    ],
+    "noTodo": [
+      "Wymiary przyjęte domyślnie (1150 × 2650) — potwierdź"
+    ],
+    "flags": [
+      "Narożnik zasłonięty"
+    ]
+  },
+  "at": "2026-12-03T16:20:08.250Z",
+  "screen": "pomiar",
+  "text": "Garderoba L, ściana A 2100, ściana B 1700, wysokość 2650. Na A zabudowa otwarta, głębokość 550, 3 moduły po 700. W każdym półka pawlaczowa na 2150 i dwa drążki. Na B od 550 do końca regał z półkami co 320.",
+  "spoken": "Garderoba L, ściana A 2100, ściana B 1700, wysokość 2650. Na A zabudowa otwarta, głębokość 550, 3 moduły po 700. W każdym półka pawlaczowa na 2150 i dwa drążki. Na B od 550 do końca regał z półkami co 320.",
+  "isAppended": false,
+  "before": {
+    "id": "pomiar-1cd9764a-67b3-4c22-808e-f23642243256",
+    "measurementMode": "room",
+    "title": "Garderoba L",
+    "address": "test",
+    "floorPlanType": "wardrobe",
+    "lastEdited": "Ostatnia edycja: przed chwilą",
+    "transcript": "Garderoba L, ściana A 2100, ściana B 1700, wysokość 2650. Na A zabudowa otwarta, głębokość 550, 3 moduły po 700. W każdym półka pawlaczowa na 2150 i dwa drążki. Na B od 550 do końca regał z półkami co 320.",
+    "measurements": [],
+    "photos": [],
+    "redFlags": []
+  },
+  "parsed": {
+    "ok": true,
+    "data": [
+      {
+        "id": "garderoba",
+        "label": "Garderoba",
+        "valueMm": 2650,
+        "dimensions": {
+          "heightMm": 2650,
+          "widthMm": 2100,
+          "depthMm": 550
+        },
+        "interior": {
+          "plinthMm": null,
+          "columns": [
+            {
+              "widthMm": 700,
+              "shelves": 1,
+              "rods": 2,
+              "drawers": 0,
+              "shelvesLayout": "from_top",
+              "shelvesHeights": [
+                2150
+              ]
+            },
+            {
+              "widthMm": 700,
+              "shelves": 1,
+              "rods": 2,
+              "drawers": 0,
+              "shelvesLayout": "from_top",
+              "shelvesHeights": [
+                2150
+              ]
+            },
+            {
+              "widthMm": 700,
+              "shelves": 1,
+              "rods": 2,
+              "drawers": 0,
+              "shelvesLayout": "from_top",
+              "shelvesHeights": [
+                2150
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "layoutPatch": {
+    "shape": null,
+    "walls": [
+      {
+        "id": "A",
+        "lengthMm": 2100
+      },
+      {
+        "id": "B",
+        "lengthMm": 1700
+      }
+    ],
+    "cornersDeg": [],
+    "heightMm": 2650,
+    "ceilingSlope": null,
+    "openings": [],
+    "installations": [],
+    "island": null,
+    "deviations": [],
+    "placements": [
+      {
+        "label": "Zabudowa otwarta",
+        "wallId": "A",
+        "alongMm": null,
+        "side": "kitchen",
+        "widthMm": 2100,
+        "heightMm": null,
+        "depthMm": 550
+      },
+      {
+        "label": "Regał z półkami",
+        "wallId": "B",
+        "alongMm": 550,
+        "side": "kitchen",
+        "widthMm": null,
+        "heightMm": null,
+        "depthMm": null
+      }
+    ]
+  }
+}

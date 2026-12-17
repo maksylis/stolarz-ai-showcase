@@ -47,11 +47,19 @@ The audit flags what would otherwise surface during installation:
 
 Each note has a "Fix by voice" button, and notes about a cabinet also have "Fix the dimension", so the carpenter goes straight to the correction.
 
-## More views
+## Example 3: a wardrobe from a carpenter's paper notes
 
-| Walk-in wardrobe (3D) | Niche wardrobe (3D) | PDF report |
-|---|---|---|
-| ![Walk-in wardrobe](docs/screenshots/06-walk-in-wardrobe-3d.png) | ![Niche wardrobe](docs/screenshots/07-niche-wardrobe-3d.png) | ![PDF report](docs/screenshots/08-pdf-report.png) |
+Dictated from a real job sheet (a guest-room wardrobe):
+
+> *"Szafa 246 cm szerokości, wysokość 255, głębokość 58, drzwi przesuwne, dwa skrzydła, cokół 5 cm. Dwie sekcje. W lewej pięć półek co 27,1 cm, na dole dwie przegródki po 50. W prawej na górze półka, pod nią drążek, na wieszaki 145 cm. Płyta PF 8031 SG, uchwyty inox szampan."*
+>
+> In English: "Wardrobe 246 cm wide, 255 high, 58 deep, sliding doors with two panels, a 5 cm plinth. Two sections. On the left, five shelves every 27.1 cm, two 50 cm compartments at the bottom. On the right, a shelf at the top, a rod under it, 145 cm for hanging. Board PF 8031 SG, champagne stainless handles."
+
+Centimetres with decimal commas are converted to millimetres, and the board and handle codes are kept as notes instead of being read as dimensions.
+
+| 3D model | 3D, interior | Front view | PDF report |
+|---|---|---|---|
+| ![Wardrobe 3D](docs/screenshots/wardrobe-3d.png) | ![Wardrobe interior](docs/screenshots/wardrobe-3d-interior.png) | ![Wardrobe front](docs/screenshots/wardrobe-front.png) | ![PDF report](docs/screenshots/pdf-report.png) |
 
 ## How it works
 
@@ -96,7 +104,9 @@ Hand-drawn sketches can also be photographed. A vision model reads the dimension
 
 ## Testing
 
-About **400 tests in 51 files** cover the parts that matter in the field:
+About **2,400 tests in 107 files** cover the parts that matter in the field:
+
+- **Recorded sessions:** 59 real dictations and 16 voice updates, stored with the model's actual responses and replayed through the full pipeline. Each one is also re-run with typical model mistakes injected (a missing wall, centimetres instead of millimetres, an empty furniture list, shortened names) to check that the guards still produce the right project.
 
 - **Scenario bank:** JSON files with a transcript, the model's response (recorded from the real model or written by hand) and the expected result. Each scenario runs through the full pipeline: guards, merge, placement, audit and bill of materials. A new real-world failure becomes a new scenario.
 - **Randomised invariants:** a generator builds random rooms and cabinet runs and checks that nothing overlaps, nothing leaves the wall, and every drawing stays inside its outline. Run more seeds with `SCENARIO_SEEDS=1500`.

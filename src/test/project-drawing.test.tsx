@@ -81,12 +81,12 @@ describe("single furniture 3D view", () => {
 describe("drawing card and view switch layout", () => {
   afterEach(cleanup);
 
-  it("puts the drawing first (full 310 px height) and the view switch under it", () => {
+  it("puts the view switch above the drawing (full 310 px height)", () => {
     render(<ProjectDrawing project={project()} />);
     const panel = screen.getByRole("tabpanel");
     const tabs = screen.getByRole("tablist");
-    // Rysunek nad przełącznikiem widoków; wysokość pola rysunku się nie zmniejszyła.
-    expect(panel.compareDocumentPosition(tabs) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // Nowy wygląd (2026-12-16): przełącznik widoków nad rysunkiem; wysokość pola rysunku bez zmian.
+    expect(panel.compareDocumentPosition(tabs) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
     expect(panel.className).toContain("h-[310px]");
     expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual([
       "Rzut z góry",

@@ -3,7 +3,7 @@ import { isKitchenProject, KITCHEN_NAME, TOP_NAME } from "./kitchen-context";
 import type { MeasurementItem } from "./measurements";
 
 export type FurnitureIconKind =
-  "kitchen" | "wardrobe" | "slope" | "cabinet" | "shelf" | "table" | "measure";
+  "kitchen" | "living" | "wardrobe" | "slope" | "cabinet" | "shelf" | "table" | "measure";
 
 /** Pojedynczy mebel: także "kuchenny" z nazwy to szafka, nie cała kuchnia. */
 const ICONS: Partial<Record<FurnitureType, FurnitureIconKind>> = {
@@ -12,18 +12,23 @@ const ICONS: Partial<Record<FurnitureType, FurnitureIconKind>> = {
   upper: "cabinet",
   cabinet: "cabinet",
   dresser: "cabinet",
-  tv: "cabinet",
+  tv: "living",
   wardrobe: "wardrobe",
   "slope-wardrobe": "slope",
   shelving: "shelf",
   display: "shelf",
+  hallway: "shelf",
 };
+
+const LIVING_NAME = /salon|pok[óo]j\p{L}*\s+dzienn|(?<!\p{L})rtv(?!\p{L})|telewiz/iu;
 
 /** Ikona wynikająca z samej nazwy; null, gdy nazwa jest ogólna. */
 function kindFromName(text: string): FurnitureIconKind | null {
   // "Szafa pod skos" to skos, nie zwykła szafa.
   if (/skos|poddasz|uko[śs]n/i.test(text)) return "slope";
   if (TOP_NAME.test(text)) return "table";
+  // Salon, pokój dzienny, zabudowa RTV: telewizor na szafce (słupki RTV to nie kuchnia).
+  if (LIVING_NAME.test(text)) return "living";
   // Prosta wnęka i zabudowa (bez nazwy mebla) mają ekierkę.
   return ICONS[furnitureSpec(text).type] ?? (/wn[ęe]k|zabudow/i.test(text) ? "measure" : null);
 }

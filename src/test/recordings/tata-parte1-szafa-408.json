@@ -1,0 +1,102 @@
+{
+ "title": "Zapiski taty (Parte 1): szafa 408, trzy sekcje po 134,6 — bez śmieciowych wymiarów półek (2026-12-17)",
+ "expect": {},
+ "at": "2026-12-17T14:01:03.234Z",
+ "screen": "pomiar",
+ "text": "Szafa 408 cm szerokości, wysokość 255, głębokość 48, trzy sekcje po 134,6, sześć drzwi uchylnych do podłogi, cokół ukryty 4 cm. W lewej sekcji półki 20 i 30, potem cztery po 31,4, na dole 60. W środkowej dwie półki po 33,9 i drążek, 175 na wieszaki. W prawej półka na walizki 80, potem 35 i drążek na płaszcze, 140.",
+ "spoken": "Szafa 408 cm szerokości, wysokość 255, głębokość 48, trzy sekcje po 134,6, sześć drzwi uchylnych do podłogi, cokół ukryty 4 cm. W lewej sekcji półki 20 i 30, potem cztery po 31,4, na dole 60. W środkowej dwie półki po 33,9 i drążek, 175 na wieszaki. W prawej półka na walizki 80, potem 35 i drążek na płaszcze, 140.",
+ "isAppended": false,
+ "before": {
+  "id": "t4",
+  "measurementMode": "furniture",
+  "title": "Parte 1",
+  "address": "tata",
+  "floorPlanType": "wardrobe",
+  "lastEdited": "",
+  "transcript": "Szafa 408 cm szerokości, wysokość 255, głębokość 48, trzy sekcje po 134,6, sześć drzwi uchylnych do podłogi, cokół ukryty 4 cm. W lewej sekcji półki 20 i 30, potem cztery po 31,4, na dole 60. W środkowej dwie półki po 33,9 i drążek, 175 na wieszaki. W prawej półka na walizki 80, potem 35 i drążek na płaszcze, 140.",
+  "measurements": [],
+  "photos": [],
+  "redFlags": []
+ },
+ "parsed": {
+  "ok": true,
+  "data": [
+   {
+    "id": "szafa",
+    "label": "Szafa",
+    "valueMm": 2550,
+    "dimensions": {
+     "heightMm": 2550,
+     "widthMm": 4080,
+     "depthMm": 480
+    },
+    "interior": {
+     "plinthMm": 40,
+     "columns": [
+      {
+       "widthMm": 1346,
+       "shelves": 5,
+       "rods": 1,
+       "drawers": 0,
+       "shelvesSizes": [
+        "20 × 30",
+        "31,4 × 31,4",
+        "31,4 × 31,4",
+        "31,4 × 31,4",
+        "60 × 480"
+       ],
+       "rodsHeights": [
+        1750
+       ]
+      },
+      {
+       "widthMm": 1346,
+       "shelves": 2,
+       "rods": 1,
+       "drawers": 0,
+       "shelvesSizes": [
+        "33,9 × 480",
+        "33,9 × 480"
+       ]
+      },
+      {
+       "widthMm": 1346,
+       "shelves": 2,
+       "rods": 1,
+       "drawers": 0,
+       "shelvesSizes": [
+        "80 × 480",
+        "35 × 480"
+       ],
+       "rodsHeights": [
+        1400
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "layoutPatch": {
+  "shape": null,
+  "walls": [],
+  "cornersDeg": [],
+  "heightMm": null,
+  "ceilingSlope": null,
+  "openings": [],
+  "installations": [],
+  "island": null,
+  "deviations": [],
+  "placements": [
+   {
+    "label": "Szafa",
+    "wallId": "A",
+    "alongMm": null,
+    "side": null,
+    "widthMm": 4080,
+    "heightMm": 2550,
+    "depthMm": 480
+   }
+  ]
+ }
+}
