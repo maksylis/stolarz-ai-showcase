@@ -18,9 +18,20 @@ A carpenter dictates one paragraph on site:
 
 The app produces this (21 cabinets and a hood, the island, 4 installation points):
 
-| 3D model | Floor plan | Wall C | Collision audit |
-|---|---|---|---|
-| ![3D model](docs/screenshots/kitchen-u-3d-model.png) | ![Floor plan](docs/screenshots/kitchen-u-plan.png) | ![Wall C](docs/screenshots/kitchen-u-wall-c.png) | ![Audit](docs/screenshots/kitchen-u-audit.png) |
+<table>
+  <tr>
+    <th width="25%">3D model</th>
+    <th width="25%">Floor plan</th>
+    <th width="25%">Wall C</th>
+    <th width="25%">Collision audit</th>
+  </tr>
+  <tr>
+    <td width="25%"><img src="docs/screenshots/kitchen-u-3d-model.png" alt="3D model" width="100%"></td>
+    <td width="25%"><img src="docs/screenshots/kitchen-u-plan.png" alt="Floor plan" width="100%"></td>
+    <td width="25%"><img src="docs/screenshots/kitchen-u-wall-c.png" alt="Wall C" width="100%"></td>
+    <td width="25%"><img src="docs/screenshots/kitchen-u-audit.png" alt="Audit" width="100%"></td>
+  </tr>
+</table>
 
 Things the app got right here that a naive pipeline gets wrong:
 
@@ -35,9 +46,20 @@ Things the app got right here that a naive pipeline gets wrong:
 
 A similar U-shaped kitchen, dictated with three mistakes: wall cabinets over the whole of wall B (where the window is), a 700 mm aisle by the island, and a socket at 300 mm behind the dishwasher.
 
-| Floor plan | Wall B | Collision audit | 3D model |
-|---|---|---|---|
-| ![Floor plan with problems](docs/screenshots/kitchen-u-errors-plan.png) | ![Wall B with problems](docs/screenshots/kitchen-u-errors-wall-b.png) | ![Audit with problems](docs/screenshots/kitchen-u-errors-audit.png) | ![3D model](docs/screenshots/kitchen-u-errors-3d.png) |
+<table>
+  <tr>
+    <th width="25%">Floor plan</th>
+    <th width="25%">Wall B</th>
+    <th width="25%">Collision audit</th>
+    <th width="25%">3D model</th>
+  </tr>
+  <tr>
+    <td width="25%"><img src="docs/screenshots/kitchen-u-errors-plan.png" alt="Floor plan with problems" width="100%"></td>
+    <td width="25%"><img src="docs/screenshots/kitchen-u-errors-wall-b.png" alt="Wall B with problems" width="100%"></td>
+    <td width="25%"><img src="docs/screenshots/kitchen-u-errors-audit.png" alt="Audit with problems" width="100%"></td>
+    <td width="25%"><img src="docs/screenshots/kitchen-u-errors-3d.png" alt="3D model" width="100%"></td>
+  </tr>
+</table>
 
 The audit flags what would otherwise surface during installation:
 
@@ -57,9 +79,20 @@ Dictated from a real job sheet (a guest-room wardrobe):
 
 Centimetres with decimal commas are converted to millimetres, and the board and handle codes are kept as notes instead of being read as dimensions.
 
-| 3D model | 3D, interior | Front view | PDF report |
-|---|---|---|---|
-| ![Wardrobe 3D](docs/screenshots/wardrobe-3d.png) | ![Wardrobe interior](docs/screenshots/wardrobe-3d-interior.png) | ![Wardrobe front](docs/screenshots/wardrobe-front.png) | ![PDF report](docs/screenshots/pdf-report.png) |
+<table>
+  <tr>
+    <th width="25%">3D model</th>
+    <th width="25%">3D, interior</th>
+    <th width="25%">Front view</th>
+    <th width="25%">PDF report</th>
+  </tr>
+  <tr>
+    <td width="25%"><img src="docs/screenshots/wardrobe-3d.png" alt="Wardrobe 3D" width="100%"></td>
+    <td width="25%"><img src="docs/screenshots/wardrobe-3d-interior.png" alt="Wardrobe interior" width="100%"></td>
+    <td width="25%"><img src="docs/screenshots/wardrobe-front.png" alt="Wardrobe front" width="100%"></td>
+    <td width="25%"><img src="docs/screenshots/pdf-report.png" alt="PDF report" width="100%"></td>
+  </tr>
+</table>
 
 ## How it works
 
